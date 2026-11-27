@@ -216,7 +216,7 @@ export default function LandingHero({
   return (
     <div
       style={eraStyle}
-      className="mx-auto max-w-[960px] px-4 sm:px-6 py-6 sm:py-10 flex flex-col items-center animate-fade-in relative"
+      className="mx-auto max-w-[960px] px-4 sm:px-6 pt-6 pb-24 sm:py-10 flex flex-col items-center animate-fade-in relative"
     >
       {/* Asymmetric Split Hero Stage: Clean Search & Masthead (Left) + Floating 3D Foil Ticket (Right) */}
       <section className="w-full grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] gap-10 lg:gap-12 items-center">
@@ -280,14 +280,14 @@ export default function LandingHero({
             />
 
             {/* Minimal Quick Jump Row */}
-            <div className="mt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-2.5 gap-y-1.5 text-[12px]">
+            <div className="mt-2 sm:mt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-2.5 gap-y-0.5 sm:gap-y-1.5 text-[12px]">
               <span className="text-ink/65 font-semibold text-[11px]">
                 {t("landing.hotExploration", "熱門探索：")}
               </span>
               <button
                 type="button"
                 onClick={() => (latestTourUnit ? onSelectUnit(latestTourUnit.id) : onEnterArchive())}
-                className="text-ink/85 hover:text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink font-medium cursor-pointer transition-colors"
+                className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1.5 sm:py-0 text-ink/85 hover:text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink font-medium cursor-pointer transition-colors"
               >
                 {latestTourLabel}
               </button>
@@ -299,7 +299,7 @@ export default function LandingHero({
                   else if (latestTourUnit) onSelectUnit(latestTourUnit.id);
                   else onEnterArchive();
                 }}
-                className="text-ink/85 hover:text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink font-medium cursor-pointer transition-colors"
+                className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1.5 sm:py-0 text-ink/85 hover:text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink font-medium cursor-pointer transition-colors"
               >
                 {t("landing.hotPrompts.taipeiShow", "台北小巨蛋專場")}
               </button>
@@ -307,7 +307,7 @@ export default function LandingHero({
               <button
                 type="button"
                 onClick={() => (pretenderSong ? onSelectSong(pretenderSong.id) : onSelectTab("song"))}
-                className="text-ink/85 hover:text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink font-medium cursor-pointer transition-colors"
+                className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1.5 sm:py-0 text-ink/85 hover:text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink font-medium cursor-pointer transition-colors"
               >
                 Pretender
               </button>
@@ -315,7 +315,7 @@ export default function LandingHero({
               <button
                 type="button"
                 onClick={handleNextTicket}
-                className="text-ink font-semibold underline underline-offset-4 decoration-ink/40 hover:decoration-ink cursor-pointer transition-colors"
+                className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1.5 sm:py-0 text-ink font-semibold underline underline-offset-4 decoration-ink/40 hover:decoration-ink cursor-pointer transition-colors"
               >
                 {t("landing.hotPrompts.randomTicket", "隨機抽一張票根")}
               </button>

@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { PaginationPills } from "./PaginationPills.jsx";
 import { VenueMapCanvas } from "../VenueMapCanvas.jsx";
 import { useI18n } from "../../lib/i18n.jsx";
+import { VenuePinIcon, RouteIcon, ChartBarsIcon, StageIcon } from "../common/ArchivalIcons.jsx";
 
 const DESKTOP_VENUE_PAGE_SIZE = 18;
 const DRAWER_VENUE_PAGE_SIZE = 10;
@@ -124,7 +125,7 @@ export function VenueNavigator({
       <div>
         <div className="flex items-center justify-between mb-2">
           <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-            <span aria-hidden="true">🏛️</span>
+            <VenuePinIcon className="w-3.5 h-3.5 shrink-0" />
             <span>{t("navigators.venueSortModeTitle")}</span>
           </span>
           <span className="font-mono text-[11px] text-muted tabular-nums">
@@ -137,10 +138,10 @@ export function VenueNavigator({
           <button
             type="button"
             data-testid="venue-sort-map"
-            className={`rounded-full px-3 py-1.5 text-[12px] sm:text-[13px] font-mono font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+            className={`rounded-[3px] px-3 py-1.5 text-[12px] sm:text-[13px] font-mono font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
               curSortMode === "map"
-                ? "bg-band text-band-ink border border-ink/40 shadow-xs"
-                : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50"
+                ? "bg-tape-tint text-ink border border-ink shadow-2xs"
+                : "bg-transparent text-ink/85 border border-line-soft hover:border-ink hover:text-ink"
             }`}
             onClick={() => {
               if (isDrawer && draftState) {
@@ -152,15 +153,16 @@ export function VenueNavigator({
               }
             }}
           >
+            <RouteIcon className="w-3.5 h-3.5 shrink-0" />
             <span>{t("navigators.byMap")}</span>
           </button>
           <button
             type="button"
             data-testid="venue-sort-count"
-            className={`rounded-full px-3 py-1.5 text-[12px] sm:text-[13px] font-mono font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+            className={`rounded-[3px] px-3 py-1.5 text-[12px] sm:text-[13px] font-mono font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
               curSortMode === "count"
-                ? "bg-band text-band-ink border border-ink/40 shadow-xs"
-                : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50"
+                ? "bg-tape-tint text-ink border border-ink shadow-2xs"
+                : "bg-transparent text-ink/85 border border-line-soft hover:border-ink hover:text-ink"
             }`}
             onClick={() => {
               if (isDrawer && draftState) {
@@ -171,6 +173,7 @@ export function VenueNavigator({
               }
             }}
           >
+            <ChartBarsIcon className="w-3.5 h-3.5 shrink-0" />
             <span>{t("navigators.byCount")}</span>
           </button>
         </div>
@@ -215,7 +218,7 @@ export function VenueNavigator({
         <div className="pt-2 border-t border-line-soft">
           <div className="flex items-center justify-between mb-2">
             <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-              <span aria-hidden="true">🏟️</span>
+              <StageIcon className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {query
                   ? t("venueNav.matchingVenuesCount", null, { count: dFilteredVenues.length })

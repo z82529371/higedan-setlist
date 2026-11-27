@@ -4,6 +4,7 @@ import { getSongAlbum } from "../../lib/domain.js";
 import { trackKey } from "../../lib/track.js";
 import { useI18n } from "../../lib/i18n.jsx";
 import { SongCoverThumbnail } from "../slips/AlbumJacketCard.jsx";
+import { DiscIcon, MusicNoteIcon, ChartBarsIcon } from "../common/ArchivalIcons.jsx";
 
 export function SongNavigator({
   isDrawer = false,
@@ -26,17 +27,18 @@ export function SongNavigator({
   const curSongId = isDrawer && draftState ? draftState.songId : selSong;
 
   // Filter songs based on current album and search query
+  // When searching by keyword, search across all albums so users never hit an unexpected empty album filter.
+  const q = localQuery.trim().toLowerCase();
+  const isSearching = q.length > 0;
+
   const displayedSongs = useMemo(() => {
     let list = allUsedSongs;
 
-    // Album filter
-    if (curAlbum) {
+    if (!isSearching && curAlbum) {
       list = list.filter((s) => getSongAlbum(s) === curAlbum);
     }
 
-    // Search query filter
-    const q = localQuery.trim().toLowerCase();
-    if (q) {
+    if (isSearching) {
       list = list.filter((s) => {
         const title = (s.title || "").toLowerCase();
         const id = (s.id || "").toLowerCase();
@@ -54,7 +56,7 @@ export function SongNavigator({
     }
 
     return list;
-  }, [allUsedSongs, curAlbum, localQuery, curSortMode, trackShows]);
+  }, [allUsedSongs, curAlbum, isSearching, q, curSortMode, trackShows]);
 
   const handleAlbumChange = (alb) => {
     if (isDrawer && setDraftState) {
@@ -72,11 +74,18 @@ export function SongNavigator({
     }
   };
 
-  const handleSongClick = (songId) => {
+  const handleSongClick = (song) => {
+    const songId = typeof song === "string" ? song : song.id;
+    const songAlb = typeof song === "object" ? getSongAlbum(song) : null;
     if (isDrawer && setDraftState) {
-      setDraftState((prev) => ({ ...prev, songId }));
-    } else if (handleSelectSong) {
-      handleSelectSong(songId);
+      setDraftState((prev) => ({
+        ...prev,
+        songId,
+        ...(songAlb ? { album: songAlb } : {}),
+      }));
+    } else {
+      if (songAlb && setSelAlbum) setSelAlbum(songAlb);
+      if (handleSelectSong) handleSelectSong(songId);
     }
   };
 
@@ -90,8 +99,8 @@ export function SongNavigator({
       <div>
         <div className="flex items-center justify-between mb-2">
           <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-            <span aria-hidden="true">💿</span>
-            <span>{t("navigators.selectAlbum", "1. 發行專輯")}</span>
+            <DiscIcon className="w-3.5 h-3.5 shrink-0" />
+            <span>{t("navigators.selectAlbum", "發行專輯")}</span>
           </span>
           <span className="font-mono text-[11px] text-muted tabular-nums">
             {t("navigators.songsCount", "共 {count} 首曲目").replace("{count}", String(allUsedSongs.length))}
@@ -99,7 +108,7 @@ export function SongNavigator({
         </div>
         <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {ALBUM_ORDER.map((alb) => {
-            const isCur = curAlbum === alb;
+            const isCur = !isSearching && curAlbum === alb;
             const sCount = allUsedSongs.filter(
               (s) => getSongAlbum(s) === alb
             ).length;
@@ -108,11 +117,14 @@ export function SongNavigator({
               <button
                 key={alb}
                 type="button"
-                onClick={() => handleAlbumChange(alb)}
-                className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+                onClick={() => {
+                  if (isSearching) setLocalQuery("");
+                  handleAlbumChange(alb);
+                }}
+                className={`shrink-0 rounded-[3px] px-2.5 py-1 text-[12px] font-medium transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
                   isCur
-                    ? "bg-band text-band-ink font-bold shadow-xs border border-ink/40"
-                    : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
+                    ? "bg-tape-tint text-ink font-bold border border-ink shadow-2xs"
+                    : "bg-transparent text-ink/85 border border-line-soft hover:border-ink hover:text-ink"
                 }`}
               >
                 <span>{t("albumGroups." + alb, alb)}</span>
@@ -130,25 +142,27 @@ export function SongNavigator({
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            className={`rounded-[3px] px-2.5 py-1 text-[12px] font-mono font-bold transition-colors cursor-pointer inline-flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+            className={`rounded-[3px] px-2.5 py-1 text-[12px] font-mono font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
               curSortMode === "album"
-                ? "bg-band text-band-ink border border-ink/40 shadow-xs"
-                : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50"
+                ? "bg-tape-tint text-ink border border-ink shadow-2xs"
+                : "bg-transparent text-ink/85 border border-line-soft hover:border-ink hover:text-ink"
             }`}
             onClick={() => handleSortChange("album")}
           >
-            <span>{t("songNav.byTracklist", "💿 依發行曲序")}</span>
+            <DiscIcon className="w-3.5 h-3.5 shrink-0" />
+            <span>{t("songNav.byTracklist", "依發行曲序")}</span>
           </button>
           <button
             type="button"
-            className={`rounded-[3px] px-2.5 py-1 text-[12px] font-mono font-bold transition-colors cursor-pointer inline-flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+            className={`rounded-[3px] px-2.5 py-1 text-[12px] font-mono font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
               curSortMode === "count"
-                ? "bg-band text-band-ink border border-ink/40 shadow-xs"
-                : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50"
+                ? "bg-tape-tint text-ink border border-ink shadow-2xs"
+                : "bg-transparent text-ink/85 border border-line-soft hover:border-ink hover:text-ink"
             }`}
             onClick={() => handleSortChange("count")}
           >
-            <span>{t("songNav.bySongCount", "🏆 依演唱次數排行")}</span>
+            <ChartBarsIcon className="w-3.5 h-3.5 shrink-0" />
+            <span>{t("songNav.bySongCount", "依演唱次數排行")}</span>
           </button>
         </div>
 
@@ -177,9 +191,11 @@ export function SongNavigator({
       <div className="pt-2 border-t border-line-soft">
         <div className="flex items-center justify-between mb-2">
           <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-            <span aria-hidden="true">🎶</span>
+            <MusicNoteIcon className="w-3.5 h-3.5 shrink-0" />
             <span>
-              {t("navigators.selectSong", "2. 選擇歌曲")}
+              {isSearching
+                ? t("songNav.crossAlbumSearching", "跨全專輯搜尋結果")
+                : t("navigators.selectSong", "選擇歌曲")}
               <span className="opacity-75 font-normal ml-1">
                 ({t("songNav.filteredCount", "共 {count} 首", { count: displayedSongs.length })})
               </span>
@@ -204,14 +220,14 @@ export function SongNavigator({
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => handleSongClick(s.id)}
-                  className={`rounded-full pl-1.5 pr-3 py-1 text-[12px] sm:text-[13px] font-medium transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+                  onClick={() => handleSongClick(s)}
+                  className={`rounded-[3px] pl-1.5 pr-3 py-1 text-[12px] sm:text-[13px] font-medium transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
                     isCur
                       ? "bg-band text-band-ink font-bold shadow-xs border border-ink/40"
                       : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
                   }`}
                 >
-                  <SongCoverThumbnail songId={s.id} title={s.title} size={20} rounded="rounded-full" />
+                  <SongCoverThumbnail songId={s.id} title={s.title} size={20} rounded="rounded-[2px]" />
                   {curSortMode === "count" && (
                     <span className="font-mono text-[10px] opacity-60 tabular-nums">
                       #{String(rankNum).padStart(2, "0")}

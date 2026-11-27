@@ -38,18 +38,18 @@ export const unitPillClass = (isOn, isEmpty = false) =>
   }`;
 
 export const SETLIST_ITEM =
-  "flex items-baseline gap-3 border-b border-line-soft px-1 py-2 last:border-b-0";
+  "flex items-baseline gap-2.5 border-b border-line-soft px-1 py-1.5 last:border-b-0";
 export const CUE_NO =
-  "min-w-[42px] text-right font-mono text-[12px] font-semibold text-muted tabular-nums";
+  "min-w-[38px] text-right font-mono text-[11px] sm:text-[12px] font-semibold text-muted tabular-nums";
 export const CUE_COLOR = {
   premiere: "text-premiere",
   unreleased: "text-unreleased",
   "satoshi-solo": "text-solo",
   request: "text-request",
 };
-export const TRACK_NOTE = "text-[13px] text-muted";
+export const TRACK_NOTE = "text-[12px] text-muted";
 export const SETLIST_SONG =
-  "border-b border-transparent font-medium text-ink no-underline transition-colors hover:border-pool hover:text-pool focus-visible:outline-[3px] focus-visible:outline-pool focus-visible:outline-offset-2 motion-reduce:transition-none touch-stamp rounded-sm px-1 -mx-1 py-0.5 inline-block";
+  "border-b border-transparent text-[14px] sm:text-[15px] font-medium text-ink no-underline transition-colors hover:border-pool hover:text-pool focus-visible:outline-[3px] focus-visible:outline-pool focus-visible:outline-offset-2 motion-reduce:transition-none touch-stamp rounded-sm px-1 -mx-1 py-0.5 inline-block";
 export const SLIP_ARTICLE =
   "relative rounded-[3px] border-[1.5px] border-ink bg-card px-[26px] pb-6 pt-[46px] shadow-[5px_5px_0_rgba(0,0,0,0.14)] max-sm:px-4 max-sm:pb-[18px] max-sm:pt-[42px]";
 export const SLIP_TAPE =

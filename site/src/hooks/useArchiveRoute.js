@@ -559,6 +559,11 @@ export function useArchiveRoute({
     setIsMobileSearchOpen(false);
     setShowSubMode("show");
     go(routeHash.show(showId));
+    if (typeof window !== "undefined" && isDesktopNavOpen) {
+      setTimeout(() => {
+        slipRef.current?.scrollIntoView({ behavior: "smooth" });
+      }, 60);
+    }
   };
 
   const handleSelectSong = (songId) => {
@@ -687,6 +692,9 @@ export function useArchiveRoute({
     setViewMode("archive");
     setQ("");
     go(routeHash.archive());
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   };
 
   const handleCommitDrawer = () => {

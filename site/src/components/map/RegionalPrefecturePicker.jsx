@@ -94,7 +94,7 @@ export function RegionalPrefecturePicker({
               type="button"
               data-testid={`region-tab-${reg.id}`}
               onClick={() => onSelectRegion && onSelectRegion(reg.id)}
-              className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] sm:text-[12px] font-bold transition-all cursor-pointer ${
+              className={`shrink-0 rounded-[3px] px-2.5 py-1 font-mono text-[11px] sm:text-[12px] font-bold transition-all cursor-pointer ${
                 isSelected
                   ? "bg-band text-band-ink border border-ink/40 shadow-2xs"
                   : "bg-card text-ink border border-line-soft hover:bg-tape-tint/70 hover:border-ink/40"
@@ -122,7 +122,7 @@ export function RegionalPrefecturePicker({
                 key={pref}
                 data-testid={`pref-capsule-${pref}`}
                 title={t("venueMap.unvisitedNotice", null, { pref: localizedName })}
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] border border-dashed border-ink/30 bg-paper/40 text-muted opacity-75 cursor-not-allowed select-none"
+                className="inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1 font-mono text-[11px] border border-dashed border-ink/30 bg-paper/40 text-muted opacity-75 cursor-not-allowed select-none"
               >
                 <span>{localizedName}</span>
                 <span className="text-[10px] rounded bg-ink/10 px-1.5 py-0.2 font-bold tabular-nums">
@@ -140,7 +140,7 @@ export function RegionalPrefecturePicker({
               onMouseEnter={() => onHoverPrefecture && onHoverPrefecture(item.isOverseas ? OVERSEAS_TARGET_KEY : pref)}
               onMouseLeave={() => onHoverPrefecture && onHoverPrefecture(null)}
               onClick={() => onSelectPrefecture && onSelectPrefecture(item.isOverseas ? OVERSEAS_TARGET_KEY : pref)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] sm:text-[12px] transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+              className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1 font-mono text-[11px] sm:text-[12px] transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
                 isHovered
                   ? "bg-band text-band-ink font-bold border border-ink/60 shadow-xs ring-1 ring-band"
                   : "bg-card text-ink border border-line-soft hover:bg-tape-tint/70 hover:border-ink/50"
@@ -150,7 +150,7 @@ export function RegionalPrefecturePicker({
                 {item.isSanin && !pref.startsWith("🌱") ? "🌱 " : ""}
                 {localizedName}
               </span>
-              <span className="rounded-full bg-ink/10 px-1.5 py-0.2 text-[10px] font-bold tabular-nums">
+              <span className="rounded-[2px] bg-ink/10 px-1.5 py-0.2 text-[10px] font-bold tabular-nums">
                 {item.showCount}
                 <span className="text-[9px] opacity-75 ml-0.5">{t("venueMap.showsUnit", "場")}</span>
               </span>

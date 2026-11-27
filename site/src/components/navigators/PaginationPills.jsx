@@ -30,7 +30,7 @@ export function PaginationPills({
     : pageCount;
 
   return (
-    <div className="mb-2.5 flex flex-col gap-1.5 rounded bg-tape-tint/25 p-2 border border-line-soft font-mono text-[11px]">
+    <div className="mb-2.5 flex flex-col gap-1 pb-2 border-b border-line-soft/60 font-mono text-[11px]">
       {/* Tier 1: Large Chunks (only displayed if total > 50) */}
       {needsChunks && (
         <div className="flex flex-wrap items-center gap-1.5">
@@ -51,10 +51,10 @@ export function PaginationPills({
                       onPageChange(c * pagesPerChunk);
                     }
                   }}
-                  className={`rounded px-2.5 py-0.5 font-bold transition-colors motion-reduce:transition-none cursor-pointer border ${
+                  className={`rounded-[2px] px-2 py-0.5 font-bold transition-colors motion-reduce:transition-none cursor-pointer border ${
                     isCurChunk
-                      ? "bg-band text-band-ink border-ink/40 shadow-xs"
-                      : "bg-paper text-ink border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
+                      ? "bg-tape-tint text-ink border-ink"
+                      : "bg-transparent text-muted border-transparent hover:text-ink hover:border-line-soft"
                   }`}
                 >
                   {cStart}-{cEnd}
@@ -81,10 +81,10 @@ export function PaginationPills({
                 key={i}
                 type="button"
                 onClick={() => onPageChange(i)}
-                className={`rounded px-2 py-0.5 font-bold transition-colors motion-reduce:transition-none cursor-pointer border ${
+                className={`rounded-[2px] px-2 py-0.5 font-bold transition-colors motion-reduce:transition-none cursor-pointer border ${
                   isCur
-                    ? "bg-band text-band-ink border-ink/40 shadow-xs"
-                    : "bg-paper text-ink border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
+                    ? "bg-tape-tint text-ink border-ink"
+                    : "bg-transparent text-muted border-transparent hover:text-ink hover:border-line-soft"
                 }`}
               >
                 {start}-{end}

@@ -16,6 +16,12 @@ import { MobileSearchModal } from "./MobileSearchModal.jsx";
 import { MobileFloatingControls } from "./MobileFloatingControls.jsx";
 import SearchBox from "../SearchBox.jsx";
 import { useI18n } from "../../lib/i18n.jsx";
+import {
+  TicketIcon,
+  MusicNoteIcon,
+  VenuePinIcon,
+  ScrollIcon,
+} from "../common/ArchivalIcons.jsx";
 
 export function ArchiveLayout({
   filterState,
@@ -195,7 +201,7 @@ export function ArchiveLayout({
       />
 
       {/* Main Page Container (Centered 960px) */}
-      <div className="mx-auto max-w-[960px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[960px] px-4 sm:px-6 pb-24 sm:pb-6">
         {/* Archive Header with 3 Query Tabs */}
         <ArchiveHeader
           totalAllShows={filterState.totalAllShows}
@@ -224,65 +230,8 @@ export function ArchiveLayout({
           />
         </div>
 
-        {/* Mobile Current Context Summary Bar (Tap to open Filter Bottom Sheet) */}
-        <div className="sm:hidden mt-3 mb-6">
-          <button
-            type="button"
-            onClick={openFilterDrawer}
-            className="w-full flex items-center justify-between gap-2.5 rounded-[6px] border-[1.5px] border-ink bg-card px-3.5 py-2 text-left shadow-xs active:bg-paper cursor-pointer transition-colors"
-            aria-label={t("layout.openFilterAria", "點擊開啟篩選抽屜")}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-xl shrink-0" aria-hidden="true">
-                {tab === "show" ? "🎫" : tab === "song" ? "🎵" : "🏛️"}
-              </span>
-              <div className="min-w-0 flex flex-col justify-center">
-                {tab === "show" && (
-                  <>
-                    <div className="text-[10px] font-mono font-bold text-muted uppercase tracking-wider truncate">
-                      {filterState.selYear} · {t(`categories.${filterState.selCategory}`, filterState.selCategory)} · {current?.unit ? shortUnitTitle(current.unit) : ""}
-                    </div>
-                    <div className="text-[13px] font-black text-ink truncate leading-tight pt-0.5">
-                      {showSubMode === "tour" && current?.isTour
-                        ? `📜 ${shortUnitTitle(current.unit)}（${t("slips.modeTour", "巡演總覽")}）`
-                        : currentShowObj
-                        ? `${currentShowObj.date} ${formatShowPlace(currentShowObj, t)}`
-                        : current?.unit
-                        ? shortUnitTitle(current.unit)
-                        : t("navigators.selectShow", t("layout.selectShowFallback", "選擇場次"))}
-                    </div>
-                  </>
-                )}
-                {tab === "song" && (
-                  <>
-                    <div className="text-[10px] font-mono font-bold text-muted uppercase tracking-wider truncate">
-                      {t("slips.allAccessTourOverview", t("layout.currentSong", "目前選定歌曲"))} · {currentSongObj?.album ? currentSongObj.album : t("nav.songs", "歌曲檔案")}
-                    </div>
-                    <div className="text-[13px] font-black text-ink truncate leading-tight pt-0.5">
-                      {currentSongObj ? `《${currentSongObj.title}》` : selSong || t("navigators.selectSong", t("layout.selectSongFallback", "選擇歌曲"))}
-                    </div>
-                  </>
-                )}
-                {tab === "venue" && (
-                  <>
-                    <div className="text-[10px] font-mono font-bold text-muted uppercase tracking-wider truncate">
-                      {t("nav.venues", t("layout.currentVenue", "目前選定場館"))} · {currentVenueObj?.city ? t("cities." + currentVenueObj.city, currentVenueObj.city) : t("nav.venues", t("layout.venueRecordFallback", "場地紀錄"))}
-                    </div>
-                    <div className="text-[13px] font-black text-ink truncate leading-tight pt-0.5">
-                      {currentVenueObj ? `${selVenue} ${t("layout.venueCountSuffix", "({count}場)", { count: currentVenueObj.shows?.length || 0 })}` : selVenue || t("navigators.selectVenue", t("layout.selectVenueFallback", "選擇場地"))}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-            <span className="shrink-0 rounded bg-band px-2.5 py-1.5 font-mono text-[11px] font-extrabold text-band-ink border border-ink/30 shadow-2xs">
-              {t("navigators.drawer.changeFilter", "變更 ▾")}
-            </span>
-          </button>
-        </div>
-
         {/* Single-Column Focused Content Area */}
-        <main id="main-content" tabIndex={-1} className="w-full outline-none">
+        <main id="main-content" tabIndex={-1} className="w-full outline-none mt-6 sm:mt-0">
           {/* ===================== TAB 1: SHOW ===================== */}
           {tab === "show" && (
             <div className="flex flex-col gap-4">
@@ -297,14 +246,15 @@ export function ArchiveLayout({
                     aria-expanded={false}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-lg shrink-0" aria-hidden="true">🎫</span>
+                      <TicketIcon className="w-4 h-4 shrink-0 text-ink" />
                       <div className="min-w-0 flex items-baseline gap-2 font-mono text-[12px]">
                         <span className="font-bold text-ink truncate">
                           {t(`categories.${filterState.selCategory}`, filterState.selCategory)} · {filterState.selYear} · {current?.unit ? shortUnitTitle(current.unit) : ""}
                         </span>
                         {showSubMode === "tour" && current?.isTour ? (
-                          <span className="text-band font-bold shrink-0">
-                            （📜 {t("slips.modeTour", "巡演總覽")} · {t("slips.totalShows", `全 ${current.shows?.length || 0} 場`).replace("{count}", current.shows?.length || 0)}）
+                          <span className="text-band font-bold shrink-0 inline-flex items-center gap-1">
+                            <ScrollIcon className="w-3.5 h-3.5 shrink-0" />
+                            <span>（{t("slips.modeTour", "巡演總覽")} · {t("slips.totalShows", `全 ${current.shows?.length || 0} 場`).replace("{count}", current.shows?.length || 0)}）</span>
                           </span>
                         ) : currentShowObj ? (
                           <span className="text-muted shrink-0">
@@ -321,7 +271,8 @@ export function ArchiveLayout({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-                        <span>🎫 {t("navigators.drawer.showFilterTitle", "演出場次篩選器")}</span>
+                        <TicketIcon className="w-3.5 h-3.5 shrink-0" />
+                        <span>{t("navigators.drawer.showFilterTitle", "演出場次篩選器")}</span>
                       </span>
                       <button
                         type="button"
@@ -340,7 +291,7 @@ export function ArchiveLayout({
               </div>
 
               {/* Setlist Slip Receipt */}
-              <section ref={slipRef} className="mt-4 scroll-mt-10">
+              <section ref={slipRef} className="mt-4 scroll-mt-14">
                 {showSubMode === "tour" && current?.isTour ? (
                   <TourSlip
                     tourUnitData={current?.unit}
@@ -377,7 +328,7 @@ export function ArchiveLayout({
                     aria-expanded={false}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-lg shrink-0" aria-hidden="true">🎵</span>
+                      <MusicNoteIcon className="w-4 h-4 shrink-0 text-ink" />
                       <div className="min-w-0 flex items-baseline gap-2 font-mono text-[12px]">
                         <span className="font-bold text-ink truncate">
                           《{currentSongObj?.title || selSong}》
@@ -400,7 +351,8 @@ export function ArchiveLayout({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-                        <span>🎵 {t("layout.songFilterTitle", "歌曲檔案篩選器")}</span>
+                        <MusicNoteIcon className="w-3.5 h-3.5 shrink-0" />
+                        <span>{t("layout.songFilterTitle", "歌曲檔案篩選器")}</span>
                       </span>
                       <button
                         type="button"
@@ -419,7 +371,7 @@ export function ArchiveLayout({
               </div>
 
               {/* Song Slip Receipt */}
-              <section ref={slipRef} className="mt-4 scroll-mt-10">
+              <section ref={slipRef} className="mt-4 scroll-mt-14">
                 <SongSlip
                   songId={selSong}
                   trackShows={trackShows}
@@ -446,7 +398,7 @@ export function ArchiveLayout({
                     aria-expanded={false}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-lg shrink-0" aria-hidden="true">🏛️</span>
+                      <VenuePinIcon className="w-4 h-4 shrink-0 text-ink" />
                       <div className="min-w-0 flex items-baseline gap-2 font-mono text-[12px]">
                         <span className="font-bold text-ink truncate">
                           {selVenue}
@@ -469,7 +421,8 @@ export function ArchiveLayout({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-                        <span>🏛️ {t("navigators.drawer.venueFilterTitle", "演出場館篩選器")}</span>
+                        <VenuePinIcon className="w-3.5 h-3.5 shrink-0" />
+                        <span>{t("navigators.drawer.venueFilterTitle", "演出場館篩選器")}</span>
                       </span>
                       <button
                         type="button"
@@ -488,7 +441,7 @@ export function ArchiveLayout({
               </div>
 
               {/* Venue Slip Receipt */}
-              <section ref={slipRef} className="mt-4 scroll-mt-10">
+              <section ref={slipRef} className="mt-4 scroll-mt-14">
                 <VenueSlip
                   venueName={selVenue}
                   globalVenueShows={globalVenueShows}

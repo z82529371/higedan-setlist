@@ -7,9 +7,7 @@ import { useI18n, DICTIONARIES, DEFAULT_LOCALE, resolveTranslation } from "../li
 import { getStampById } from "../lib/stamps.js";
 import { getAttendedShow, recordAttendance, getSafeStorage, getTicketBookHolderName, setTicketBookHolderName } from "../lib/ticket-book.js";
 import { resolveMemorialAccent } from "../lib/tour-theme.js";
-
-// Session-level memory for theme choice across shows
-let sessionMemorialTheme = "vintage";
+import { TicketIcon } from "./common/ArchivalIcons.jsx";
 
 /**
  * Generates offscreen cache key with locale discriminator to prevent cross-language cache collisions
@@ -130,7 +128,7 @@ export function MemorialCardModal({
   );
   const [showCustomizer, setShowCustomizer] = useState(initialCustomizerOpen);
 
-  const [theme, setTheme] = useState(sessionMemorialTheme); // 'vintage' | 'white' | 'noir'
+  const theme = "vintage";
   const [imageUrls, setImageUrls] = useState({}); // { [`${showId}-${theme}-${locale}`]: dataUrl }
   const [isGenerating, setIsGenerating] = useState(false);
   const cardRef = useRef(null);
@@ -236,17 +234,12 @@ export function MemorialCardModal({
     commitCustomization(inputSeat, inputNotes, includeSeat, val, inputHolderName);
   };
 
-  const handleThemeChange = (newTheme) => {
-    sessionMemorialTheme = newTheme;
-    setTheme(newTheme);
-  };
-
-  const isVintage = theme === "vintage";
-  const isWhite = theme === "white";
-  const isNoir = theme === "noir";
+  const isVintage = true;
+  const isWhite = false;
+  const isNoir = false;
   const eraAccent = resolveMemorialAccent(unit, theme);
 
-  const cardBgColor = isVintage ? "#fcfaf2" : isWhite ? "#ffffff" : "#111319";
+  const cardBgColor = "#fcfaf2";
 
   const customKey = `${appliedHolderName}_${includeSeat ? appliedSeat : ""}_${includeNotes ? appliedNotes : ""}_${stampId}_${eraAccent?.accent || "default"}`;
   const currentImageKey = getMemorialImageKey(showKey, theme, locale, customKey);
@@ -310,7 +303,9 @@ export function MemorialCardModal({
 
   const renderTrackRow = (p, idx, isEncore = false) => {
     const it = p.item;
-    const title = it.title ?? songTitle[it.songId] ?? it.note ?? "Untitled";
+    const explicitTitle = it.title ?? songTitle[it.songId];
+    const title = explicitTitle ?? it.note ?? "Untitled";
+    const showTrailingNote = Boolean(it.note && explicitTitle && it.note !== explicitTitle);
     const isUnrel = Boolean(it.songId && songUnreleased.has(it.songId));
     const tabs = kindTabs(getKindArray(it.kind), isUnrel);
 
@@ -360,7 +355,7 @@ export function MemorialCardModal({
           ))}
         </div>
 
-        {it.note && (
+        {showTrailingNote && (
           <span className="opacity-60 text-[10px] truncate max-w-[120px] font-mono shrink-0">
             {it.note}
           </span>
@@ -419,74 +414,30 @@ export function MemorialCardModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Bar */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#2d3446] bg-[#171922] text-[#f3f4f6]">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[#d49a00]" aria-hidden="true">[PREVIEW]</span>
-            <span className="font-bold text-sm tracking-wide">
+        <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#2d3446] bg-[#171922] text-[#f3f4f6]">
+          <div className="flex items-center gap-2 min-w-0">
+            <TicketIcon className="w-4 h-4 text-[#d49a00] shrink-0" />
+            <span className="font-bold text-sm tracking-wide truncate">
               {t("memorial.modalTitle", "巡演歌單紀念票券預覽")}
             </span>
-            <span className="rounded bg-[#d49a00]/20 px-2 py-0.5 text-xs font-mono font-bold text-[#facc15] border border-[#d49a00]/40">
+            <span className="rounded-[2px] bg-[#d49a00]/20 px-2 py-0.5 text-xs font-mono font-bold text-[#facc15] border border-[#d49a00]/40 shrink-0">
               {(t("memorial.songsRecorded") || "全 {count} 首收錄").replace("{count}", String(totalSongsCount))}
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#9ca3af] hover:text-white hover:bg-[#2d3446] transition-colors cursor-pointer text-lg leading-none"
+            className="w-10 h-10 shrink-0 rounded-[3px] flex items-center justify-center text-[#9ca3af] hover:text-white hover:bg-[#2d3446] transition-colors cursor-pointer text-base leading-none"
             aria-label={t("memorial.closePreview", "關閉預覽")}
           >
             ✕
           </button>
         </div>
 
-        {/* Toolbar: Theme Switcher */}
-        <div className="flex items-center justify-between gap-2 px-4 py-2 bg-[#12131a] border-b border-[#2d3446] text-xs">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[#9ca3af] font-mono">{t("memorial.styleLabel", "風格：")}</span>
-            <button
-              type="button"
-              onClick={() => handleThemeChange("vintage")}
-              className={`px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-                isVintage
-                  ? "bg-[#e5d8b8] text-[#292524] shadow-xs"
-                  : "bg-[#202432] text-[#9ca3af] hover:text-white"
-              }`}
-            >
-              {t("memorial.themeVintage", "📄 復古手感紙")}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleThemeChange("white")}
-              className={`px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-                isWhite
-                  ? "bg-white text-[#111827] shadow-xs"
-                  : "bg-[#202432] text-[#9ca3af] hover:text-white"
-              }`}
-            >
-              {t("memorial.themeWhite", "✉️ 經典純白卡")}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleThemeChange("noir")}
-              className={`px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-                isNoir
-                  ? "bg-[#d49a00] text-[#111319] shadow-xs"
-                  : "bg-[#202432] text-[#9ca3af] hover:text-white"
-              }`}
-            >
-              {t("memorial.themeNoir", "🖤 暗夜舞台金")}
-            </button>
-          </div>
-          <span className="font-mono text-[11px] text-[#9ca3af] opacity-80 hidden sm:inline">
-            {t("memorial.ticketFormat", "📜 單欄長條票券")}
-          </span>
-        </div>
-
         {/* Customization Drawer (Seat, Notes, Stamp, Privacy Controls) */}
-        <div className="bg-[#151720] border-b border-[#2d3446] px-4 py-2.5 text-xs">
+        <div className="bg-[#151720] border-b border-[#2d3446] px-4 py-2 text-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 font-mono font-bold text-[#e2e8f0]">
-              <span aria-hidden="true">✏️</span>
               <span>{t("memorial.editTitle", "自訂紀念票券")}</span>
               <span className="text-[10px] text-[#9ca3af] font-normal hidden sm:inline">
                 ({t("memorial.customized", "已自動同步打卡資料")})
@@ -495,20 +446,20 @@ export function MemorialCardModal({
             <button
               type="button"
               onClick={() => setShowCustomizer((v) => !v)}
-              className="text-[#9ca3af] hover:text-white font-mono text-[11px] cursor-pointer"
+              className="text-[#9ca3af] hover:text-white font-mono text-xs min-h-[36px] sm:min-h-0 px-2 py-1 cursor-pointer"
             >
               {showCustomizer ? t("slips.common.collapse", "收合 ▴") : t("slips.common.expand", "展開 ▾")}
             </button>
           </div>
 
           {showCustomizer && (
-            <div className="space-y-2 pt-2 border-t border-[#2d3446]/60 mt-2">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="space-y-2.5 pt-2 border-t border-[#2d3446]/60 mt-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {/* Fan Name / ID Input */}
                 <div>
                   <div className="flex items-center justify-between pb-1">
                     <label htmlFor="memorial-holder-input" className="font-mono text-[#9ca3af] font-bold">
-                      👤 {t("memorial.holderLabel", "歌迷暱稱・ID")}
+                      {t("memorial.holderLabel", "歌迷暱稱・ID")}
                     </label>
                   </div>
                   <input
@@ -520,7 +471,7 @@ export function MemorialCardModal({
                     onChange={(e) => handleHolderNameChange(e.target.value)}
                     onBlur={handleInputBlur}
                     placeholder={t("memorial.holderPlaceholder", "例如：@higedan_fan 或 小明")}
-                    className="w-full bg-[#1c202d] text-[#f3f4f6] border border-[#374151] rounded px-2.5 py-1 text-xs placeholder:text-[#6b7280] focus:border-[#d49a00] focus:outline-none font-mono"
+                    className="w-full bg-[#1c202d] text-[#f3f4f6] border border-[#374151] rounded-[3px] px-2.5 py-1.5 sm:py-1 text-[16px] sm:text-xs placeholder:text-[#6b7280] focus:border-[#d49a00] focus:outline-none font-mono"
                   />
                 </div>
 
@@ -528,9 +479,9 @@ export function MemorialCardModal({
                 <div>
                   <div className="flex items-center justify-between pb-1">
                     <label htmlFor="memorial-seat-input" className="font-mono text-[#9ca3af] font-bold">
-                      💺 {t("memorial.seatLabel", "座位席次")}
+                      {t("memorial.seatLabel", "座位席次")}
                     </label>
-                    <label className="flex items-center gap-1 font-mono text-[10px] text-[#cbd5e1] cursor-pointer select-none">
+                    <label className="flex items-center gap-1.5 font-mono text-[11px] sm:text-[10px] text-[#cbd5e1] cursor-pointer select-none">
                       <input
                         type="checkbox"
                         data-testid="memorial-include-seat-toggle"
@@ -550,7 +501,7 @@ export function MemorialCardModal({
                     onChange={(e) => handleSeatChange(e.target.value)}
                     onBlur={handleInputBlur}
                     placeholder={t("memorial.seatPlaceholder", "例如：搖滾 A 區 12 排 34 號")}
-                    className="w-full bg-[#1c202d] text-[#f3f4f6] border border-[#374151] rounded px-2.5 py-1 text-xs placeholder:text-[#6b7280] focus:border-[#d49a00] focus:outline-none font-mono"
+                    className="w-full bg-[#1c202d] text-[#f3f4f6] border border-[#374151] rounded-[3px] px-2.5 py-1.5 sm:py-1 text-[16px] sm:text-xs placeholder:text-[#6b7280] focus:border-[#d49a00] focus:outline-none font-mono"
                   />
                 </div>
               </div>
@@ -559,9 +510,9 @@ export function MemorialCardModal({
               <div>
                 <div className="flex items-center justify-between pb-1">
                   <label htmlFor="memorial-notes-input" className="font-mono text-[#9ca3af] font-bold">
-                    💬 {t("memorial.notesLabel", "觀演隨筆・心得")}
+                    {t("memorial.notesLabel", "觀演隨筆・心得")}
                   </label>
-                  <label className="flex items-center gap-1 font-mono text-[10px] text-[#cbd5e1] cursor-pointer select-none">
+                  <label className="flex items-center gap-1.5 font-mono text-[11px] sm:text-[10px] text-[#cbd5e1] cursor-pointer select-none">
                     <input
                       type="checkbox"
                       data-testid="memorial-include-notes-toggle"
@@ -581,7 +532,7 @@ export function MemorialCardModal({
                   onChange={(e) => handleNotesChange(e.target.value)}
                   onBlur={handleInputBlur}
                   placeholder={t("memorial.notesPlaceholder", "寫下本場演出的難忘回憶（最多 300 字）...")}
-                  className="w-full bg-[#1c202d] text-[#f3f4f6] border border-[#374151] rounded px-2.5 py-1 text-xs placeholder:text-[#6b7280] focus:border-[#d49a00] focus:outline-none"
+                  className="w-full bg-[#1c202d] text-[#f3f4f6] border border-[#374151] rounded-[3px] px-2.5 py-1.5 sm:py-1 text-[16px] sm:text-xs placeholder:text-[#6b7280] focus:border-[#d49a00] focus:outline-none"
                 />
               </div>
             </div>
@@ -855,14 +806,13 @@ export function MemorialCardModal({
               href={currentImageUrl}
               download={`higedan-memorial-${showKey}-${theme}.png`}
               data-testid="memorial-download-btn"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] font-mono text-xs font-bold bg-band text-band-ink border border-ink/40 hover:brightness-105 transition-colors cursor-pointer touch-stamp"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-[3px] font-mono text-xs font-bold bg-band text-band-ink border border-ink/40 hover:brightness-105 transition-colors cursor-pointer touch-stamp"
             >
               <span aria-hidden="true" className="font-mono">↓</span>
               <span>{t("memorial.downloadPng", "下載透明圓角 PNG")}</span>
             </a>
           )}
-          <div className="flex items-center gap-2 text-xs text-[#d49a00] bg-[#d49a00]/10 border border-[#d49a00]/30 px-3 py-1.5 rounded-[3px] font-mono">
-            <span aria-hidden="true" className="font-bold">{isGenerating ? "[...]" : "NOTE:"}</span>
+          <div className="w-full sm:w-auto flex items-center justify-center gap-2 text-xs text-[#d49a00] bg-[#d49a00]/10 border border-[#d49a00]/30 px-3 py-1.5 rounded-[3px] font-mono text-center">
             <span className="font-bold">
               {isGenerating
                 ? t("memorial.generating", "紀念卡生成中...")

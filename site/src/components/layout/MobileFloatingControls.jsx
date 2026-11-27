@@ -16,7 +16,7 @@ import {
 } from "../common/ArchivalIcons.jsx";
 
 const STAMP_BTN_SQUARE =
-  "inline-flex items-center justify-center w-10 h-10 rounded-[3px] bg-paper text-ink font-bold border-[1.5px] border-ink shadow-[2px_2px_0_#000] dark:shadow-none cursor-pointer hover:bg-tape-tint touch-stamp transition-colors";
+  "inline-flex items-center justify-center w-11 h-11 rounded-[3px] bg-paper text-ink font-bold border-[1.5px] border-ink shadow-[2px_2px_0_#000] dark:shadow-none cursor-pointer hover:bg-tape-tint touch-stamp transition-colors";
 
 export function MobileFloatingControls({
   tab,
@@ -170,8 +170,8 @@ export function MobileFloatingControls({
 
   return (
     <>
-      {/* Bottom-Right: Back-to-Top + Language Stamp + Page High-Frequency Actions */}
-      <div className="fixed bottom-5 right-4 z-40 sm:hidden flex flex-col items-end gap-2 select-none">
+      {/* Bottom-Right: Compact Horizontal Row (Filter + Search + Language + Back-to-Top) */}
+      <div className="fixed bottom-4 right-4 z-40 sm:hidden flex flex-row items-center gap-1.5 select-none">
         {showBackToTop && (
           <button
             type="button"
@@ -216,7 +216,7 @@ export function MobileFloatingControls({
               <button
                 type="button"
                 onClick={onOpenDrawer}
-                className="flex items-center gap-1.5 px-3.5 h-10 rounded-[3px] border-[1.5px] border-ink bg-band text-band-ink shadow-[3px_3px_0_#000] dark:shadow-none font-display text-[13px] font-black cursor-pointer hover:brightness-105 touch-stamp transition-colors"
+                className="flex items-center gap-1.5 px-3 h-11 rounded-[3px] border-[1.5px] border-ink bg-band text-band-ink shadow-[3px_3px_0_#000] dark:shadow-none font-display text-[13px] font-black cursor-pointer hover:brightness-105 touch-stamp transition-colors"
                 aria-label={t("mobile.openFilterAria", "開啟篩選抽屜")}
               >
                 {tab === "show" ? (
@@ -237,7 +237,7 @@ export function MobileFloatingControls({
       {navItems.length > 0 && (
         <div
           ref={menuRef}
-          className="fixed bottom-5 left-4 z-40 sm:hidden select-none"
+          className="fixed bottom-4 left-4 z-40 sm:hidden select-none"
         >
           {menuOpen && (
             <div
@@ -284,7 +284,7 @@ export function MobileFloatingControls({
             aria-haspopup="true"
             aria-expanded={menuOpen}
             aria-label={t("nav.directionLabel", "頁面導覽選單")}
-            className="relative inline-flex items-center gap-1.5 px-3 h-10 rounded-[3px] bg-paper text-ink font-mono font-black text-[12px] border-[1.5px] border-ink shadow-[2px_2px_0_#000] dark:shadow-none cursor-pointer hover:bg-tape-tint touch-stamp transition-colors"
+            className="relative inline-flex items-center gap-1.5 px-3 h-11 rounded-[3px] bg-paper text-ink font-mono font-black text-[12px] border-[1.5px] border-ink shadow-[2px_2px_0_#000] dark:shadow-none cursor-pointer hover:bg-tape-tint touch-stamp transition-colors"
           >
             <span aria-hidden="true">≡</span>
             <span>MENU</span>

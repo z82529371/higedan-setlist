@@ -4,6 +4,13 @@ import { PERFORMANCE_CATEGORIES } from "../../lib/constants.js";
 import { unitEarliest, shortUnitTitle, defaultShowId, formatShowPlace, getUnitTypeLabel } from "../../lib/domain.js";
 import { useI18n } from "../../lib/i18n.jsx";
 import { useTicketBook } from "../../lib/ticket-book.js";
+import {
+  FilterIcon,
+  CalendarIcon,
+  StageIcon,
+  TicketIcon,
+  ScrollIcon,
+} from "../common/ArchivalIcons.jsx";
 
 export function ShowNavigator({
   isDrawer = false,
@@ -38,6 +45,7 @@ export function ShowNavigator({
     const { payload: ticketPayload } = useTicketBook({ storage });
     const attendedMap = ticketPayload?.attendedShows || {};
     const [localQuery, setLocalQuery] = useState("");
+    const [onlyWithSetlist, setOnlyWithSetlist] = useState(false);
 
     const curCategory = isDrawer && draftState ? draftState.category : selCategory;
     const curYear = isDrawer && draftState ? draftState.year : selYear;
@@ -90,7 +98,19 @@ export function ShowNavigator({
       ? unitData.get(curUnitId)
       : current;
 
-    const dCurrentShows = dCurrentUnitData?.shows || [];
+    const dCurrentShowsAll = dCurrentUnitData?.shows || [];
+    const hasPlayableShows = dCurrentShowsAll.some(
+      (s) => (dCurrentUnitData?.full?.get(s.id) || []).some((i) => i.songId || i.title)
+    );
+    const hasEmptyShows = dCurrentShowsAll.some(
+      (s) => !(dCurrentUnitData?.full?.get(s.id) || []).some((i) => i.songId || i.title)
+    );
+    const dCurrentShows =
+      onlyWithSetlist && hasPlayableShows
+        ? dCurrentShowsAll.filter((s) =>
+            (dCurrentUnitData?.full?.get(s.id) || []).some((i) => i.songId || i.title)
+          )
+        : dCurrentShowsAll;
     const showPageCount = Math.ceil(dCurrentShows.length / PAGE_SIZE);
     const safeShowPage = Math.min(curShowPage, Math.max(0, showPageCount - 1));
     const dPagedShows = dCurrentShows.slice(
@@ -202,7 +222,7 @@ export function ShowNavigator({
                           handleSelectUnit(u.id);
                         }
                       }}
-                      className={`rounded-full px-3.5 py-1.5 text-[12px] sm:text-[13px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+                      className={`rounded-[3px] px-3.5 py-1.5 text-[12px] sm:text-[13px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
                         isCur
                           ? "bg-band text-band-ink font-bold shadow-xs border border-ink/40"
                           : hasSongs
@@ -228,8 +248,8 @@ export function ShowNavigator({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-                  <span aria-hidden="true">🏷️</span>
-                  <span>{t("navigators.selectCategory", "1. 選擇演出類型")}</span>
+                  <FilterIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t("navigators.selectCategory", "選擇演出類型")}</span>
                 </span>
                 <span className="font-mono text-[11px] text-muted tabular-nums">
                   {categoryStats[curCategory]?.shows || 0} {t("navigators.showsCountUnit", "場演出")}
@@ -266,10 +286,10 @@ export function ShowNavigator({
                           handleCategoryClick(cat);
                         }
                       }}
-                      className={`rounded-full px-3.5 py-1.5 text-[12px] sm:text-[13px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+                      className={`shrink-0 rounded-[3px] px-3 py-1 text-[12px] sm:text-[13px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
                         isCur
-                          ? "bg-band text-band-ink font-bold shadow-xs border border-ink/40"
-                          : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
+                          ? "bg-tape-tint text-ink font-bold border border-ink shadow-2xs"
+                          : "bg-transparent text-ink/85 border border-line-soft hover:border-ink hover:text-ink"
                       }`}
                     >
                       <span>{t(`categories.${cat}`, cat)}</span>
@@ -286,8 +306,8 @@ export function ShowNavigator({
         <div className="pt-2 border-t border-line-soft">
           <div className="flex items-center justify-between mb-2">
             <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-              <span aria-hidden="true">📅</span>
-              <span>{t("navigators.selectYear", "2. 選擇演出年份")}</span>
+              <CalendarIcon className="w-3.5 h-3.5 shrink-0" />
+              <span>{t("navigators.selectYear", "選擇演出年份")}</span>
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -319,10 +339,10 @@ export function ShowNavigator({
                       setUnitPage(0);
                     }
                   }}
-                  className={`rounded-full px-3 py-1 text-[12px] sm:text-[13px] font-mono font-semibold transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+                  className={`shrink-0 rounded-[3px] px-2.5 py-1 text-[12px] sm:text-[13px] font-mono font-semibold transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
                     isCur
-                      ? "bg-band text-band-ink font-bold shadow-xs border border-ink/40"
-                      : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
+                      ? "bg-tape-tint text-ink font-bold border border-ink shadow-2xs"
+                      : "bg-transparent text-ink/85 border border-line-soft hover:border-ink hover:text-ink"
                   }`}
                 >
                   <span>{yr}</span>
@@ -339,8 +359,8 @@ export function ShowNavigator({
         <div className="pt-2 border-t border-line-soft">
           <div className="flex items-center justify-between mb-2">
             <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-              <span aria-hidden="true">🎪</span>
-              <span>{t("navigators.selectUnit", "3. 選擇活動／巡演")}</span>
+              <StageIcon className="w-3.5 h-3.5 shrink-0" />
+              <span>{t("navigators.selectUnit", "選擇活動／巡演")}</span>
             </span>
             <span className="font-mono text-[11px] text-muted tabular-nums">
               {curYear} · {dFilteredUnits.length}
@@ -383,7 +403,7 @@ export function ShowNavigator({
                       handleSelectUnit(u.id);
                     }
                   }}
-                  className={`rounded-full px-3.5 py-1.5 text-[12px] sm:text-[13px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+                  className={`rounded-[3px] px-3.5 py-1.5 text-[12px] sm:text-[13px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
                     isCur
                       ? "bg-band text-band-ink font-bold shadow-xs border border-ink/40"
                       : hasSongs
@@ -416,15 +436,38 @@ export function ShowNavigator({
           <div className="pt-2 border-t border-line-soft">
             <div className="flex items-center justify-between mb-2">
               <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-                <span aria-hidden="true">🎫</span>
-                <span>{t("navigators.selectShow", "4. 切換場次日期")}</span>
+                <TicketIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>{t("navigators.selectShow", "切換場次日期")}</span>
               </span>
-              <span className="font-mono text-[11px] text-muted tabular-nums">
-                {dCurrentUnitData.shows.length} {t("navigators.showsCountUnit", "場演出")}
-              </span>
+              <div className="flex items-center gap-2.5">
+                {hasPlayableShows && hasEmptyShows && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOnlyWithSetlist((v) => !v);
+                      if (isDrawer && draftState) {
+                        setDraftState((prev) => ({ ...prev, showPage: 0 }));
+                      } else if (setShowPage) {
+                        setShowPage(0);
+                      }
+                    }}
+                    aria-pressed={onlyWithSetlist}
+                    className={`rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-bold border transition-colors cursor-pointer ${
+                      onlyWithSetlist
+                        ? "bg-tape-tint text-ink border-ink"
+                        : "bg-paper text-muted border-line-soft hover:text-ink hover:border-ink/60"
+                    }`}
+                  >
+                    {onlyWithSetlist ? "✓ " : ""}{t("navigators.onlyWithSetlist", "僅顯示有歌單")}
+                  </button>
+                )}
+                <span className="font-mono text-[11px] text-muted tabular-nums">
+                  {dCurrentShows.length} {t("navigators.showsCountUnit", "場演出")}
+                </span>
+              </div>
             </div>
             <PaginationPills
-              total={dCurrentUnitData.shows.length}
+              total={dCurrentShows.length}
               pageSize={PAGE_SIZE}
               page={curShowPage}
               onPageChange={(p) => {
@@ -449,14 +492,14 @@ export function ShowNavigator({
                       handleSelectTourMode();
                     }
                   }}
-                  className={`rounded-full px-3.5 py-1.5 text-[12px] font-bold font-mono transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+                  className={`rounded-[3px] px-3.5 py-1.5 text-[12px] font-bold font-mono transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
                     (isDrawer && draftState ? draftState.showSubMode === "tour" : showSubMode === "tour")
                       ? "bg-band text-band-ink font-bold shadow-xs border border-ink/40"
                       : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
                   }`}
                   title={t("navigators.tourOverviewTitle", "查看此巡演的定番歌單與出賽統計")}
                 >
-                  <span>📜</span>
+                  <ScrollIcon className="w-3.5 h-3.5 shrink-0" />
                   <span>{t("navigators.tourOverview", "巡演總覽")}</span>
                 </button>
               )}
@@ -484,7 +527,7 @@ export function ShowNavigator({
                         handleSelectShow(s.id);
                       }
                     }}
-                    className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
+                    className={`rounded-[3px] px-3 py-1.5 text-[12px] font-medium transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-band focus-visible:outline-none ${
                       isCur
                         ? "bg-band text-band-ink font-bold shadow-xs border border-ink/40"
                         : songCnt > 0

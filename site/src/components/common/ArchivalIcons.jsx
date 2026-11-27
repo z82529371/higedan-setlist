@@ -108,3 +108,74 @@ export function FilterIcon({ className = "w-4 h-4" }) {
     </svg>
   );
 }
+
+export function CalendarIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg {...ICON_PROPS} className={className}>
+      <rect x="3.5" y="4.5" width="13" height="12" rx="1.5" />
+      <path d="M3.5 8.5h13M7 3v3M13 3v3" />
+    </svg>
+  );
+}
+
+export function CopyIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg {...ICON_PROPS} className={className}>
+      <rect x="7" y="7" width="9.5" height="9.5" rx="1.2" />
+      <path d="M13 7V4.7A1.2 1.2 0 0 0 11.8 3.5H4.7A1.2 1.2 0 0 0 3.5 4.7v7.1A1.2 1.2 0 0 0 4.7 13H7" />
+    </svg>
+  );
+}
+
+export function CameraIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg {...ICON_PROPS} className={className}>
+      <path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h2l1.2-1.8h3.6L13 6h2a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5v-7Z" />
+      <circle cx="10" cy="11" r="2.5" />
+    </svg>
+  );
+}
+
+export function ScrollIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg {...ICON_PROPS} className={className}>
+      <path d="M5 4.5h9.5a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 5 4.5Z" />
+      <path d="M6.5 8h7M6.5 11h7M6.5 14h4.5" />
+    </svg>
+  );
+}
+
+export function StageIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg {...ICON_PROPS} className={className}>
+      <path d="M3.5 15.5h13" />
+      <path d="M5 15.5V7l5-3 5 3v8.5" />
+      <path d="M8.5 15.5V11h3v4.5" />
+    </svg>
+  );
+}
+
+export function ExternalLinkIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg {...ICON_PROPS} className={className}>
+      <path d="M11 4.5h4.5V9M15.5 4.5 9.5 10.5M14.5 12v2.5a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1H8" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg {...ICON_PROPS} className={className}>
+      <path d="m4.5 10.5 3.5 3.5 7.5-8" />
+    </svg>
+  );
+}
+
+export function FilmIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg {...ICON_PROPS} className={className}>
+      <rect x="3" y="4.5" width="14" height="11" rx="1.5" />
+      <path d="M8.5 8v4l3.5-2-3.5-2Z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

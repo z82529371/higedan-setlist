@@ -1553,7 +1553,7 @@ export function VenueMapCanvas({
                 <button
                   type="button"
                   onClick={() => setActiveCity(null)}
-                  className={`rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer transition-colors ${
+                  className={`rounded-[3px] px-3 py-1 font-mono text-[11px] font-bold cursor-pointer transition-colors ${
                     !activeCity
                       ? "bg-band text-band-ink border border-ink/40 shadow-2xs"
                       : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50"
@@ -1568,7 +1568,7 @@ export function VenueMapCanvas({
                       key={c.hubId}
                       type="button"
                       onClick={() => setActiveCity(isCurCity ? null : c.city)}
-                      className={`rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer transition-colors ${
+                      className={`rounded-[3px] px-3 py-1 font-mono text-[11px] font-bold cursor-pointer transition-colors ${
                         isCurCity
                           ? "bg-band text-band-ink border border-ink/40 shadow-2xs"
                           : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50"
@@ -1762,7 +1762,7 @@ export function VenueMapCanvas({
                   <button
                     type="button"
                     onClick={() => setActiveCity(null)}
-                    className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold cursor-pointer transition-colors ${
+                    className={`rounded-[3px] px-2.5 py-0.5 font-mono text-[11px] font-bold cursor-pointer transition-colors ${
                       !activeCity
                         ? "bg-band text-band-ink border border-ink/40 shadow-2xs"
                         : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50"
@@ -1777,7 +1777,7 @@ export function VenueMapCanvas({
                         key={c.hubId}
                         type="button"
                         onClick={() => setActiveCity(isCurCity ? null : c.city)}
-                        className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold cursor-pointer transition-colors ${
+                        className={`rounded-[3px] px-2.5 py-0.5 font-mono text-[11px] font-bold cursor-pointer transition-colors ${
                           isCurCity
                             ? "bg-band text-band-ink border border-ink/40 shadow-2xs"
                             : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50"

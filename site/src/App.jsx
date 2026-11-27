@@ -119,7 +119,12 @@ export function AppContent({ probeRoute } = {}) {
       )}
       {viewMode === "landing" ? (
         <LandingHero
-          onEnterArchive={() => setViewMode("archive")}
+          onEnterArchive={() => {
+            setViewMode("archive");
+            if (typeof window !== "undefined") {
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }
+          }}
           onSelectSong={(sId) => {
             setViewMode("archive");
             handleSelectSong(sId);

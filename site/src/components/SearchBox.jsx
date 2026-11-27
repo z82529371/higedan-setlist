@@ -12,6 +12,12 @@ import { useI18n } from "../lib/i18n.jsx";
 import { matchGeography } from "../lib/locales/geography.js";
 import { matchVenue } from "../lib/locales/venues.js";
 import { SongCoverThumbnail } from "./slips/AlbumJacketCard.jsx";
+import {
+  SearchIcon,
+  CalendarIcon,
+  MusicNoteIcon,
+  VenuePinIcon,
+} from "./common/ArchivalIcons.jsx";
 
 export const TAXONOMY_KEYWORDS = {
   "巡演專場": [
@@ -427,7 +433,7 @@ export default function SearchBox({
         {matchedShows.length > 0 && (
           <div>
             <div className="sticky top-0 z-[2] flex items-center justify-between border-b border-line-soft bg-paper px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.1em] text-muted uppercase">
-              <span><span aria-hidden="true">📅</span> {t("search.groupShows", "歷史場次日期")}</span>
+              <span className="inline-flex items-center gap-1.5"><CalendarIcon className="w-3.5 h-3.5 shrink-0" /> {t("search.groupShows", "歷史場次日期")}</span>
               <span className="text-[11px] font-normal opacity-75">
                 {matchedShows.length} {t("navigators.showsUnit", "場")}
               </span>
@@ -457,8 +463,9 @@ export default function SearchBox({
                         {sh.unitTitle}
                       </span>
                     </div>
-                    <span className="truncate font-mono text-[11px] text-muted">
-                      📍 {t("cities." + sh.city, sh.city)} {sh.venue}
+                    <span className="truncate font-mono text-[11px] text-muted inline-flex items-center gap-1">
+                      <VenuePinIcon className="w-3 h-3 shrink-0" />
+                      <span>{t("cities." + sh.city, sh.city)} {sh.venue}</span>
                     </span>
                   </div>
                   <span className="ml-2 shrink-0 font-mono text-[11px] px-1.5 py-0.5 rounded bg-paper border border-line-soft text-muted">
@@ -474,7 +481,7 @@ export default function SearchBox({
         {matchedSongs.length > 0 && (
           <div>
             <div className="sticky top-0 z-[2] flex items-center justify-between border-b border-line-soft bg-paper px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.1em] text-muted uppercase">
-              <span><span aria-hidden="true">🎵</span> {t("search.groupSongs", "歌曲")}</span>
+              <span className="inline-flex items-center gap-1.5"><MusicNoteIcon className="w-3.5 h-3.5 shrink-0" /> {t("search.groupSongs", "歌曲")}</span>
               <span className="text-[11px] font-normal opacity-75">
                 {matchedSongs.length} {t("navigators.songsUnit", "首")}
               </span>
@@ -619,8 +626,8 @@ export default function SearchBox({
         {/* Top Input Bar */}
         <div className="flex items-center gap-2 border-b border-line-soft bg-paper px-3 py-2.5 shadow-xs shrink-0">
           <div className="relative flex-1 flex items-center">
-            <span className="absolute left-3 text-muted text-sm pointer-events-none select-none" aria-hidden="true">
-              🔍
+            <span className="absolute left-2.5 text-muted pointer-events-none select-none inline-flex items-center" aria-hidden="true">
+              <SearchIcon className="w-4 h-4" />
             </span>
             <input
               ref={inputRef}
@@ -658,7 +665,7 @@ export default function SearchBox({
                 title={t("search.openCalendarTitle", "開啟演出日曆")}
                 aria-label={t("search.openCalendarAria", "開啟演出日曆")}
               >
-                📅
+                <CalendarIcon className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -677,7 +684,7 @@ export default function SearchBox({
         {/* Modal Stream Body */}
         {!needle ? (
           <div className="flex-1 p-6 flex flex-col items-center justify-center text-center text-muted select-none">
-            <span className="text-3xl mb-2" aria-hidden="true">🔍</span>
+            <SearchIcon className="w-8 h-8 mb-2.5 text-muted/70" />
             <p className="font-bold text-ink text-sm m-0 mb-1">{t("search.title", "搜尋全檔案庫")}</p>
             <p className="text-xs text-muted m-0">{t("search.subtitle", "輸入歌曲名、日期（如 2024-09-21）、巡演或場館…")}</p>
             {onOpenCalendar && (
@@ -686,7 +693,7 @@ export default function SearchBox({
                 onClick={onOpenCalendar}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-[3px] border-[1.5px] border-ink bg-band px-3.5 py-1.5 text-xs font-bold text-band-ink shadow-[2px_2px_0_rgba(0,0,0,0.16)] dark:shadow-none hover:brightness-95 touch-stamp cursor-pointer"
               >
-                <span>📅</span>
+                <CalendarIcon className="w-3.5 h-3.5 shrink-0" />
                 <span>{t("search.browseCalendar", "依演出日曆瀏覽")}</span>
               </button>
             )}
@@ -723,12 +730,12 @@ export default function SearchBox({
       </label>
       <div className="relative w-full flex items-center">
         <span
-          className={`absolute left-3.5 text-muted pointer-events-none select-none ${
-            size === "lg" ? "text-base sm:text-lg" : "text-sm"
+          className={`absolute left-3.5 text-muted pointer-events-none select-none inline-flex items-center ${
+            size === "lg" ? "" : ""
           }`}
           aria-hidden="true"
         >
-          🔍
+          <SearchIcon className={size === "lg" ? "w-[18px] h-[18px]" : "w-4 h-4"} />
         </span>
         <input
           ref={inputRef}
@@ -740,9 +747,9 @@ export default function SearchBox({
           aria-expanded={isOpen && Boolean(needle)}
           aria-autocomplete="list"
           aria-controls="search-dropdown-list"
-          className={`w-full rounded-[6px] border-[1.5px] border-ink bg-card text-ink placeholder:text-muted focus:border-pool focus:ring-2 focus:ring-pool/30 focus:outline-none transition-shadow ${
+          className={`w-full rounded-[6px] border-[1.5px] border-ink bg-card text-ink placeholder:text-muted placeholder:text-[13px] sm:placeholder:text-[15px] focus:border-pool focus:ring-2 focus:ring-pool/30 focus:outline-none transition-shadow ${
             size === "lg"
-              ? "py-3 sm:py-3.5 pl-10 sm:pl-11 pr-20 text-[16px] sm:text-[16px] shadow-sm font-sans"
+              ? "py-3 sm:py-3.5 pl-10 sm:pl-11 pr-24 text-[16px] sm:text-[16px] shadow-sm font-sans"
               : "py-2 pl-8 pr-16 text-[16px] sm:text-[14px]"
           }`}
           placeholder={t("search.placeholder", "搜尋歌曲、日期（如 2024-09）、演出、場地…")}
@@ -775,12 +782,12 @@ export default function SearchBox({
               type="button"
               onClick={onOpenCalendar}
               className={`flex items-center justify-center rounded-[3px] border border-ink/25 bg-paper hover:bg-tape-tint text-ink cursor-pointer touch-stamp transition-colors ${
-                size === "lg" ? "h-8 w-8 text-base" : "h-7 w-7 text-sm"
+                size === "lg" ? "h-10 w-10 sm:h-8 sm:w-8 text-base" : "h-8 w-8 sm:h-7 sm:w-7 text-sm"
               }`}
               title={t("search.openCalendarTitle", "開啟演出日曆")}
               aria-label={t("search.openCalendarAria", "開啟演出日曆")}
             >
-              📅
+              <CalendarIcon className={size === "lg" ? "w-[18px] h-[18px]" : "w-4 h-4"} />
             </button>
           )}
         </div>

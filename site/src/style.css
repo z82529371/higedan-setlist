@@ -205,3 +205,24 @@ html[data-era-gradient="active"] .bg-tape {
 html[data-theme="dark"] .touch-stamp:active {
   background-color: rgba(255, 255, 255, 0.10);
 }
+
+@keyframes sheet-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-sheet-enter {
+  animation: sheet-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-enter {
+    animation: none;
+  }
+}

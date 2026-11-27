@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
 import { TicketIcon, MusicNoteIcon, VenuePinIcon } from "../common/ArchivalIcons.jsx";
 
@@ -14,29 +15,38 @@ export function FilterDrawer({
   renderVenueNavigator,
 }) {
   const { t } = useI18n();
-  if (!isOpen) return null;
+  const [rendered, setRendered] = useState(isOpen);
+  const [visible, setVisible] = useState(isOpen);
+
+  useEffect(() => {
+    if (isOpen) {
+      setRendered(true);
+      const raf = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setVisible(true));
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+    setVisible(false);
+    const timer = setTimeout(() => setRendered(false), 260);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
+  if (!rendered) return null;
 
   const currentTab = draftTab || tab;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col justify-end bg-ink/65 sm:hidden"
+      className={`fixed inset-0 z-50 flex h-[100dvh] w-full flex-col bg-card sm:hidden transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+        visible
+          ? "translate-y-0 opacity-100"
+          : "translate-y-full opacity-95 pointer-events-none"
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label={t("navigators.drawer.drawerAria", "篩選抽屜")}
     >
-      <div
-        className="fixed inset-0"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 max-h-[85vh] w-full rounded-t-[3px] border-t-[2px] border-x-[2px] border-ink bg-card shadow-[0_-6px_0_rgba(0,0,0,0.18)] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
-        {/* Drag Handle Bar */}
-        <div className="flex justify-center pt-2 pb-1" aria-hidden="true">
-          <div className="h-1 w-10 rounded-[2px] bg-line-soft" />
-        </div>
-
+      <div className="flex h-full w-full flex-col overflow-hidden">
         {/* Sheet Header: Compact Segmented Tab Row + Close Button (ADR-0126) */}
         <div className="flex items-center justify-between border-b border-line-soft px-3 py-2 bg-paper/50 gap-2">
           {/* Segmented Tab Controls */}
@@ -51,7 +61,7 @@ export function FilterDrawer({
               data-testid="drawer-tab-show"
               aria-selected={currentTab === "show"}
               onClick={() => onSelectTab?.("show")}
-              className={`flex items-center justify-center gap-1 py-1.5 px-1 cursor-pointer touch-stamp transition-colors ${
+              className={`flex items-center justify-center gap-1 py-2.5 min-h-[42px] px-1 cursor-pointer touch-stamp transition-colors ${
                 currentTab === "show"
                   ? "bg-band text-band-ink font-black"
                   : "bg-card text-muted hover:text-ink hover:bg-tape-tint/40"
@@ -66,7 +76,7 @@ export function FilterDrawer({
               data-testid="drawer-tab-song"
               aria-selected={currentTab === "song"}
               onClick={() => onSelectTab?.("song")}
-              className={`flex items-center justify-center gap-1 py-1.5 px-1 cursor-pointer touch-stamp transition-colors border-l-[1.5px] border-ink ${
+              className={`flex items-center justify-center gap-1 py-2.5 min-h-[42px] px-1 cursor-pointer touch-stamp transition-colors border-l-[1.5px] border-ink ${
                 currentTab === "song"
                   ? "bg-band text-band-ink font-black"
                   : "bg-card text-muted hover:text-ink hover:bg-tape-tint/40"
@@ -81,7 +91,7 @@ export function FilterDrawer({
               data-testid="drawer-tab-venue"
               aria-selected={currentTab === "venue"}
               onClick={() => onSelectTab?.("venue")}
-              className={`flex items-center justify-center gap-1 py-1.5 px-1 cursor-pointer touch-stamp transition-colors border-l-[1.5px] border-ink ${
+              className={`flex items-center justify-center gap-1 py-2.5 min-h-[42px] px-1 cursor-pointer touch-stamp transition-colors border-l-[1.5px] border-ink ${
                 currentTab === "venue"
                   ? "bg-band text-band-ink font-black"
                   : "bg-card text-muted hover:text-ink hover:bg-tape-tint/40"
@@ -95,7 +105,7 @@ export function FilterDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] bg-paper border border-ink/40 text-muted hover:text-ink hover:bg-tape-tint cursor-pointer touch-stamp font-bold"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] bg-paper border border-ink/40 text-muted hover:text-ink hover:bg-tape-tint cursor-pointer touch-stamp font-bold text-base"
             aria-label={t("navigators.drawer.closeAria", "關閉抽屜")}
           >
             ✕
