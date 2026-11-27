@@ -244,6 +244,51 @@ describe("20. PWA Offline Support & Web App Manifest Invariants (ADR-0119)", () 
       assert.equal(intervalRegistered, true, "Must attach 60-minute passive heartbeat interval for open tabs");
     });
 
+    it("detects waiting worker populated by registration.update() without requiring a page reload", async () => {
+      const { subscribeUpdateAvailable } = await import("../../src/lib/pwa.js");
+      let notified = false;
+      const unsubscribe = subscribeUpdateAvailable(() => {
+        notified = true;
+      });
+
+      const mockWaiting = { state: "installed", postMessage: () => {} };
+      const mockRegistration = {
+        scope: "/",
+        waiting: null,
+        update: async () => {
+          mockRegistration.waiting = mockWaiting;
+        },
+      };
+
+      let focusRegistered = false;
+      let onlineRegistered = false;
+
+      const mockNavigator = {
+        serviceWorker: {
+          controller: {},
+          register: () => Promise.resolve(mockRegistration),
+        },
+      };
+
+      const mockWindow = {
+        addEventListener: (event, handler) => {
+          if (event === "load") handler();
+          if (event === "focus") focusRegistered = true;
+          if (event === "online") onlineRegistered = true;
+        },
+        document: {
+          addEventListener: () => {},
+        },
+      };
+
+      await registerServiceWorker({ window: mockWindow, navigator: mockNavigator });
+      await new Promise((r) => setTimeout(r, 0));
+      assert.equal(notified, true, "Must notify immediately when registration.update() populates waiting worker");
+      assert.equal(focusRegistered, true, "Must attach focus listener for tab/window resume checks");
+      assert.equal(onlineRegistered, true, "Must attach online listener for network recovery checks");
+      unsubscribe();
+    });
+
     it("applies service worker update by posting SKIP_WAITING and reloading upon controllerchange (ADR-0137)", () => {
       let postedMessage = null;
       let reloaded = false;

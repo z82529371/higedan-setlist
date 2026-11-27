@@ -6,7 +6,7 @@
  */
 
 const CACHE_NAME_PREFIX = "higedan-setlist";
-export const VISIBILITY_CHECK_THROTTLE_MS = 15 * 60 * 1000; // 15 minutes
+export const VISIBILITY_CHECK_THROTTLE_MS = 60 * 1000; // 60 seconds
 export const PASSIVE_HEARTBEAT_INTERVAL_MS = 60 * 60 * 1000; // 60 minutes
 export const UPDATE_RELOAD_FALLBACK_MS = 1500; // Fallback reload if controllerchange never fires
 
@@ -122,42 +122,58 @@ export function registerServiceWorker(env = {}) {
       .then((registration) => {
         activeRegistration = registration;
 
-        // 1. If a worker is already waiting in queue (e.g. installed on previous visit)
+        const watchInstallingWorker = (installing) => {
+          if (!installing) return;
+          if (installing.state === "installed" && nav.serviceWorker.controller) {
+            notifyUpdateAvailable(registration, registration.waiting || installing);
+            return;
+          }
+          if (typeof installing.addEventListener === "function") {
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && nav.serviceWorker.controller) {
+                notifyUpdateAvailable(registration, registration.waiting || installing);
+              }
+            });
+          }
+        };
+
+        // 1. If a worker is already waiting or installing in queue
         if (registration.waiting) {
           notifyUpdateAvailable(registration, registration.waiting);
+        } else if (registration.installing) {
+          watchInstallingWorker(registration.installing);
         }
 
         // 2. Track new incoming workers entering waiting/installed state
         if (typeof registration.addEventListener === "function") {
           registration.addEventListener("updatefound", () => {
-            const installing = registration.installing;
-            if (installing && typeof installing.addEventListener === "function") {
-              installing.addEventListener("statechange", () => {
-                if (installing.state === "installed" && nav.serviceWorker.controller) {
-                  notifyUpdateAvailable(registration, registration.waiting || installing);
-                }
-              });
-            }
+            watchInstallingWorker(registration.installing);
           });
         }
+
+        const runUpdateCheck = () => {
+          if (typeof registration?.update !== "function") return;
+          lastCheckTimestamp = Date.now();
+          Promise.resolve(registration.update())
+            .then(() => {
+              if (registration.waiting) {
+                notifyUpdateAvailable(registration, registration.waiting);
+              }
+            })
+            .catch(() => {});
+        };
 
         const triggerThrottledCheck = () => {
           const now = Date.now();
           if (now - lastCheckTimestamp >= VISIBILITY_CHECK_THROTTLE_MS) {
-            lastCheckTimestamp = now;
-            if (typeof registration?.update === "function") {
-              registration.update().catch(() => {});
-            }
+            runUpdateCheck();
           }
         };
 
         // 3. Initial update check on page load
-        if (typeof registration.update === "function") {
-          registration.update().catch(() => {});
-          lastCheckTimestamp = Date.now();
-        }
+        runUpdateCheck();
 
-        // 4. Background visibility check: when user returns to tab after 15+ minutes
+        // 4. Background visibility check: when user returns to tab
         if (win.document && typeof win.document.addEventListener === "function") {
           win.document.addEventListener("visibilitychange", () => {
             if (win.document.visibilityState === "visible") {
@@ -166,9 +182,11 @@ export function registerServiceWorker(env = {}) {
           });
         }
 
-        // 5. SPA Route Change check: when user navigates between songs/shows/tours (hashchange)
+        // 5. Window focus, online recovery & SPA route change checks
         if (typeof win.addEventListener === "function") {
           win.addEventListener("hashchange", triggerThrottledCheck);
+          win.addEventListener("focus", triggerThrottledCheck);
+          win.addEventListener("online", triggerThrottledCheck);
         }
 
         // 6. Passive foreground heartbeat: every 60 minutes for perpetually open tabs
