@@ -7,7 +7,6 @@ import {
 import {
   getUnitTypeLabel,
   computeTourStatistics,
-  FREQUENCY_TIER_CONFIG,
   showDate,
   formatShowTime,
 } from "../../lib/domain.js";
@@ -22,6 +21,7 @@ import { TourJourneyMapPanel } from "./TourJourneyMapPanel.jsx";
 import { SongMediaStage } from "./SongMediaStage.jsx";
 import { TourTrackItem, TourSurpriseTrackItem } from "./TourTrackItem.jsx";
 import { extractConcertMedia } from "../../lib/song-media.js";
+import { CalendarIcon, ScrollIcon, RouteIcon, TicketIcon, CheckIcon } from "../common/ArchivalIcons.jsx";
 
 function formatShowBadgeLabel(show, t) {
   if (!show) return "";
@@ -61,13 +61,6 @@ export function TourSlip({
   const [isRotatingCollapsed, setIsRotatingCollapsed] = useState(false);
   const [isSurpriseCollapsed, setIsSurpriseCollapsed] = useState(false);
   const [isInterludesCollapsed, setIsInterludesCollapsed] = useState(false);
-
-  const jumpToSection = (section, elementId) => {
-    setActiveSection(section);
-    setTimeout(() => {
-      document.getElementById(elementId)?.scrollIntoView({ behavior: "smooth" });
-    }, 0);
-  };
 
   if (!statsResult || !statsResult.tour) return null;
 
@@ -144,7 +137,7 @@ export function TourSlip({
       <span aria-hidden="true" className={SLIP_TAPE} />
 
       {/* Header Container */}
-      <div className="relative rounded-t-[2px] bg-black/[0.025] dark:bg-white/[0.025] -mx-[26px] max-sm:-mx-4 -mt-[46px] max-sm:-mt-[42px] px-[26px] max-sm:px-4 pt-[46px] max-sm:pt-[42px] pb-4">
+      <div className="relative rounded-t-[2px] bg-black/[0.025] dark:bg-white/[0.025] -mx-[26px] max-sm:-mx-4 -mt-[46px] max-sm:-mt-[42px] px-[26px] max-sm:px-4 pt-[46px] max-sm:pt-[42px] pb-3">
         {/* Monogram Stage Run Sheet Subtitle */}
         <div className="font-mono text-[9.5px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.22em] font-extrabold uppercase text-muted/70 pb-1.5 flex flex-wrap items-center justify-between gap-1">
           <span className="truncate">{t("slips.tourConsensusMasterSheet", "OFFICIAL HIGEDAN DISM // TOUR CONSENSUS MASTER SHEET")}</span>
@@ -177,16 +170,16 @@ export function TourSlip({
         </div>
 
         {/* Level 2: Tour Full Headline */}
-        <h2 className="mt-2 mb-2.5 sm:mt-2.5 sm:mb-3 font-display text-[20px] sm:text-[26px] font-black leading-tight text-ink tracking-tight text-pretty">
+        <h2 className="mt-2 mb-2.5 font-display text-[19px] sm:text-[21px] font-black leading-tight text-ink tracking-tight text-pretty">
           {tour.title}
         </h2>
 
         {/* Level 3: Tour Metadata Stub Box */}
-        <div className="border-y border-line-soft py-2.5 sm:py-3 my-2 space-y-2 sm:space-y-2.5">
+        <div className="border-y border-line-soft py-2 my-1.5">
           {/* Date range & Scale */}
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pb-1.5 font-mono text-[12px] sm:text-[13px] text-muted border-b border-line-soft/80">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 font-mono text-[12px] text-muted">
             <div className="flex items-center gap-1.5 font-bold text-ink">
-              <span className="text-[12px] sm:text-[13px] text-muted" aria-hidden="true">📅</span>
+              <CalendarIcon className="w-3.5 h-3.5 shrink-0 text-muted" />
               <span>
                 {stats.dateStart} ～ {stats.dateEnd}
               </span>
@@ -209,91 +202,15 @@ export function TourSlip({
               )}
             </div>
           </div>
-
-          {/* Frequency Hierarchy Pills Bar */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 font-mono text-[10.5px] sm:text-[11px]">
-            <div className="flex items-center gap-1 text-muted font-bold shrink-0">
-              <span aria-hidden="true">📊</span> {t("slips.tour.trackStatsTitle", "登場曲目統計：")}
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => jumpToSection("setlist", "consensus-template-section")}
-                className={`inline-flex items-center gap-1 sm:gap-1.5 rounded px-1.5 sm:px-2 py-0.5 cursor-pointer hover:border-ink transition-colors touch-stamp ${FREQUENCY_TIER_CONFIG.core.badgeClass}`}
-                title={t("tourExtra.jumpConsensus", "點擊跳轉至巡演定番歌單")}
-              >
-                <span className={FREQUENCY_TIER_CONFIG.core.markerClass} aria-hidden="true">
-                  {FREQUENCY_TIER_CONFIG.core.marker}
-                </span>
-                <span>{t("tiers.core", "核心全勤")}：{stats.coreCount} {t("navigators.songsUnit", "首")}</span>
-              </button>
-              {stats.regularCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => jumpToSection("setlist", "consensus-template-section")}
-                  className={`inline-flex items-center gap-1 sm:gap-1.5 rounded px-1.5 sm:px-2 py-0.5 cursor-pointer hover:border-ink transition-colors touch-stamp ${FREQUENCY_TIER_CONFIG.regular.badgeClass}`}
-                  title={t("tourExtra.jumpConsensus", "點擊跳轉至巡演定番歌單")}
-                >
-                  <span className={FREQUENCY_TIER_CONFIG.regular.markerClass} aria-hidden="true">
-                    {FREQUENCY_TIER_CONFIG.regular.marker}
-                  </span>
-                  <span>{t("tiers.regular", "巡演定番")}：{stats.regularCount} {t("navigators.songsUnit", "首")}</span>
-                </button>
-              )}
-              {stats.rotatingCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    jumpToSection(
-                      "setlist",
-                      document.getElementById("rotating-tracks-section")
-                        ? "rotating-tracks-section"
-                        : "consensus-template-section"
-                    )
-                  }
-                  className={`inline-flex items-center gap-1 sm:gap-1.5 rounded px-1.5 sm:px-2 py-0.5 cursor-pointer hover:border-ink transition-colors touch-stamp ${FREQUENCY_TIER_CONFIG.rotating.badgeClass}`}
-                  title={t("tourExtra.jumpRotating", "點擊跳轉至雙日輪替曲目")}
-                >
-                  <span className={FREQUENCY_TIER_CONFIG.rotating.markerClass} aria-hidden="true">
-                    {FREQUENCY_TIER_CONFIG.rotating.marker}
-                  </span>
-                  <span>{t("tiers.rotating", "雙日輪替")}：{stats.rotatingCount} {t("navigators.songsUnit", "首")}</span>
-                </button>
-              )}
-              {stats.surpriseCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => jumpToSection("setlist", "surprise-inserts-section")}
-                  className={`inline-flex items-center gap-1 sm:gap-1.5 rounded px-1.5 sm:px-2 py-0.5 cursor-pointer hover:border-ink transition-colors touch-stamp ${FREQUENCY_TIER_CONFIG.surprise.badgeClass}`}
-                  title={t("tourExtra.jumpSurprise", "點擊跳轉至巡演場次限定曲專區")}
-                >
-                  <span className={FREQUENCY_TIER_CONFIG.surprise.markerClass} aria-hidden="true">
-                    {FREQUENCY_TIER_CONFIG.surprise.marker}
-                  </span>
-                  <span>{t("tiers.surprise", "場次限定")}：{stats.surpriseCount} {t("navigators.songsUnit", "首")}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => jumpToSection("itinerary", "tour-itinerary-section")}
-                className="inline-flex items-center gap-1 rounded px-1.5 sm:px-2 py-0.5 bg-paper text-muted border border-line-soft cursor-pointer hover:border-ink hover:text-ink transition-colors touch-stamp"
-                title={t("tourExtra.jumpItinerary", "點擊跳轉至全國巡演日程足跡")}
-              >
-                <span>{t("tourExtra.totalTracks", "總演出曲目：{count} 首", { count: stats.uniqueSongsCount })}</span>
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Tour Digest Stage (Pre-collapsed single-line bar for flagship tours, ADR-0136) */}
         {hasDigest && (
-          <div className="mt-2.5">
-            <SongMediaStage
-              mediaOverride={digestMedia}
-              titleOverride={tour.title}
-              defaultCollapsed={true}
-            />
-          </div>
+          <SongMediaStage
+            mediaOverride={digestMedia}
+            titleOverride={t("tourExtra.watchDigest", "巡演精華")}
+            defaultCollapsed={true}
+          />
         )}
       </div>
 
@@ -306,7 +223,7 @@ export function TourSlip({
           role="tablist"
           aria-label={t("slips.tour.sectionNav", "巡演區塊切換")}
           data-testid="tour-section-tabs"
-          className="mb-6 grid grid-cols-2 rounded-[4px] border-[1.5px] border-ink bg-paper p-0.5 gap-0.5"
+          className="mb-3.5 grid grid-cols-2 rounded-[4px] border-[1.5px] border-ink bg-paper p-0.5 gap-0.5"
         >
           <button
             type="button"
@@ -314,7 +231,7 @@ export function TourSlip({
             aria-selected={activeSection === "setlist"}
             data-testid="tour-tab-setlist"
             onClick={() => setActiveSection("setlist")}
-            className={`flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-2 font-mono text-[12px] sm:text-[13px] font-bold transition-colors cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 font-mono text-[12px] font-bold transition-colors cursor-pointer ${
               activeSection === "setlist"
                 ? "bg-ink text-paper shadow-2xs"
                 : "text-ink/75 hover:text-ink hover:bg-tape-tint/50"
@@ -330,7 +247,7 @@ export function TourSlip({
             aria-selected={activeSection === "itinerary"}
             data-testid="tour-tab-itinerary"
             onClick={() => setActiveSection("itinerary")}
-            className={`flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-2 font-mono text-[12px] sm:text-[13px] font-bold transition-colors cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 font-mono text-[12px] font-bold transition-colors cursor-pointer ${
               activeSection === "itinerary"
                 ? "bg-ink text-paper shadow-2xs"
                 : "text-ink/75 hover:text-ink hover:bg-tape-tint/50"
@@ -362,10 +279,10 @@ export function TourSlip({
           </p>
         </div>
       ) : (
-        <div id="consensus-template-section" className="space-y-7 sm:space-y-8">
+        <div id="consensus-template-section" className="space-y-5 sm:space-y-6">
           {/* Main Setlist */}
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted pb-2.5 mb-2 border-b border-line-soft">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted pb-2 mb-1.5 border-b border-line-soft">
               <span className="flex items-center gap-1.5 text-ink font-extrabold">
                 <span className="text-band">◆</span> {t("slips.consensusTemplate", "CONSENSUS TEMPLATE // 巡演定番歌單")}
               </span>
@@ -378,7 +295,7 @@ export function TourSlip({
 
           {/* Encore Setlist */}
           {encTracks.length > 0 && (
-            <div className="rounded-[3px] px-2.5 py-3.5 sm:p-5 border border-line-soft bg-paper/50 space-y-3 mt-6">
+            <div className="rounded-[3px] px-2.5 py-3 sm:p-4 border border-line-soft bg-paper/50 space-y-2.5">
               <button
                 type="button"
                 onClick={() => setIsEncoreCollapsed((prev) => !prev)}
@@ -407,7 +324,7 @@ export function TourSlip({
       {nonTemplateRotatingTracks && nonTemplateRotatingTracks.length > 0 && (
         <div
           id="rotating-tracks-section"
-          className="rounded-[3px] px-2.5 py-3.5 sm:p-5 border border-line-soft bg-paper/50 space-y-3.5 mt-7 sm:mt-8"
+          className="rounded-[3px] px-2.5 py-3 sm:p-4 border border-line-soft bg-paper/50 space-y-2.5 mt-5 sm:mt-6"
         >
           <button
             type="button"
@@ -442,7 +359,7 @@ export function TourSlip({
       {surpriseTracks && surpriseTracks.length > 0 && (
         <div
           id="surprise-inserts-section"
-          className="rounded-[3px] px-2.5 py-3.5 sm:p-5 border border-line-soft bg-paper/60 space-y-3.5 mt-7 sm:mt-8"
+          className="rounded-[3px] px-2.5 py-3 sm:p-4 border border-line-soft bg-paper/60 space-y-2.5 mt-5 sm:mt-6"
         >
           <button
             type="button"
@@ -478,7 +395,7 @@ export function TourSlip({
 
       {/* Special Interludes Section */}
       {interludes && interludes.length > 0 && (
-        <div className="rounded-[3px] px-2.5 py-3.5 sm:p-5 border border-line-soft bg-paper/40 space-y-3 mt-7 sm:mt-8">
+        <div className="rounded-[3px] px-2.5 py-3 sm:p-4 border border-line-soft bg-paper/40 space-y-2.5 mt-5 sm:mt-6">
           <button
             type="button"
             onClick={() => setIsInterludesCollapsed((prev) => !prev)}
@@ -542,44 +459,46 @@ export function TourSlip({
         >
         <div
           id="tour-itinerary-section"
-          className="rounded-[3px] px-2.5 py-3.5 sm:p-5 border border-line-soft bg-paper/50 space-y-3.5"
+          className="rounded-[3px] px-2.5 py-3 sm:p-4 border border-line-soft bg-paper/40 space-y-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted pb-2 mb-1 border-b border-line-soft">
-            <span className="flex items-center gap-1.5 text-ink font-extrabold">
-              <span className="text-band">◆</span> {t("slips.tourItinerary", "TOUR ITINERARY // 全國巡演日程足跡")}
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-[3px] border border-ink/30 p-0.5 bg-paper">
-                <button
-                  type="button"
-                  data-testid="tour-view-toggle-list"
-                  onClick={() => setItineraryView("list")}
-                  className={`px-2 py-0.5 rounded-[2px] font-mono text-[11px] font-bold cursor-pointer transition-colors ${
-                    itineraryView === "list"
-                      ? "bg-ink text-paper"
-                      : "text-muted hover:text-ink hover:bg-tape-tint/50"
-                  }`}
-                  aria-pressed={itineraryView === "list"}
-                >
-                  📋 {t("slips.tour.viewList", "時序日程表")}
-                </button>
-                <button
-                  type="button"
-                  data-testid="tour-view-toggle-map"
-                  onClick={() => setItineraryView("map")}
-                  className={`px-2 py-0.5 rounded-[2px] font-mono text-[11px] font-bold cursor-pointer transition-colors ${
-                    itineraryView === "map"
-                      ? "bg-ink text-paper"
-                      : "text-muted hover:text-ink hover:bg-tape-tint/50"
-                  }`}
-                  aria-pressed={itineraryView === "map"}
-                >
-                  🗺️ {t("slips.tour.viewMap", "巡演路線圖")}
-                </button>
-              </div>
-              <span className="tabular-nums text-xs text-muted font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted pb-2 border-b border-line-soft">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="flex items-center gap-1.5 text-ink font-extrabold">
+                <span className="text-band">◆</span> {t("slips.tourItinerary", "TOUR ITINERARY // 全國巡演日程足跡")}
+              </span>
+              <span className="tabular-nums text-[11px] text-muted font-mono shrink-0">
                 {itinerary.length} STOPS
               </span>
+            </div>
+            <div className="inline-flex rounded-[3px] border border-ink/30 p-0.5 bg-paper gap-0.5 shrink-0">
+              <button
+                type="button"
+                data-testid="tour-view-toggle-list"
+                onClick={() => setItineraryView("list")}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] font-mono text-[11px] font-bold cursor-pointer transition-colors ${
+                  itineraryView === "list"
+                    ? "bg-tape-tint text-ink border border-ink/40"
+                    : "text-muted hover:text-ink hover:bg-tape-tint/30 border border-transparent"
+                }`}
+                aria-pressed={itineraryView === "list"}
+              >
+                <ScrollIcon className="w-3 h-3 shrink-0" />
+                <span>{t("slips.tour.viewList", "時序日程表")}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="tour-view-toggle-map"
+                onClick={() => setItineraryView("map")}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] font-mono text-[11px] font-bold cursor-pointer transition-colors ${
+                  itineraryView === "map"
+                    ? "bg-tape-tint text-ink border border-ink/40"
+                    : "text-muted hover:text-ink hover:bg-tape-tint/30 border border-transparent"
+                }`}
+                aria-pressed={itineraryView === "map"}
+              >
+                <RouteIcon className="w-3 h-3 shrink-0" />
+                <span>{t("slips.tour.viewMap", "巡演路線圖")}</span>
+              </button>
             </div>
           </div>
 
@@ -592,38 +511,53 @@ export function TourSlip({
             />
           ) : (
             <>
-              <p className="text-[12px] text-muted m-0">
-                {t(
-                  "slips.tour.itineraryDesc",
-                  "按時序排列之巡迴站點、演出場館、所在城市與開演時刻（點擊直達該場單場票根）："
-                )}
-              </p>
-
-          <ol className="m-0 list-none p-0 space-y-2.5">
-            {displayedItinerary.map((stop) => (
+          <ol className="m-0 list-none p-0 divide-y divide-line-soft/70 rounded-[3px] border border-line-soft bg-card overflow-hidden">
+            {displayedItinerary.map((stop) => {
+              const isAttended = Boolean(attendedMap[stop.id]);
+              const showTimeLabel = formatShowTime(stop, locale) || stop.time;
+              return (
               <li
                 key={stop.id}
-                onClick={() => {
-                  if (onSelectShow) {
-                    onSelectShow(stop.id);
-                  }
-                }}
-                className="group flex items-start sm:items-center justify-between gap-2.5 sm:gap-4 px-2.5 py-3 sm:px-3.5 rounded-[4px] border border-line-soft bg-card/80 hover:border-ink/40 hover:bg-card transition-colors cursor-pointer touch-stamp"
+                className={`group flex items-center justify-between gap-2 sm:gap-3 px-2.5 py-2.5 sm:px-3.5 transition-colors ${
+                  isAttended
+                    ? "bg-tape-tint/25 hover:bg-tape-tint/40"
+                    : "hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                }`}
               >
-                <div className="flex items-start gap-2 sm:gap-3 flex-1 min-w-0">
-                  <span className="shrink-0 pt-0.5 font-mono text-xs font-bold text-muted w-6 sm:w-7 text-right tabular-nums">
+                <a
+                  href={routeHash.show(stop.id, locale)}
+                  onClick={(e) => {
+                    if (onSelectShow) {
+                      e.preventDefault();
+                      onSelectShow(stop.id);
+                    }
+                  }}
+                  className="flex items-start gap-2 sm:gap-3 flex-1 min-w-0 no-underline text-inherit cursor-pointer"
+                  title={t("tourExtra.viewShowTicket", "查看 {date} {venue} 單場演出票根", { date: stop.date, venue: localizeVenue(stop.venue) })}
+                >
+                  <span className={`shrink-0 pt-0.5 font-mono text-[11px] font-bold w-6 sm:w-7 text-right tabular-nums ${
+                    stop.isFirst || stop.isFinal ? "text-band" : "text-muted"
+                  }`}>
                     #{String(stop.index).padStart(2, "0")}
                   </span>
 
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] sm:text-xs">
-                      <span className="font-bold text-ink group-hover:text-band transition-colors">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px] sm:text-[12px]">
+                      <span className="font-bold text-ink group-hover:text-pool transition-colors tabular-nums">
                         {showDate(stop, locale)}
                       </span>
                       {stop.city && (
                         <span className="text-muted text-[11px]">
                           [{t("cities." + stop.city, stop.city)}]
                         </span>
+                      )}
+                      {showTimeLabel && (
+                        <>
+                          <span className="text-muted/50 select-none">·</span>
+                          <span className="text-muted tabular-nums">
+                            {showTimeLabel}
+                          </span>
+                        </>
                       )}
                       {stop.isFirst && (
                         <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-mono font-bold bg-tape-tint text-ink border border-ink/30 leading-none">
@@ -637,40 +571,32 @@ export function TourSlip({
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className="text-[13.5px] sm:text-[14px] font-semibold text-ink break-words leading-snug group-hover:underline">
-                        {localizeVenue(stop.venue)}
-                      </span>
-                      {(formatShowTime(stop, locale) || stop.time) && (
-                        <span className="font-mono text-[11px] text-muted whitespace-nowrap">
-                          ⏰ {formatShowTime(stop, locale) || stop.time}
-                        </span>
-                      )}
+                    <div className="text-[14px] sm:text-[15px] font-medium text-ink break-words leading-snug group-hover:text-pool group-hover:underline transition-colors">
+                      {localizeVenue(stop.venue)}
                     </div>
 
                     {stop.totalSongs > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 pt-0.5 font-mono text-[11px]">
                         {stop.isStandard ? (
                           <span className="inline-flex items-center gap-1 text-muted">
-                            <span className="text-[9px] text-line-soft select-none">●</span>
                             <span>{t("slips.standardSet", "定番歌單場")}</span>
-                            <span className="text-muted/60 select-none">·</span>
-                            <span>{t("slips.totalSongs", `全 ${stop.totalSongs} 首`).replace("{count}", stop.totalSongs)}</span>
+                            <span className="text-muted/50 select-none">·</span>
+                            <span className="tabular-nums">{t("slips.totalSongs", `全 ${stop.totalSongs} 首`).replace("{count}", stop.totalSongs)}</span>
                           </span>
                         ) : stop.isRotating ? (
                           <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium">
                             <span className="text-[9px] select-none">▲</span>
                             <span>{t("slips.rotatingSet", "輪替歌單場")}</span>
-                            <span className="text-muted/60 select-none">·</span>
-                            <span className="text-muted tabular-nums">{t("slips.totalSongs", `全 ${stop.totalSongs} 首`).replace("{count}", stop.totalSongs)}</span>
+                            <span className="text-muted/50 select-none">·</span>
+                            <span className="text-muted font-normal tabular-nums">{t("slips.totalSongs", `全 ${stop.totalSongs} 首`).replace("{count}", stop.totalSongs)}</span>
                           </span>
                         ) : (
                           <div className="flex flex-wrap items-center gap-1.5">
                             {stop.hasRotatingInserts && (
-                              <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium mr-1">
+                              <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium">
                                 <span className="text-[9px] select-none">▲</span>
                                 <span>{t("slips.rotatingSet", "輪替歌單場")}</span>
-                                <span className="text-muted/60 select-none">·</span>
+                                <span className="text-muted/50 select-none">·</span>
                               </span>
                             )}
                             <span className="inline-flex items-center gap-1 text-ink font-semibold">
@@ -680,7 +606,7 @@ export function TourSlip({
                             {stop.surpriseHighlights.map((h, hIdx) => (
                               <span
                                 key={`${stop.id}-${h.songId || h.title}-${hIdx}`}
-                                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 bg-card text-ink font-bold border border-line shadow-2xs"
+                                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 bg-paper text-ink font-bold border border-line-soft"
                               >
                                 <span>{h.title}</span>
                                 <span className="text-muted font-normal">
@@ -688,16 +614,16 @@ export function TourSlip({
                                 </span>
                               </span>
                             ))}
-                            <span className="text-muted/60 select-none">·</span>
+                            <span className="text-muted/50 select-none">·</span>
                             <span className="text-muted tabular-nums">{t("slips.totalSongs", `全 ${stop.totalSongs} 首`).replace("{count}", stop.totalSongs)}</span>
                           </div>
                         )}
                       </div>
                     )}
                   </div>
-                </div>
+                </a>
 
-                <div className="shrink-0 flex items-center gap-1.5 self-start sm:self-center pt-0.5 sm:pt-0">
+                <div className="shrink-0 flex items-center gap-1.5">
                   <button
                     type="button"
                     data-testid={`tour-stop-attend-btn-${stop.id}`}
@@ -705,25 +631,29 @@ export function TourSlip({
                       e.stopPropagation();
                       toggleAttendance(stop.id, { date: stop.date }, storage);
                     }}
-                    className={`inline-flex items-center gap-1 rounded-[3px] px-2 py-1 text-[11px] sm:text-xs font-mono font-bold transition-colors cursor-pointer touch-stamp select-none border ${
-                      attendedMap[stop.id]
+                    className={`inline-flex items-center gap-1 rounded-[3px] px-2 py-1 text-[11px] font-mono font-bold transition-colors cursor-pointer touch-stamp select-none border ${
+                      isAttended
                         ? "bg-tape text-band-ink border-ink shadow-2xs hover:brightness-95"
                         : "bg-paper text-ink border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
                     }`}
                     title={
-                      attendedMap[stop.id]
+                      isAttended
                         ? t("ticketBook.attendedTitle", "已記錄參加，點擊可取消打卡")
                         : t("ticketBook.checkinTitle", "記錄我參加過這場演出（登錄至巡演票夾）")
                     }
                     aria-label={
-                      attendedMap[stop.id]
+                      isAttended
                         ? t("ticketBook.attendedTitle", "已記錄參加，點擊可取消打卡")
                         : t("ticketBook.checkinTitle", "記錄我參加過這場演出（登錄至巡演票夾）")
                     }
                   >
-                    <span aria-hidden="true">{attendedMap[stop.id] ? "✓" : "🎟️"}</span>
+                    {isAttended ? (
+                      <CheckIcon className="w-3.5 h-3.5 shrink-0" />
+                    ) : (
+                      <TicketIcon className="w-3.5 h-3.5 shrink-0" />
+                    )}
                     <span className="hidden sm:inline">
-                      {attendedMap[stop.id]
+                      {isAttended
                         ? t("ticketBook.attended", "已參加")
                         : t("ticketBook.markAttended", "我參加過")}
                     </span>
@@ -731,22 +661,22 @@ export function TourSlip({
                   <a
                     href={routeHash.show(stop.id, locale)}
                     onClick={(e) => {
-                      e.stopPropagation();
                       if (onSelectShow) {
                         e.preventDefault();
                         onSelectShow(stop.id);
                       }
                     }}
-                    className="inline-flex items-center gap-1 sm:gap-1.5 rounded-[3px] px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-mono font-bold border border-line-soft bg-paper group-hover:border-ink group-hover:text-ink text-muted transition-colors cursor-pointer touch-stamp"
+                    className="inline-flex items-center gap-1 rounded-[3px] px-2 py-1 text-[11px] font-mono font-bold border border-line-soft bg-paper group-hover:border-ink group-hover:text-ink text-muted transition-colors cursor-pointer touch-stamp no-underline"
                     title={t("tourExtra.viewShowTicket", "查看 {date} {venue} 單場演出票根", { date: stop.date, venue: localizeVenue(stop.venue) })}
+                    aria-label={t("slips.viewTicket", "查看票根")}
                   >
-                    <span>🎫</span>
                     <span className="hidden sm:inline">{t("slips.viewTicket", "查看票根")}</span>
-                    <span className="sm:hidden font-mono" aria-hidden="true">→</span>
+                    <span aria-hidden="true">→</span>
                   </a>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ol>
 
           {isLongTour && (

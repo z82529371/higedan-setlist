@@ -100,13 +100,13 @@ export function SpotifyAudioStage({
         }`}
       >
         {/* Left: Stage Title & Indicator Dot */}
-        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 min-w-0">
           <span
             className="inline-block h-2 w-2 rounded-full border border-ink bg-tape shrink-0"
             aria-hidden="true"
           />
           <span
-            className="font-bold text-ink uppercase tracking-wider truncate shrink"
+            className="font-bold text-ink uppercase tracking-wider whitespace-nowrap"
             title={stageTitle}
           >
             {stageTitle}

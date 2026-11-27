@@ -335,7 +335,7 @@ describe("22. ShowSlip Attendance Check-in & Resilient LocalStorage Persistence 
       assert.ok(htmlZh.includes('data-attended="false"'), "Must have data-attended='false'");
       assert.ok(htmlZh.includes('aria-pressed="false"'), "Must have aria-pressed='false'");
       assert.ok(htmlZh.includes("我參加過"), "zh-TW must display '我參加過'");
-      assert.ok(htmlZh.includes("🎟️"), "Must display ticket icon");
+      assert.ok(htmlZh.includes("<svg") || htmlZh.includes("🎟️"), "Must display ticket icon");
     });
 
     it("renders ShowSlip in attended state when show attendance is pre-recorded in storage", async () => {

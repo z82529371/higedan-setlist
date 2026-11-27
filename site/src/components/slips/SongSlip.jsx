@@ -3,10 +3,8 @@ import { useI18n } from "../../lib/i18n.jsx";
 import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
 import { visibleBadges } from "../../lib/kind.js";
 import { songTitle, songAlias, songUnreleased, showDate, getSongAlbum, songLiveFansId } from "../../lib/domain.js";
-import { buildSongHistoryText } from "../../lib/song-history-text.js";
 import { trackKey, routeHash } from "../../lib/track.js";
 import { CATEGORY_ORDER, songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
-import { SongMilestonesDrawer } from "./SongMilestonesDrawer.jsx";
 import { SongMediaStage } from "./SongMediaStage.jsx";
 import { SpotifyAudioStage } from "./SpotifyAudioStage.jsx";
 import { AlbumJacketCard } from "./AlbumJacketCard.jsx";
@@ -14,13 +12,11 @@ import { CoverLightboxModal } from "./CoverLightboxModal.jsx";
 import { getSongMedia } from "../../lib/song-media.js";
 import { getSongSpotify, buildSpotifyTrackUrl } from "../../lib/song-spotify.js";
 import { getSongReleaseProvenance, getSongReleaseId } from "../../lib/song-release.js";
+import { MusicNoteIcon, SearchIcon, ExternalLinkIcon } from "../common/ArchivalIcons.jsx";
 
 export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow, onSelectVenue }) {
   const { locale, t, localizeVenue } = useI18n();
-  const [copied, setCopied] = useState(false);
   const [onlySpecial, setOnlySpecial] = useState(false);
-  const [showYearBreakdown, setShowYearBreakdown] = useState(false);
-  const [showMoreTools, setShowMoreTools] = useState(false);
 
   const [isYouTubeCollapsed, setIsYouTubeCollapsed] = useState(true);
   const [isSpotifyCollapsed, setIsSpotifyCollapsed] = useState(false);
@@ -52,19 +48,6 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
   const latestApp = sortedAppearances[sortedAppearances.length - 1] ?? null;
   const firstShow = firstApp ? showById.get(firstApp.showId) : null;
   const latestShow = latestApp ? showById.get(latestApp.showId) : null;
-
-  // Year breakdown for performance frequency
-  const yearBreakdown = useMemo(() => {
-    const map = new Map();
-    for (const app of appearances) {
-      const d = showById.get(app.showId)?.date;
-      if (d) {
-        const yr = d.slice(0, 4);
-        map.set(yr, (map.get(yr) || 0) + 1);
-      }
-    }
-    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
-  }, [appearances, showById]);
 
   // Concert placement / role analysis
   const liveRole = useMemo(() => {
@@ -258,24 +241,6 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
   const spotifyUrl = `https://open.spotify.com/search/${encodeURIComponent("Official 髭男 dism " + (songTitle[songId] || songId))}`;
   const livefansUrl = livefansId ? `https://www.livefans.jp/songs/${livefansId}` : null;
 
-  const handleCopyHistory = () => {
-    const lines = buildSongHistoryText({
-      songId,
-      albumName,
-      appearancesCount: appearances.length,
-      firstShow,
-      firstApp,
-      latestShow,
-      latestApp,
-      specialVersionCounts,
-      hasSpecials,
-      locale,
-    });
-    navigator.clipboard.writeText(lines.join("\n"));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2200);
-  };
-
   return (
     <article
       className={SLIP_ARTICLE}
@@ -312,7 +277,7 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
 
           {/* Col 2, Row 1: Song Title Headline & Alias */}
           <div className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <h2 className="font-display text-[21px] sm:text-[26px] font-black leading-tight text-ink tracking-tight text-pretty">
+            <h2 className="font-display text-[18px] sm:text-[21px] font-black leading-tight text-ink tracking-tight text-pretty">
               {songTitle[songId] || songId}
               {songUnreleased.has(songId) && (
                 <span className="ml-2 inline-block rounded border border-unreleased/40 bg-unreleased-wash px-1.5 sm:px-2 py-0.5 font-mono text-[11px] sm:text-[12px] font-semibold text-unreleased align-middle">
@@ -344,42 +309,29 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
             )}
             {hasSpecials && (
               <span className="rounded bg-tape/20 px-1.5 py-0.5 font-bold text-ink border border-ink/20 text-xs">
-                {t("slips.song.specialVersionsCount", "限定編曲 {count}場", { count: specialVersionCounts.total })}
+                {t("slips.song.specialVersionsCount", "限定編曲 {count} 場", { count: specialVersionCounts.total })}
               </span>
             )}
             {liveRole && (
               <span className="inline-flex items-center gap-1 text-xs text-ink/80">
                 <span>· {liveRole.positionText}</span>
                 {liveRole.avgOrder && <span>{t("slips.song.avgPosition", "(平均M{order})", { order: liveRole.avgOrder })}</span>}
-                {liveRole.encoreRate > 0 && <span>{t("slips.song.encoreRate", "· 安可率{rate}%", { rate: liveRole.encoreRate })}</span>}
+                {liveRole.encoreRate > 0 && <span>{t("slips.song.encoreRate", "· 安可率 {rate}%", { rate: liveRole.encoreRate })}</span>}
               </span>
             )}
           </div>
         </div>
 
-        {/* Level 3b: Action Toolbar & Collapsible Tools */}
+        {/* Level 3b: Fallback Music Links & Milestones */}
         <div className="mt-2.5 flex flex-col gap-2 border-t border-line-soft/80 pt-2 font-mono text-[11px] slip-ignore-export">
-          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-1.5 sm:gap-2">
-            <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
-              <button
-                type="button"
-                onClick={handleCopyHistory}
-                className={`w-full sm:w-auto inline-flex items-center justify-center gap-1 rounded px-2.5 py-1.5 sm:py-1 font-mono text-[11px] font-bold transition-all cursor-pointer select-none border ${
-                  copied
-                    ? "bg-band text-band-ink border-band shadow-xs"
-                    : "bg-paper text-ink border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
-                }`}
-                title={t("songExtra.copyTitle", "複製這首歌曲的演出歷史摘要")}
-              >
-                <span>{copied ? t("slips.copied", "✓ 已複製") : t("slips.copyHistory", "📋 複製歷程")}</span>
-              </button>
-
+          {(!media.hasMedia || !spotify.hasSpotify) && (
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-1.5">
               {!media.hasMedia && (
                 <a
                   href={youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1 rounded border border-line-soft bg-paper px-2.5 py-1.5 sm:py-1 font-mono text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11.5px] sm:text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline touch-stamp"
                   title={t("songExtra.youtubeTitle", "在 YouTube 搜尋現場 Live 影片")}
                 >
                   <span>▶ YouTube</span>
@@ -391,40 +343,98 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
                   href={spotifyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1 rounded border border-line-soft bg-paper px-2.5 py-1.5 sm:py-1 font-mono text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11.5px] sm:text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline touch-stamp"
                   title={t("songExtra.spotifyTitle", "在 Spotify 聆聽官方音源")}
                 >
-                  <span>🎧 Spotify</span>
+                  <MusicNoteIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Spotify</span>
                 </a>
               )}
             </div>
+          )}
 
-            <button
-              type="button"
-              onClick={() => setShowMoreTools((v) => !v)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1 rounded bg-paper hover:bg-tape-tint/50 px-2.5 py-1.5 sm:py-1 text-[11px] font-mono font-bold text-ink border border-line-soft hover:border-ink/60 transition-colors cursor-pointer select-none"
-              aria-expanded={showMoreTools}
-              title={t("songExtra.expandToolsTitle", "展開更多歷程（首演/最新出演里程碑、年度分佈與資料庫外鏈）")}
-            >
-              <span>{showMoreTools ? t("slips.song.collapseHistory", "收合歷程 ▴") : t("slips.song.moreHistory", "🛠️ 更多歷程 ▾")}</span>
-            </button>
-          </div>
+          {/* Milestone Performances (First & Latest Live) */}
+          {sortedAppearances.length >= 2 && firstApp && latestApp && firstApp.showId !== latestApp.showId && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 border-t border-line-soft/70 pt-2.5 font-mono text-[12px]">
+              <div className="flex flex-col gap-0.5">
+                <div className="flex items-center justify-between text-[11px] font-bold text-muted">
+                  <span className="text-ink">{t("slips.firstPerformed", "初次演出")}</span>
+                  <span className="tabular-nums font-semibold">{firstShow ? showDate(firstShow, locale) : "—"}</span>
+                </div>
+                {firstApp && firstShow ? (
+                  <div className="flex flex-col">
+                    <a
+                      href={routeHash.show(firstApp.showId, locale)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectShow(firstApp.showId);
+                      }}
+                      className="font-bold text-[12.5px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
+                      title={firstApp.unitTitle}
+                    >
+                      {firstApp.unitTitle}
+                    </a>
+                    <div className="text-muted text-[11.5px] mt-0.5 flex flex-wrap items-center gap-x-1.5">
+                      <span className="truncate">
+                        {localizeVenue(firstShow.venue)}{firstShow.city ? `（${t("cities." + firstShow.city, firstShow.city)}）` : ""}
+                      </span>
+                      {onSelectVenue && firstShow.venue && (
+                        <button
+                          type="button"
+                          onClick={() => onSelectVenue(firstShow.venue)}
+                          className="inline-flex items-center text-[11px] font-bold text-pool hover:underline cursor-pointer shrink-0"
+                          title={t("songExtra.viewVenueFile", "查看「{venue}」場地檔案", { venue: localizeVenue(firstShow.venue) })}
+                        >
+                          {t("songExtra.venueLinkSuffix", "[場地 →]")}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <span className="text-muted">{t("songExtra.noRecord", "暫無紀錄")}</span>
+                )}
+              </div>
 
-          {/* Collapsible Milestone & Extra Tools Drawer */}
-          <SongMilestonesDrawer
-            showMoreTools={showMoreTools}
-            showYearBreakdown={showYearBreakdown}
-            setShowYearBreakdown={setShowYearBreakdown}
-            yearBreakdown={yearBreakdown}
-            livefansUrl={livefansUrl}
-            sortedAppearances={sortedAppearances}
-            firstApp={firstApp}
-            latestApp={latestApp}
-            firstShow={firstShow}
-            latestShow={latestShow}
-            onSelectShow={onSelectShow}
-            onSelectVenue={onSelectVenue}
-          />
+              <div className="flex flex-col gap-0.5 sm:border-l sm:border-line-soft/80 sm:pl-4">
+                <div className="flex items-center justify-between text-[11px] font-bold text-muted">
+                  <span className="text-ink">{t("slips.latestPerformed", "最新演出")}</span>
+                  <span className="tabular-nums font-semibold">{latestShow ? showDate(latestShow, locale) : "—"}</span>
+                </div>
+                {latestApp && latestShow ? (
+                  <div className="flex flex-col">
+                    <a
+                      href={routeHash.show(latestApp.showId, locale)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectShow(latestApp.showId);
+                      }}
+                      className="font-bold text-[12.5px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
+                      title={latestApp.unitTitle}
+                    >
+                      {latestApp.unitTitle}
+                    </a>
+                    <div className="text-muted text-[11.5px] mt-0.5 flex flex-wrap items-center gap-x-1.5">
+                      <span className="truncate">
+                        {localizeVenue(latestShow.venue)}{latestShow.city ? `（${t("cities." + latestShow.city, latestShow.city)}）` : ""}
+                      </span>
+                      {onSelectVenue && latestShow.venue && (
+                        <button
+                          type="button"
+                          onClick={() => onSelectVenue(latestShow.venue)}
+                          className="inline-flex items-center text-[11px] font-bold text-pool hover:underline cursor-pointer shrink-0"
+                          title={t("songExtra.viewVenueFile", "查看「{venue}」場地檔案", { venue: localizeVenue(latestShow.venue) })}
+                        >
+                          {t("songExtra.venueLinkSuffix", "[場地 →]")}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <span className="text-muted">{t("songExtra.noRecord", "暫無紀錄")}</span>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -481,7 +491,7 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
           <div className="flex items-center justify-between pt-1">
             <button
               type="button"
-              className={`rounded-full px-3 py-1 font-mono text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+              className={`rounded-[3px] px-3 py-1 font-mono text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                 onlySpecial
                   ? "bg-band text-band-ink border border-ink/40 shadow-xs"
                   : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/50"
@@ -698,6 +708,25 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
               </section>
             );
           })}
+        </div>
+      )}
+
+      {/* Provenance Data Source */}
+      {livefansUrl && (
+        <div className="mt-7 pt-4 border-t border-line-soft/80 flex flex-wrap items-center gap-1.5 text-[11px] font-mono slip-ignore-export">
+          <span className="text-muted font-bold flex items-center gap-1 shrink-0">
+            <SearchIcon className="w-3 h-3 shrink-0" /> {t("slips.panels.verifiedSources", "資料考證來源：")}
+          </span>
+          <a
+            href={livefansUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-[3px] px-2 py-0.5 bg-paper text-ink border border-line-soft hover:border-ink hover:bg-band hover:text-band-ink transition-colors font-bold cursor-pointer no-underline"
+            title={t("songExtra.livefansTitle", "在 LiveFans 查看歌曲頁面")}
+          >
+            <ExternalLinkIcon className="w-3 h-3 shrink-0 opacity-75" />
+            <span>LiveFans</span>
+          </a>
         </div>
       )}
 

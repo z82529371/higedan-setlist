@@ -196,6 +196,8 @@ export function SongMediaStage({
     return t("songExtra.mvTab", "🎬 官方 MV");
   };
 
+  const digestLabel = t("tourExtra.watchDigest", "巡演精華");
+  const isDigestOnlyTitle = titleOverride === digestLabel;
   const stageTitle = titleOverride || t("songExtra.mediaModalAria", "官方影音舞台");
 
   return (
@@ -213,17 +215,19 @@ export function SongMediaStage({
         {/* Left: Stage Title & Indicator Dot */}
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <span className="inline-block h-2 w-2 rounded-full border border-ink bg-tape shrink-0" aria-hidden="true" />
-          {isCollapsed && currentLive?.isDigest && (
+          {(isDigestOnlyTitle || (isCollapsed && currentLive?.isDigest)) && (
             <span className="rounded bg-band/15 text-ink border border-band/30 px-1.5 py-0.5 text-[10px] font-bold shrink-0">
-              🎬 {t("tourExtra.watchDigest", "巡演精華")}
+              🎬 {digestLabel}
             </span>
           )}
-          <span
-            className="font-bold text-ink uppercase tracking-wider truncate shrink"
-            title={stageTitle}
-          >
-            {stageTitle}
-          </span>
+          {!isDigestOnlyTitle && (
+            <span
+              className="font-bold text-ink uppercase tracking-wider truncate shrink"
+              title={stageTitle}
+            >
+              {stageTitle}
+            </span>
+          )}
         </div>
 
         {/* Right: External YouTube Link, Collapse/Expand Toggle & Optional Close */}
@@ -314,7 +318,7 @@ export function SongMediaStage({
               )}
             </button>
           </div>
-        ) : media.hasLive ? (
+        ) : media.hasLive && !isDigestOnlyTitle ? (
           <div className="w-full sm:w-auto order-3 sm:order-2 flex items-center">
             <span className="rounded bg-band/15 text-ink border border-band/30 px-2 py-0.5 text-[10px] font-bold">
               {currentLive?.isDigest

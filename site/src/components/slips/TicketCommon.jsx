@@ -58,7 +58,7 @@ export function DualModeCapsuleToggle({
       <div
         role="tablist"
         aria-label={t("slips.toggleModeAria", "票券檢視模式切換")}
-        className="inline-flex items-center gap-1 rounded-full border border-ink/40 bg-paper/95 p-1 shadow-[1px_1px_0_rgba(0,0,0,0.14)]"
+        className="inline-flex items-center gap-1 rounded-[3px] border border-ink/40 bg-paper/95 p-1 shadow-[1px_1px_0_rgba(0,0,0,0.14)]"
       >
         {CAPSULE_MODE_META.map((item, index) => {
           const isActive = mode === item.key;
@@ -95,7 +95,7 @@ export function DualModeCapsuleToggle({
                 aria-selected={isActive}
                 href={href}
                 onClick={(e) => handleClick(e, item.key)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] sm:text-[12px] font-mono font-bold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1 text-[11px] sm:text-[12px] font-mono font-bold transition-all cursor-pointer ${
                   isActive
                     ? "bg-band text-band-ink border border-ink/40 shadow-[1px_1px_0_#000000]"
                     : "text-muted hover:text-ink hover:bg-tape-tint/50 border border-transparent"
@@ -136,11 +136,11 @@ export function TicketPerforationDivider() {
       </div>
 
       {/* Microprint Security Stripe */}
-      <div className="mt-1 px-4 flex items-center justify-between overflow-hidden text-[8px] sm:text-[8.5px] font-mono tracking-[0.22em] uppercase text-muted/60 whitespace-nowrap opacity-85">
-        <span className="truncate">
-          •••• OFFICIAL HIGEDAN DISM STAGE ARCHIVE •••• ADMIT ONE ALL ACCESS •••• OFFICIAL HIGEDAN DISM ••••
+      <div className="mt-1 px-4 flex items-center justify-between gap-2 overflow-hidden text-[8px] sm:text-[8.5px] font-mono tracking-[0.12em] sm:tracking-[0.2em] uppercase text-muted/60 whitespace-nowrap opacity-85">
+        <span className="min-w-0 overflow-hidden">
+          •••• OFFICIAL HIGEDAN DISM STAGE ARCHIVE ••••
         </span>
-        <span className="hidden sm:inline shrink-0 font-bold ml-2">
+        <span className="hidden sm:inline shrink-0 font-bold">
           SEC-PASS // VALIDATED
         </span>
       </div>

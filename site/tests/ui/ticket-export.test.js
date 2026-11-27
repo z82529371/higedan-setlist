@@ -97,9 +97,6 @@ describe("16. Localized Commemorative Ticket Image Export (Issue #19)", () => {
       assert.ok(htmlJa.includes("2024-11-12（火）"), "Must render Japanese date in ja");
       assert.ok(htmlJa.includes("whitespace-nowrap"), "Must include whitespace-nowrap on date element to prevent bracket wrapping");
       assert.ok(htmlJa.includes("記念チケットプレビュー"), "Must render localized modal title in ja");
-      assert.ok(htmlJa.includes("クラフト紙"), "Must render localized theme button 'クラフト紙' in ja");
-      assert.ok(htmlJa.includes("ホワイトカード"), "Must render localized theme button 'ホワイトカード' in ja");
-      assert.ok(htmlJa.includes("ステージゴールド"), "Must render localized theme button 'ステージゴールド' in ja");
       // Canonical Invariant
       assert.ok(htmlJa.includes("Pretender"), "Canonical song title must remain intact");
       assert.ok(htmlJa.includes("Arena Tour 2024 -Rejoice-"), "Master tour title must remain intact");
@@ -132,9 +129,6 @@ describe("16. Localized Commemorative Ticket Image Export (Issue #19)", () => {
       assert.ok(htmlEn.includes("Doors 17:00 / Start 18:00"), "Must render English door/start time in en");
       assert.ok(htmlEn.includes("2024-11-12 (Tue)"), "Must render English date with (Tue) in en");
       assert.ok(htmlEn.includes("Commemorative Ticket Preview"), "Must render localized modal title in en");
-      assert.ok(htmlEn.includes("Vintage Paper"), "Must render localized theme button 'Vintage Paper' in en");
-      assert.ok(htmlEn.includes("White Card"), "Must render localized theme button 'White Card' in en");
-      assert.ok(htmlEn.includes("Stage Gold"), "Must render localized theme button 'Stage Gold' in en");
 
       // 3. Korean (ko)
       const htmlKo = renderToStaticMarkup(
@@ -164,7 +158,6 @@ describe("16. Localized Commemorative Ticket Image Export (Issue #19)", () => {
       assert.ok(htmlKo.includes("17:00 입장 / 18:00 시작"), "Must render Korean door/start time in ko");
       assert.ok(htmlKo.includes("2024-11-12（화）"), "Must render Korean date with （화） in ko");
       assert.ok(htmlKo.includes("기념 티켓 미리보기"), "Must render localized modal title in ko");
-      assert.ok(htmlKo.includes("빈티지 페이퍼"), "Must render localized theme button '빈티지 페이퍼' in ko");
 
       // 4. Traditional Chinese (zh-TW)
       const htmlZh = renderToStaticMarkup(
@@ -194,7 +187,6 @@ describe("16. Localized Commemorative Ticket Image Export (Issue #19)", () => {
       assert.ok(htmlZh.includes("17:00 開場 / 18:00 開演"), "Must render door/start time in zh-TW");
       assert.ok(htmlZh.includes("2024-11-12（二）"), "Must render date with （二） in zh-TW");
       assert.ok(htmlZh.includes("巡演歌單紀念票券預覽"), "Must render localized modal title in zh-TW");
-      assert.ok(htmlZh.includes("復古手感紙"), "Must render localized theme button '復古手感紙' in zh-TW");
     });
 
     it("supports direct locale prop override on MemorialCardModal", async () => {

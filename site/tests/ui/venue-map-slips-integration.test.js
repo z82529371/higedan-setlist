@@ -121,7 +121,6 @@ describe("25. Venue Map & Journey Slips Integration (TourSlip, VenueSlip, Ticket
 
     // Verify classic compact tools without card bloat
     assert.ok(htmlCanova.includes("Google Maps"), "Must render Google Maps action");
-    assert.ok(htmlCanova.includes("複製歷程"), "Must render copy history action");
     assert.ok(!htmlCanova.includes('data-testid="venue-location-card"'), "VenueSlip must NOT render redundant venue-location-card");
     assert.ok(!htmlCanova.includes('data-testid="venue-mini-locator-stamp"'), "VenueSlip must NOT render mini-locator-stamp");
 

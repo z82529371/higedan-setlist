@@ -65,16 +65,6 @@ export function TourJourneyMapPanel({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted font-bold">
-          <span>🚐 {tourJourney.summary.vanCount} {t("slips.tour.vanTransit", "陸路")}</span>
-          <span>·</span>
-          <span>✈️ {tourJourney.summary.flightCount} {t("slips.tour.flightTransit", "航線")}</span>
-          <span>·</span>
-          <span>🏕️ {tourJourney.summary.stayCount} {t("slips.tour.stayTransit", "連日駐留")}</span>
-          <span>·</span>
-          <span>📏 ~{tourJourney.summary.totalDistanceKm} km</span>
-        </div>
-
         {tourJourney.virtualShows.length > 0 && (
           <div
             data-testid="tour-virtual-shows-badge"

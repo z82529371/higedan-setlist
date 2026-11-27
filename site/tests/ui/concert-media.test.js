@@ -167,6 +167,6 @@ describe("33. Concert & Tour Media Digest Stage UI (ADR-0136)", () => {
     assert.match(html, /grid grid-cols-2/, "renders 2-column grid on mobile for primary actions");
     assert.match(html, /紀念小卡/, "renders short memorial card text for mobile viewports");
     assert.match(html, /產生紀念小卡/, "renders full memorial card text for desktop viewports");
-    assert.match(html, /w-full sm:w-auto/, "renders responsive full-width more tools button on mobile");
+    assert.match(html, /資料考證來源/, "renders verified provenance sources in ShowSlip");
   });
 });

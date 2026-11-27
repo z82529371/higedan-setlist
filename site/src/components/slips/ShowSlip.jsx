@@ -2,11 +2,10 @@ import { useState, useMemo, useRef } from "react";
 import { MemorialCardModal } from "../MemorialCardModal.jsx";
 import { KIND_TAB, SETLIST_ITEM, CUE_NO, TRACK_NOTE, SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
 import { getKindArray, primaryKind, kindTabs, slipClassFor, cueColorFor, songWeightFor, tabColorFor } from "../../lib/kind.js";
-import { songTitle, songUnreleased, showDate, getSongAlbum, formatShowTime, formatShowPlace, formatShowVenueCity, getUnitTypeLabel } from "../../lib/domain.js";
+import { songTitle, songUnreleased, showDate, formatShowTime, formatShowPlace, formatShowVenueCity, getUnitTypeLabel } from "../../lib/domain.js";
 import { trackRoute } from "../../lib/track.js";
 import { assignCues } from "../../lib/resolve.js";
 import { getSourceLabel, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
-import { ShowSlipPanels } from "./ShowSlipPanels.jsx";
 import { ShowMetadataBox } from "./ShowMetadataBox.jsx";
 import { SetlistQuestCard } from "./SetlistQuestCard.jsx";
 import { LeadDropModal } from "./LeadDropModal.jsx";
@@ -18,6 +17,15 @@ import liveReleasesData from "../../data/live-releases.json";
 import { buildLiveReleaseIndex } from "../../lib/live-releases.js";
 import { LiveReleaseSection } from "./LiveReleaseSection.jsx";
 import { SongJacketHoverCard } from "./SongJacketHoverCard.jsx";
+import {
+  CameraIcon,
+  TicketIcon,
+  CopyIcon,
+  CheckIcon,
+  SearchIcon,
+  ExternalLinkIcon,
+  FilmIcon,
+} from "../common/ArchivalIcons.jsx";
 
 const liveReleasesIndex = buildLiveReleaseIndex(liveReleasesData);
 
@@ -34,16 +42,10 @@ export function ShowSlip({
   const s = ud.unit.shows.find((x) => x.id === showId);
   if (!s) return null;
 
-  const [showLegend, setShowLegend] = useState(false);
   const { attended, toggle: toggleAttendance } = useTicketBookAttendance(showId, s, { storage });
-  const [showAnalysis, setShowAnalysis] = useState(false);
-  const [showDiff, setShowDiff] = useState(false);
-  const [showCompare, setShowCompare] = useState(false);
-  const [compareShowId, setCompareShowId] = useState("");
   const [copied, setCopied] = useState(false);
   const [showMemorialModal, setShowMemorialModal] = useState(false);
   const [leadQuestModal, setLeadQuestModal] = useState(null);
-  const [showMoreTools, setShowMoreTools] = useState(false);
   const [showDigestStage, setShowDigestStage] = useState(false);
   const slipRef = useRef(null);
 
@@ -71,70 +73,6 @@ export function ShowSlip({
   const mainCount = main.filter((p) => p.cue !== null).length;
   const encCount = enc.filter((p) => p.cue !== null).length;
   const songCount = mainCount + encCount;
-
-  // Album era breakdown in this show
-  const albumBreakdown = useMemo(() => {
-    const counts = new Map();
-    for (const p of [...main, ...enc]) {
-      const it = p.item;
-      if (it.songId) {
-        const alb = getSongAlbum({ id: it.songId });
-        counts.set(alb, (counts.get(alb) || 0) + 1);
-      }
-    }
-    return Array.from(counts.entries()).sort(([, a], [, b]) => b - a);
-  }, [main, enc]);
-
-  // Setlist diff compared to the previous show in the tour
-  const setlistDiff = useMemo(() => {
-    if (!prevShow || !ud.isTour) return null;
-    const prevItems = (ud.full.get(prevShow.id) || []).filter((i) => i.songId);
-    const currItems = items.filter((i) => i.songId);
-
-    const prevSongs = new Set(prevItems.map((i) => i.songId));
-    const currSongs = new Set(currItems.map((i) => i.songId));
-
-    const added = [...currSongs].filter((id) => !prevSongs.has(id));
-    const removed = [...prevSongs].filter((id) => !currSongs.has(id));
-
-    if (added.length === 0 && removed.length === 0) {
-      return { identical: true, prevShow };
-    }
-    return {
-      identical: false,
-      added,
-      removed,
-      prevShow,
-    };
-  }, [prevShow, ud, items]);
-
-  const defaultCompareId =
-    prevShow?.id || (showList.find((x) => x.id !== showId)?.id ?? "");
-  const activeCompareId = compareShowId || defaultCompareId;
-  const targetCompareShow = showList.find((x) => x.id === activeCompareId);
-
-  const customCompareDiff = useMemo(() => {
-    if (!targetCompareShow || targetCompareShow.id === showId) return null;
-    const otherItems = (ud.full.get(targetCompareShow.id) || []).filter(
-      (i) => i.songId
-    );
-    const currItems = items.filter((i) => i.songId);
-
-    const otherSongs = new Set(otherItems.map((i) => i.songId));
-    const currSongs = new Set(currItems.map((i) => i.songId));
-
-    const onlyThis = [...currSongs].filter((id) => !otherSongs.has(id));
-    const onlyOther = [...otherSongs].filter((id) => !currSongs.has(id));
-    const common = [...currSongs].filter((id) => otherSongs.has(id));
-
-    return {
-      otherShow: targetCompareShow,
-      onlyThis,
-      onlyOther,
-      commonCount: common.length,
-      isIdentical: onlyThis.length === 0 && onlyOther.length === 0,
-    };
-  }, [targetCompareShow, showId, items, ud]);
 
   const displayTitle = ud.unit.type === "電視演出" && s.title ? s.title : ud.unit.title;
 
@@ -264,7 +202,7 @@ export function ShowSlip({
       return (
         <li
           key={prefix}
-          className={`${SETLIST_ITEM} py-2.5 px-0.5 sm:px-2.5 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors text-[13px] text-muted [&_.cue-no]:text-line`}
+          className={`${SETLIST_ITEM} py-2 px-0.5 sm:px-2 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors text-[12px] text-muted [&_.cue-no]:text-line`}
         >
           <span className="cue-no min-w-[24px] sm:min-w-[36px] text-right font-mono text-[12px] text-line">
             —
@@ -317,7 +255,7 @@ export function ShowSlip({
       ) : null;
     if (multi) {
       return (
-        <li key={prefix} className={`${SETLIST_ITEM} ${slipClass} py-3 px-0.5 sm:px-2.5 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors`}>
+        <li key={prefix} className={`${SETLIST_ITEM} ${slipClass} py-2.5 sm:py-2 px-0.5 sm:px-2 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors`}>
           {tabBar}
           <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
             {g.items.map((p) => (
@@ -339,7 +277,7 @@ export function ShowSlip({
       );
     }
     return (
-      <li key={prefix} className={`${SETLIST_ITEM} ${slipClass} py-3 px-0.5 sm:px-2.5 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors`}>
+      <li key={prefix} className={`${SETLIST_ITEM} ${slipClass} py-2.5 sm:py-2 px-0.5 sm:px-2 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors`}>
         {tabBar}
         <span className={`${CUE_NO} ${cueColor(first)}`}>{g.items[0].cue}</span>
         <span>
@@ -415,7 +353,7 @@ export function ShowSlip({
         </div>
 
         {/* Level 2: Tour / Event Name Headline */}
-        <h2 className="mt-2.5 mb-3 font-display text-[22px] sm:text-[25px] font-black leading-tight text-ink tracking-tight text-pretty">
+        <h2 className="mt-2 mb-2.5 font-display text-[19px] sm:text-[21px] font-black leading-tight text-ink tracking-tight text-pretty">
           {displayTitle}
         </h2>
         {/* Level 3: Specific Show Details Ticket Stub Box (Clean & Focused) */}
@@ -450,15 +388,15 @@ export function ShowSlip({
           {/* Row 1: Primary Export Actions & Collapsible Tools Toggle */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             {/* Primary Action Buttons: 2-column Grid on Mobile, Flex on Desktop */}
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 data-testid="generate-memorial-card-btn"
                 onClick={() => setShowMemorialModal(true)}
-                className="inline-flex items-center justify-center gap-1.5 rounded bg-band px-3 py-1.5 text-[11px] font-mono font-bold text-band-ink border border-ink/40 shadow-xs hover:brightness-105 transition-colors cursor-pointer select-none touch-stamp"
+                className="inline-flex items-center justify-center gap-1.5 rounded-[3px] bg-band px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11.5px] sm:text-[11px] font-mono font-bold text-band-ink border border-ink/40 shadow-xs hover:brightness-105 transition-colors cursor-pointer select-none touch-stamp"
                 title={t("showExtra.previewMemorialTitle", "預覽並自訂儲存本場巡演歌單紀念小卡")}
               >
-                <span aria-hidden="true">📸</span>
+                <CameraIcon className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">{t("slips.generateMemorialCard", "產生紀念小卡")}</span>
                 <span className="sm:hidden">{t("slips.memorialCardShort", "紀念小卡")}</span>
               </button>
@@ -469,7 +407,7 @@ export function ShowSlip({
                 data-attended={attended ? "true" : "false"}
                 aria-pressed={attended}
                 onClick={toggleAttendance}
-                className={`inline-flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-[11px] font-bold transition-colors cursor-pointer select-none border touch-stamp ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11.5px] sm:text-[11px] font-bold transition-colors cursor-pointer select-none border touch-stamp ${
                   attended
                     ? "bg-tape text-band-ink border-ink font-extrabold shadow-xs hover:brightness-95"
                     : "bg-paper text-ink border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
@@ -480,7 +418,11 @@ export function ShowSlip({
                     : t("ticketBook.checkinTitle", "記錄我參加過這場演出（登錄至巡演票夾）")
                 }
               >
-                <span aria-hidden="true">{attended ? "✓" : "🎟️"}</span>
+                {attended ? (
+                  <CheckIcon className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <TicketIcon className="w-3.5 h-3.5 shrink-0" />
+                )}
                 <span>
                   {attended
                     ? t("ticketBook.attended", "已參加")
@@ -491,7 +433,7 @@ export function ShowSlip({
               <button
                 type="button"
                 onClick={handleCopySetlist}
-                className={`inline-flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-[11px] font-mono font-bold transition-colors cursor-pointer select-none border touch-stamp ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11.5px] sm:text-[11px] font-mono font-bold transition-colors cursor-pointer select-none border touch-stamp ${
                   hasDigest ? "" : "col-span-2 sm:col-span-1"
                 } ${
                   copied
@@ -500,7 +442,12 @@ export function ShowSlip({
                 }`}
                 title={t("showExtra.copyPlainTitle", "複製標準歌單純文字")}
               >
-                <span>{copied ? t("slips.copied", "✓ 已複製") : t("slips.copySetlist", "📋 複製歌單")}</span>
+                {copied ? (
+                  <CheckIcon className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <CopyIcon className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>{copied ? t("slips.copied", "已複製") : t("slips.copySetlist", "複製歌單")}</span>
               </button>
 
               {hasDigest && (
@@ -508,124 +455,19 @@ export function ShowSlip({
                   type="button"
                   data-testid="show-digest-btn"
                   onClick={() => setShowDigestStage((v) => !v)}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-[11px] font-mono font-bold transition-colors cursor-pointer select-none border touch-stamp ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11.5px] sm:text-[11px] font-mono font-bold transition-colors cursor-pointer select-none border touch-stamp ${
                     showDigestStage
                       ? "bg-band text-band-ink border-ink font-extrabold shadow-xs hover:brightness-105"
                       : "bg-paper text-ink border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
                   }`}
                   title={t("showExtra.watchDigestTitle", "欣賞官方演出精華影片")}
                 >
-                  <span aria-hidden="true">🎬</span>
+                  <FilmIcon className="w-3.5 h-3.5 shrink-0" />
                   <span>{t("showExtra.watchDigest", "演出精華")}</span>
                 </button>
               )}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setShowMoreTools((v) => !v)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1 rounded bg-paper hover:bg-tape-tint/50 px-2.5 py-1.5 text-[11px] font-mono font-bold text-ink border border-line-soft hover:border-ink/60 transition-colors cursor-pointer select-none"
-              aria-expanded={showMoreTools}
-              title={t("showExtra.expandToolsTitle", "展開更多工具（雙場曲目比對、專輯分佈、圖例與資料來源）")}
-            >
-              <span>{showMoreTools ? t("slips.panels.collapseTools", "收合工具 ▴") : t("slips.panels.moreTools", "🛠️ 更多工具 ▾")}</span>
-            </button>
           </div>
-
-          {/* Row 2: Secondary Analysis & Comparison Reel (Collapsible) */}
-          {showMoreTools && (
-            <div className="mt-1 flex flex-col gap-2 border-t border-line-soft/60 pt-2">
-              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 -mx-1 px-1 sm:mx-0 sm:px-0 sm:flex-wrap">
-            <button
-              type="button"
-              onClick={() => setShowLegend((v) => !v)}
-              className="inline-flex shrink-0 items-center gap-1 rounded bg-paper px-2.5 py-1.5 sm:py-1 text-[11px] font-mono font-bold text-ink border border-line-soft hover:bg-tape-tint/50 transition-colors cursor-pointer select-none"
-              aria-expanded={showLegend}
-            >
-              <span>{showLegend ? "▾ " + t("slips.panels.badgeLegend", "記號圖例") : "▸ " + t("slips.panels.badgeLegend", "記號圖例")}</span>
-            </button>
-
-            {setlistDiff && !setlistDiff.identical && (
-              <button
-                type="button"
-                onClick={() => setShowDiff((v) => !v)}
-                className="inline-flex shrink-0 items-center gap-1 rounded bg-paper px-2.5 py-1.5 sm:py-1 text-[11px] font-mono font-bold text-ink border border-line-soft hover:bg-tape-tint/50 transition-colors cursor-pointer select-none"
-                aria-expanded={showDiff}
-              >
-                <span>{showDiff ? "▾ " + t("slips.panels.trackDiff", "曲目更換") : "▸ " + t("slips.panels.trackDiff", "曲目更換")}</span>
-                <span className="text-request font-bold">
-                  ({setlistDiff.added.length}{t("slips.panels.songUnit", "首")})
-                </span>
-              </button>
-            )}
-
-            {ud.isTour && albumBreakdown.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowAnalysis((v) => !v)}
-                className="inline-flex shrink-0 items-center gap-1 rounded bg-paper px-2.5 py-1.5 sm:py-1 text-[11px] font-mono font-bold text-ink border border-line-soft hover:bg-tape-tint/50 transition-colors cursor-pointer select-none"
-                aria-expanded={showAnalysis}
-              >
-                <span>{showAnalysis ? "▾ " + t("slips.panels.albumBreakdown", "專輯分佈") : "▸ " + t("slips.panels.albumBreakdown", "專輯分佈")}</span>
-              </button>
-            )}
-
-            {showList.length > 1 && (
-              <button
-                type="button"
-                onClick={() => setShowCompare((v) => !v)}
-                className="inline-flex shrink-0 items-center gap-1 rounded bg-paper px-2.5 py-1.5 sm:py-1 text-[11px] font-mono font-bold text-ink border border-line-soft hover:bg-tape-tint/50 transition-colors cursor-pointer select-none"
-                aria-expanded={showCompare}
-              >
-                <span>{showCompare ? "▾ " + t("slips.panels.showComparison", "雙場對比") : "▸ ⚖️ " + t("slips.panels.showComparison", "雙場對比")}</span>
-              </button>
-            )}
-          </div>
-
-          {/* Provenance Data Sources (Show-Level Verified Sources) */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-line-soft/60 text-[11px] font-mono">
-            <span className="text-muted font-bold flex items-center gap-1 shrink-0">
-              <span aria-hidden="true">🔍</span> {t("slips.panels.verifiedSources", "資料考證來源：")}
-            </span>
-            {s.sourceUrls && s.sourceUrls.length > 0 ? (
-              s.sourceUrls.map((url, idx) => (
-                <a
-                  key={idx}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 bg-paper text-ink border border-line-soft hover:border-ink hover:bg-band hover:text-band-ink transition-colors font-bold cursor-pointer"
-                  title={t("showExtra.sourceOpenTitle", `開啟一手來源：${url}`, { url })}
-                >
-                  <span>🔗 {getSourceLabel(url, t)}</span>
-                  <span className="text-[10px] opacity-60" aria-hidden="true">↗</span>
-                </a>
-              ))
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded px-2 py-0.5 bg-paper text-muted border border-line-soft font-medium">
-                {t("slips.panels.livefansVerified", "LiveFans 公開檔案庫查證")}
-              </span>
-            )}
-          </div>
-
-        <ShowSlipPanels
-          showLegend={showLegend}
-          showDiff={showDiff}
-          setlistDiff={setlistDiff}
-          prevShow={prevShow}
-          showAnalysis={showAnalysis}
-          albumBreakdown={albumBreakdown}
-          mainCount={mainCount}
-          encCount={encCount}
-          showCompare={showCompare}
-          showList={showList}
-          showId={showId}
-          activeCompareId={activeCompareId}
-          setCompareShowId={setCompareShowId}
-          customCompareDiff={customCompareDiff}
-        />
-          </div>
-        )}
       </div>
     </div>
 
@@ -698,6 +540,32 @@ export function ShowSlip({
           ) : null}
         </div>
       )}
+
+      {/* Provenance Data Sources (Show-Level Verified Sources) */}
+      <div className="mt-7 pt-4 border-t border-line-soft/80 flex flex-wrap items-center gap-1.5 text-[11px] font-mono slip-ignore-export">
+        <span className="text-muted font-bold flex items-center gap-1 shrink-0">
+          <SearchIcon className="w-3 h-3 shrink-0" /> {t("slips.panels.verifiedSources", "資料考證來源：")}
+        </span>
+        {s.sourceUrls && s.sourceUrls.length > 0 ? (
+          s.sourceUrls.map((url, idx) => (
+            <a
+              key={idx}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-[3px] px-2 py-0.5 bg-paper text-ink border border-line-soft hover:border-ink hover:bg-band hover:text-band-ink transition-colors font-bold cursor-pointer"
+              title={t("showExtra.sourceOpenTitle", `開啟一手來源：${url}`, { url })}
+            >
+              <ExternalLinkIcon className="w-3 h-3 shrink-0 opacity-75" />
+              <span>{getSourceLabel(url, t)}</span>
+            </a>
+          ))
+        ) : (
+          <span className="inline-flex items-center gap-1 rounded-[3px] px-2 py-0.5 bg-paper text-muted border border-line-soft font-medium">
+            {t("slips.panels.livefansVerified", "LiveFans 公開檔案庫查證")}
+          </span>
+        )}
+      </div>
 
       {/* Soundboard Engineer Run Sheet Footer */}
       <TicketBarcodeFooter
