@@ -8,6 +8,7 @@ const LOCALE_OG_META = {
   en: {
     htmlLang: "en",
     ogLocale: "en_US",
+    image: "/og-image-en.png",
     title: "Official HIGE DANdism LIVE ARCHIVE | Setlists & Concert History",
     description:
       "Complete Official HIGE DANdism live archive since 2012: tour setlists, song performance history, venue maps, and personal ticket book.",
@@ -16,6 +17,7 @@ const LOCALE_OG_META = {
   ja: {
     htmlLang: "ja",
     ogLocale: "ja_JP",
+    image: "/og-image-ja.png",
     title: "Official髭男dism LIVE ARCHIVE｜ライブ公演・セットリストアーカイブ",
     description:
       "2012年から現在までのOfficial髭男dism全ライブ公演記録・ツアー別セットリスト差異・会場マップ・参戦チケットブックを網羅した双方向アーカイブ。",
@@ -24,6 +26,7 @@ const LOCALE_OG_META = {
   ko: {
     htmlLang: "ko",
     ogLocale: "ko_KR",
+    image: "/og-image-ko.png",
     title: "Official髭男dism LIVE ARCHIVE | 라이브 공연 & 셋리스트 아카이브",
     description:
       "2012년부터 현재까지의 Official髭男dism 전체 라이브 공연 발자취, 투어별 셋리스트, 공연장 지도 및 나만의 티켓북 아카이브.",
@@ -63,6 +66,10 @@ function localizeIndexHtml(html, meta) {
       `<meta property="og:description" content="${safeDesc}" />`
     )
     .replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/i,
+      `<meta property="og:image" content="${meta.image}" />`
+    )
+    .replace(
       /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/>/i,
       `<meta property="og:image:alt" content="${safeAlt}" />`
     )
@@ -73,6 +80,10 @@ function localizeIndexHtml(html, meta) {
     .replace(
       /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/i,
       `<meta name="twitter:description" content="${safeDesc}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/i,
+      `<meta name="twitter:image" content="${meta.image}" />`
     );
 }
 
