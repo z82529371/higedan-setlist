@@ -371,8 +371,8 @@ _Avoid_: 強制巡演地圖取代或置頂於時序日程表上方破壞檢索�
 **團員動物吉祥物、代表曲目廢除與個人參戰足跡明信片不變式（Band Animal Avatars, Representative Song Omission & Footprint Postcard Invariants，ADR-0129）**:
 1. **團員動物吉祥物三態狀態機與主客體嚴格隔離**：四位團員象徵動物（🐨 藤原聡、🐱 小笹大輔、🦍 楢﨑誠、🐻 松浦匡希）專屬作為「樂團官方巡演敘事」（單一巡演路線與全生涯編年史長征）之動態靈魂，以純前端原生向量 SVG（`BandAnimalAvatars.jsx`）呈現於 `TourVan3D` 車窗與抵達現場 HUD；嚴格遵循三態巡演狀態機（行駛趕路車窗探頭 `moving`、連日駐留休整 `stay`、抵達現場歡呼 `arrived`／千秋樂彩帶 `final`）。歌迷個人巡演票夾（`TicketBookFootprintMap`）代表歌迷個人參戰主體，嚴格排除樂團四人吉祥物，絕不混淆主客體。
 2. **當日代表曲目過度設計果斷廢除**：正式從地圖推進中剔除「隨日期跳出代表曲目」之概念，杜絕任意主觀化約與高速倍速下的視覺閃爍噪音；以地圖 HUD 現有之高對比 `SETLIST ➔` 門戶為唯一單一真理，點擊即滑入單場完整歌單票根。
-3. **樂迷記憶三位一體與參戰足跡明信片匯出**：個人票夾以「微觀現場票根（`MemorialCardModal`）」、「時間與曲庫解鎖卡（`MilestoneCardModal`）」與「空間遠征足跡明信片（`FootprintCardModal`）」構成完整三位一體。足跡明信片採標準 540px 明信片比例，以純前端離屏渲染匯出高解析度 PNG，僅於具備實體打卡場次時提供匯出按鈕。
-_Avoid_: 於歌迷個人票夾地圖中出現樂團四人吉祥物導致主體錯亂、任意挑選單一歌曲作為「當日代表曲目」進行片面化約、將大地圖硬塞入長條生涯成就卡導致圖片拉長模糊、在未登錄實體場次時展示足跡明信片匯出按鈕。
+3. **樂迷記憶雙卡匯出與頁面內嵌足跡地圖**：個人票夾聚焦於「微觀現場票根（`MemorialCardModal`）」與「時間與曲庫解鎖生涯總結卡（`MilestoneCardModal`）」兩款高解析度 PNG 離線匯出；空間足跡則直接由頁面內嵌之 `TicketBookFootprintMap` 互動地圖承載（原獨立之 `FootprintCardModal` 足跡明信片匯出已精簡退場）。
+_Avoid_: 於歌迷個人票夾地圖中出現樂團四人吉祥物導致主體錯亂、任意挑選單一歌曲作為「當日代表曲目」進行片面化約、將大地圖硬塞入長條生涯成就卡導致圖片拉長模糊。
 
 **純原生 Emoji 吉祥物、日本右駕自駕遠征與票夾高密度版面不變式（Native Emoji Avatars, Japanese RHD Solo Fan Expedition & Ticket Book High-Density Layout Invariants，ADR-0130）**:
 1. **純原生系統 Emoji 與免除樂器負擔**：全面採用純原生系統 Emoji（🦍 🐨 🐱 🐻 與 😎），嚴格禁止額外手繪樂器或點陣外部圖檔，維持 0 體積增量與極速純 SVG 向量渲染。
