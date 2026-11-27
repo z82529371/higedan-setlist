@@ -14,6 +14,13 @@ import { assignCues } from "../../lib/resolve.js";
 import { ArchiveFooter } from "../layout/ArchiveFooter.jsx";
 import { BrandPageHeader } from "../common/BrandPageHeader.jsx";
 import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
+import {
+  CalendarIcon,
+  MusicNoteIcon,
+  SearchIcon,
+  TicketIcon,
+  VenuePinIcon,
+} from "../common/ArchivalIcons.jsx";
 
 export function TicketBookPage({
   unitData,
@@ -209,7 +216,7 @@ export function TicketBookPage({
               : "text-ink/75 hover:text-ink hover:bg-tape-tint/50"
           }`}
         >
-          <span aria-hidden="true">🎫</span>
+          <TicketIcon className="w-3.5 h-3.5 shrink-0" />
           <span>{t("ticketBook.tabTimeline", "參戰時間軸")}</span>
           <span className="opacity-80">({count})</span>
         </button>
@@ -225,7 +232,7 @@ export function TicketBookPage({
               : "text-ink/75 hover:text-ink hover:bg-tape-tint/50"
           }`}
         >
-          <span aria-hidden="true">🗺️</span>
+          <VenuePinIcon className="w-3.5 h-3.5 shrink-0" />
           <span>{t("ticketBook.tabInsights", "足跡與高頻曲")}</span>
         </button>
       </div>
@@ -247,24 +254,47 @@ export function TicketBookPage({
             subtitle={t("ticketBook.subtitle", "記錄你的每場參戰軌跡，珍藏專屬於你的現場回憶")}
           />
 
-          {/* Stats Badge & Inline Backup Action */}
-          <div className="mt-2.5 sm:mt-3.5 flex flex-wrap items-center justify-center gap-2">
+          {/* Stats Stamp & Top-Level Action Bar */}
+          <div className="mt-2.5 sm:mt-3 flex flex-col items-center gap-2.5 w-full">
             <span
               data-testid="ticket-book-total-badge"
-              className="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/30 bg-tape px-2.5 sm:px-3 py-1 font-mono text-[11px] sm:text-[13px] font-extrabold text-band-ink"
+              className="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/30 bg-tape px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-band-ink"
             >
               <span>{t("ticketBook.totalAttended", "累計參戰 {count} 場", { count })}</span>
             </span>
-            <button
-              type="button"
-              data-testid="ticket-book-backup-trigger"
-              onClick={() => setIsTransferModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/30 bg-paper px-2.5 sm:px-3 py-1 font-mono text-[11px] sm:text-[12px] font-bold text-ink hover:bg-tape-tint touch-stamp transition-colors cursor-pointer"
-              title={t("ticketBook.backupTriggerTitle", "備份或跨裝置轉移您的票夾紀錄")}
-            >
-              <span aria-hidden="true">⇄</span>
-              <span>{t("ticketBook.backupTrigger", "備份與轉移")}</span>
-            </button>
+
+            <div className="w-full max-w-[380px] sm:max-w-none grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-2">
+              <button
+                type="button"
+                data-testid="generate-summary-card-btn"
+                onClick={() => setIsSummaryModalOpen(true)}
+                className="col-span-2 sm:order-2 inline-flex items-center justify-center gap-1.5 rounded-[3px] bg-band text-band-ink font-mono text-[12px] font-bold px-4 py-1.5 min-h-[36px] sm:min-h-0 border border-ink/40 shadow-xs hover:brightness-105 transition-colors cursor-pointer touch-stamp"
+                title={t("ticketBook.generateCard", "產生生涯總結小卡")}
+              >
+                <span>{t("ticketBook.generateCard", "產生生涯總結小卡")}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                data-testid="milestone-coverage-cta"
+                onClick={() => setIsSongChecklistOpen(true)}
+                className="sm:order-1 inline-flex items-center justify-center gap-1.5 rounded-[3px] bg-paper text-ink font-mono text-[11.5px] sm:text-[12px] font-bold px-3 py-1.5 min-h-[36px] sm:min-h-0 border border-ink/30 hover:border-ink hover:bg-tape-tint/50 transition-colors cursor-pointer touch-stamp"
+                title={t("ticketBook.viewChecklist", "查看現場曲庫解鎖成就圖鑑")}
+              >
+                <MusicNoteIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>{t("ticketBook.viewChecklistCta", "查看圖鑑 ↗")}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="ticket-book-backup-trigger"
+                onClick={() => setIsTransferModalOpen(true)}
+                className="sm:order-3 inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-ink/30 bg-paper px-3 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11.5px] sm:text-[12px] font-bold text-ink hover:bg-tape-tint touch-stamp transition-colors cursor-pointer"
+                title={t("ticketBook.backupTriggerTitle", "備份或跨裝置轉移您的票夾紀錄")}
+              >
+                <span aria-hidden="true">⇄</span>
+                <span>{t("ticketBook.backupTrigger", "備份與轉移")}</span>
+              </button>
+            </div>
           </div>
         </header>
 
@@ -275,7 +305,6 @@ export function TicketBookPage({
         <div className="mt-3 sm:mt-6">
           <TicketBookMilestoneDashboard
             milestones={milestones}
-            onOpenSummaryCard={() => setIsSummaryModalOpen(true)}
             onOpenSongChecklist={() => setIsSongChecklistOpen(true)}
             enrichedShows={enrichedShows}
             allVenues={allVenues}
@@ -321,8 +350,8 @@ export function TicketBookPage({
               {/* Year Selector & Song Filter Badge */}
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex items-center gap-2">
-                  <label htmlFor="ticket-book-year-select" className="shrink-0 font-mono text-[11px] font-bold text-muted uppercase">
-                    📅
+                  <label htmlFor="ticket-book-year-select" className="shrink-0 font-mono text-[11px] font-bold text-muted uppercase flex items-center">
+                    <CalendarIcon className="w-3.5 h-3.5 shrink-0" />
                   </label>
                   <select
                     id="ticket-book-year-select"
@@ -366,13 +395,14 @@ export function TicketBookPage({
 
               {/* Keyword Search Input */}
               <div className="relative flex-1 max-w-full sm:max-w-[340px]">
+                <SearchIcon className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   data-testid="ticket-book-search-input"
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
                   placeholder={t("ticketBook.searchPlaceholder", "搜尋巡演、場館或城市關鍵字...")}
-                  className="w-full rounded border border-ink/30 bg-card px-3 py-1.5 text-[12px] text-ink placeholder:text-muted/60 shadow-2xs focus:outline-none focus:ring-1 focus:ring-band"
+                  className="w-full rounded border border-ink/30 bg-card pl-8 pr-7 py-1.5 text-[12px] text-ink placeholder:text-muted/60 shadow-2xs focus:outline-none focus:ring-1 focus:ring-band"
                 />
                 {searchKeyword && (
                   <button
@@ -416,176 +446,166 @@ export function TicketBookPage({
                 </button>
               </div>
             ) : (
-              /* Timeline Items */
-              <div className="space-y-2.5 sm:space-y-3.5 relative">
-                {/* Timeline vertical track border */}
-                <div className="absolute left-[13px] sm:left-[17px] top-4 bottom-4 w-[2px] bg-line-soft -z-0 hidden sm:block" />
+              /* Timeline Items (Archival Logbook grouped by Year) */
+              <div className="space-y-4">
+                {(() => {
+                  const groups = [];
+                  let currentGroup = null;
+                  filteredShows.forEach((item, idx) => {
+                    const yr = item.year && item.year !== "9999" ? item.year : "----";
+                    if (!currentGroup || currentGroup.year !== yr) {
+                      currentGroup = { year: yr, entries: [] };
+                      groups.push(currentGroup);
+                    }
+                    currentGroup.entries.push({ item, idx });
+                  });
 
-                {filteredShows.map((item, idx) => {
-                  const showKey = item.entry.showKey;
-                  const formattedDate = item.show ? showDate(item.show, locale) : item.date;
-                  const timeLabel = item.show ? formatShowTime(item.show, locale) : null;
-                  const placeLabel = item.show ? formatShowVenueCity(item.show, t, locale) : item.venue;
-                  const isHiddenOnMobile = shouldCollapseMobile && idx >= MOBILE_TIMELINE_INITIAL_COUNT;
+                  return groups.map((group) => {
+                    const allHiddenOnMobile =
+                      shouldCollapseMobile &&
+                      group.entries.every(({ idx }) => idx >= MOBILE_TIMELINE_INITIAL_COUNT);
 
-                  return (
-                    <div
-                      key={showKey}
-                      data-testid={`timeline-item-${showKey}`}
-                      className={`${
-                        isHiddenOnMobile ? "hidden sm:block" : ""
-                      } group relative rounded-[4px] border-[1.5px] border-ink bg-card p-3 sm:p-4 shadow-[2.5px_2.5px_0_rgba(0,0,0,0.08)] hover:shadow-[3px_3px_0_rgba(0,0,0,0.15)] transition-shadow`}
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 sm:border-b sm:border-line-soft sm:pb-2.5">
-                        {/* Date & Tour Type Header */}
-                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                          <span className="font-mono text-[12px] sm:text-[13px] font-black text-ink tracking-tight tabular-nums bg-paper px-2 py-0.5 rounded border border-ink/20">
-                            📅 {formattedDate}
+                    return (
+                      <section
+                        key={group.year}
+                        className={allHiddenOnMobile ? "hidden sm:block" : ""}
+                      >
+                        {/* Year Group Header */}
+                        <div className="flex items-center justify-between px-1 pb-1.5 font-mono text-[11px] font-bold text-muted">
+                          <span className="text-ink font-black tracking-wider text-[12px]">
+                            {group.year}
                           </span>
-                          {timeLabel && (
-                            <span className="font-mono text-[11px] text-muted">
-                              {timeLabel}
-                            </span>
-                          )}
-                          {item.unit?.type && (
-                            <span className="rounded bg-paper px-1.5 sm:px-2 py-0.5 font-mono text-[10px] font-bold text-ink border border-ink/15 uppercase">
-                              {t(`categories.${item.unit.type}`, item.unit.type)}
-                            </span>
-                          )}
+                          <span className="tabular-nums">
+                            {t("ticketBook.showsUnit", "{count} 場", { count: group.entries.length })}
+                          </span>
                         </div>
 
-                        {/* Card Actions: Desktop top-right; Mobile compact row */}
-                        <div className="hidden sm:flex flex-wrap items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            data-testid={`export-memorial-btn-${showKey}`}
-                            onClick={() => setMemorialShowId(showKey)}
-                            className="inline-flex items-center gap-1 rounded bg-paper/60 hover:bg-tape-tint px-2 py-0.5 font-mono text-[11px] font-bold text-ink border border-line-soft hover:border-ink/40 transition-colors cursor-pointer touch-stamp"
-                            title={t("ticketBook.exportMemorialCardTitle", "預覽並儲存本場次的紀念票根")}
-                          >
-                            <span aria-hidden="true">🎨</span>
-                            <span>{t("ticketBook.exportMemorialCard", "儲存紀念票根")}</span>
-                          </button>
+                        <div className="divide-y divide-line-soft/70 rounded-[3px] border border-line-soft bg-card overflow-hidden">
+                          {group.entries.map(({ item, idx }) => {
+                            const showKey = item.entry.showKey;
+                            const formattedDate = item.show ? showDate(item.show, locale) : item.date;
+                            const timeLabel = item.show ? formatShowTime(item.show, locale) : null;
+                            const placeLabel = item.show ? formatShowVenueCity(item.show, t, locale) : item.venue;
+                            const isHiddenOnMobile = shouldCollapseMobile && idx >= MOBILE_TIMELINE_INITIAL_COUNT;
+                            const monthDayMatch = String(item.date || "").match(/^\d{4}-(\d{2}-\d{2})/);
+                            const monthDay = monthDayMatch ? monthDayMatch[1].replace("-", "/") : formattedDate;
+                            const weekdayMatch = String(formattedDate || "").match(/[（(]([^）)]+)[）)]/);
+                            const weekdayLabel = weekdayMatch ? weekdayMatch[1] : null;
 
-                          <span className="text-line-soft select-none" aria-hidden="true">|</span>
+                            return (
+                              <div
+                                key={showKey}
+                                data-testid={`timeline-item-${showKey}`}
+                                className={`${
+                                  isHiddenOnMobile ? "hidden sm:block " : ""
+                                }group hover:bg-tape-tint/20 transition-colors`}
+                              >
+                                <div className="grid grid-cols-[1fr_auto] sm:grid-cols-[56px_1fr_auto] items-center gap-x-2.5 sm:gap-x-3.5 gap-y-1 px-3 py-2.5 sm:px-3.5 sm:py-2.5">
+                                  {/* Date: Inline on Mobile, Stamp Box on Desktop */}
+                                  <div className="col-start-1 row-start-1 sm:row-span-2">
+                                    <span className="sm:hidden font-mono text-[12px] font-black text-ink tabular-nums">
+                                      {monthDay}
+                                      {weekdayLabel ? `（${weekdayLabel}）` : ""}
+                                      {timeLabel ? <span className="font-normal text-muted ml-1.5">{timeLabel}</span> : null}
+                                    </span>
+                                    <div className="hidden sm:block w-14 text-center rounded-[3px] border border-line-soft bg-paper/70 py-1 px-1">
+                                      <div className="font-mono text-[13px] font-black text-ink leading-none tabular-nums">
+                                        {monthDay}
+                                      </div>
+                                      {(weekdayLabel || timeLabel) && (
+                                        <div className="font-mono text-[9.5px] font-bold text-muted leading-none mt-1 truncate">
+                                          {weekdayLabel || timeLabel}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
 
-                          <a
-                            href={routeHash.show(showKey, { lang: locale })}
-                            data-testid={`view-ticket-btn-${showKey}`}
-                            onClick={(e) => {
-                              if (onSelectShow) {
-                                e.preventDefault();
-                                onSelectShow(showKey);
-                              }
-                            }}
-                            className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-ink hover:text-band-ink underline underline-offset-2 cursor-pointer touch-stamp"
-                            title={t("ticketBook.viewShowSlip", "查看票根")}
-                          >
-                            <span aria-hidden="true">🎫</span>
-                            <span>{t("ticketBook.viewShowSlip", "查看票根")}</span>
-                            <span aria-hidden="true">→</span>
-                          </a>
+                                  {/* Show Info (Full Width on Mobile, Center Column on Desktop) */}
+                                  <a
+                                    href={routeHash.show(showKey, { lang: locale })}
+                                    data-testid={`view-ticket-btn-${showKey}`}
+                                    onClick={(e) => {
+                                      if (onSelectShow) {
+                                        e.preventDefault();
+                                        onSelectShow(showKey);
+                                      }
+                                    }}
+                                    className="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:row-span-2 min-w-0 no-underline text-inherit cursor-pointer"
+                                    title={t("ticketBook.viewShowSlip", "查看票根")}
+                                  >
+                                    <h3 className="m-0 font-display text-[14px] sm:text-[14.5px] font-bold text-ink leading-snug break-words group-hover:text-pool group-hover:underline transition-colors">
+                                      {item.title}
+                                    </h3>
 
-                          <span className="text-line-soft select-none" aria-hidden="true">|</span>
+                                    <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] sm:text-[12px] text-muted">
+                                      <span className="inline-flex items-center gap-1 min-w-0">
+                                        <VenuePinIcon className="w-3 h-3 shrink-0" />
+                                        <span className="font-medium text-ink/90 break-words">{placeLabel}</span>
+                                      </span>
+                                      {item.prefecture && (
+                                        <span className="hidden sm:inline text-[11px] text-muted">
+                                          ({t(`prefectures.${item.prefecture}`, item.prefecture)})
+                                        </span>
+                                      )}
+                                      {timeLabel && weekdayLabel && (
+                                        <span className="hidden sm:inline font-mono text-[10.5px] text-muted tabular-nums">
+                                          · {timeLabel}
+                                        </span>
+                                      )}
+                                      {item.entry.seat && (
+                                        <span className="inline-flex items-center font-mono text-[10px] text-ink bg-paper px-1.5 py-0.5 rounded-[3px] border border-line-soft leading-none">
+                                          {item.entry.seat}
+                                        </span>
+                                      )}
+                                    </div>
 
-                          <button
-                            type="button"
-                            data-testid={`remove-btn-${showKey}`}
-                            onClick={() => remove(showKey)}
-                            className="inline-flex items-center gap-1 rounded bg-paper/60 hover:bg-request/10 px-2 py-0.5 font-mono text-[11px] font-bold text-muted hover:text-request border border-line-soft hover:border-request/30 transition-colors cursor-pointer"
-                            title={t("ticketBook.removeAttended", "移出票夾")}
-                            aria-label={t("ticketBook.removeAttended", "移出票夾")}
-                          >
-                            <span aria-hidden="true">🗑️</span>
-                            <span>{t("ticketBook.removeAttended", "移出票夾")}</span>
-                          </button>
+                                    {item.entry.notes && (
+                                      <div className="mt-1 border-l-2 border-band pl-2 text-[11.5px] text-ink/90 font-sans line-clamp-2">
+                                        {item.entry.notes}
+                                      </div>
+                                    )}
+                                  </a>
+
+                                  {/* Actions: Top-Right on Mobile, Right Column on Desktop */}
+                                  <div className="col-start-2 row-start-1 sm:col-start-3 sm:row-span-2 justify-self-end flex items-center gap-1.5 shrink-0">
+                                    <button
+                                      type="button"
+                                      data-testid={`export-memorial-btn-${showKey}`}
+                                      onClick={() => setMemorialShowId(showKey)}
+                                      className="inline-flex items-center gap-1 rounded-[3px] bg-paper/70 hover:bg-tape-tint px-2 py-1 font-mono text-[11px] font-bold text-ink border border-line-soft hover:border-ink/40 transition-colors cursor-pointer touch-stamp"
+                                      title={t("ticketBook.exportMemorialCardTitle", "預覽並儲存本場次的紀念票根")}
+                                    >
+                                      <span aria-hidden="true">🎨</span>
+                                      <span className="hidden md:inline">{t("ticketBook.exportMemorialCard", "儲存紀念票根")}</span>
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      data-testid={`remove-btn-${showKey}`}
+                                      onClick={() => remove(showKey)}
+                                      className="inline-flex items-center justify-center rounded-[3px] bg-paper/60 hover:bg-request/10 px-2 py-1 font-mono text-[11px] font-bold text-muted hover:text-request border border-line-soft hover:border-request/30 transition-colors cursor-pointer"
+                                      title={t("ticketBook.removeAttended", "移出票夾")}
+                                      aria-label={t("ticketBook.removeAttended", "移出票夾")}
+                                    >
+                                      <span aria-hidden="true">✕</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
-                      </div>
-
-                      {/* Tour & Show Title */}
-                      <div className="pt-1.5 sm:pt-2.5">
-                        <h3 className="m-0 font-display text-[14px] sm:text-[16px] font-bold text-ink leading-snug">
-                          {item.title}
-                        </h3>
-
-                        {/* Venue & City */}
-                        <div className="mt-1 flex flex-wrap items-center gap-1 text-[12px] sm:text-[13px] text-muted">
-                          <span aria-hidden="true">📍</span>
-                          <span className="font-medium text-ink">{placeLabel}</span>
-                          {item.prefecture && (
-                            <span className="text-[11px] text-muted">
-                              ({t(`prefectures.${item.prefecture}`, item.prefecture)})
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Optional Seat Info */}
-                        {item.entry.seat && (
-                          <div className="mt-1.5 sm:mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-ink bg-paper px-2 py-0.5 rounded border border-ink/20">
-                            <span aria-hidden="true">💺</span>
-                            <span>{item.entry.seat}</span>
-                          </div>
-                        )}
-
-                        {/* Optional Notes */}
-                        {item.entry.notes && (
-                          <div className="mt-1.5 sm:mt-2 rounded bg-paper/70 p-2 border-l-[3px] border-band text-[12px] text-ink font-sans leading-relaxed">
-                            <span className="text-muted text-[11px] mr-1">💬</span>
-                            {item.entry.notes}
-                          </div>
-                        )}
-
-                        {/* Mobile Compact Bottom Action Bar */}
-                        <div className="mt-2.5 pt-2 border-t border-line-soft/70 flex sm:hidden items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setMemorialShowId(showKey)}
-                              className="inline-flex items-center gap-1 rounded bg-paper/80 hover:bg-tape-tint px-2 py-1 font-mono text-[11px] font-bold text-ink border border-line-soft transition-colors cursor-pointer touch-stamp"
-                              title={t("ticketBook.exportMemorialCardTitle", "預覽並儲存本場次的紀念票根")}
-                            >
-                              <span aria-hidden="true">🎨</span>
-                              <span>{t("ticketBook.exportMemorialCard", "儲存紀念票根")}</span>
-                            </button>
-
-                            <a
-                              href={routeHash.show(showKey, { lang: locale })}
-                              onClick={(e) => {
-                                if (onSelectShow) {
-                                  e.preventDefault();
-                                  onSelectShow(showKey);
-                                }
-                              }}
-                              className="inline-flex items-center gap-1 rounded bg-paper/80 px-2 py-1 font-mono text-[11px] font-bold text-ink border border-line-soft hover:border-ink/40 cursor-pointer touch-stamp"
-                              title={t("ticketBook.viewShowSlip", "查看票根")}
-                            >
-                              <span aria-hidden="true">🎫</span>
-                              <span>{t("ticketBook.viewShowSlip", "查看票根")}</span>
-                              <span aria-hidden="true">→</span>
-                            </a>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => remove(showKey)}
-                            className="inline-flex items-center justify-center rounded bg-paper/80 hover:bg-request/10 px-2 py-1 font-mono text-[11px] font-bold text-muted hover:text-request border border-line-soft hover:border-request/30 transition-colors cursor-pointer"
-                            title={t("ticketBook.removeAttended", "移出票夾")}
-                            aria-label={t("ticketBook.removeAttended", "移出票夾")}
-                          >
-                            <span aria-hidden="true">🗑️</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                      </section>
+                    );
+                  });
+                })()}
 
                 {shouldCollapseMobile && filteredShows.length > MOBILE_TIMELINE_INITIAL_COUNT && (
                   <button
                     type="button"
                     data-testid="ticket-book-show-more-btn"
                     onClick={() => setShowAllTimelineOnMobile(true)}
-                    className="sm:hidden w-full py-2.5 px-4 rounded-[4px] border-[1.5px] border-ink bg-paper hover:bg-tape-tint font-mono text-[12px] font-bold text-ink transition-colors cursor-pointer touch-stamp"
+                    className="sm:hidden w-full py-2 px-4 rounded-[3px] border border-ink/40 bg-paper hover:bg-tape-tint font-mono text-[12px] font-bold text-ink transition-colors cursor-pointer touch-stamp"
                   >
                     {t("ticketBook.showMoreShows", "顯示更多場次（還有 {count} 場）", {
                       count: filteredShows.length - MOBILE_TIMELINE_INITIAL_COUNT,

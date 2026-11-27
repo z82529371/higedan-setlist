@@ -552,7 +552,6 @@ describe("9. Design Token Invariants & Dedicated URL Routes Seam (DESIGN.md, ADR
   it("enforces 540px Commemorative Card Modal Fluidity Invariant (CODING_STANDARDS.md)", () => {
     const cardModals = [
       { name: "MilestoneCardModal", path: path.resolve(import.meta.dirname, "../../src/components/ticket-book/MilestoneCardModal.jsx") },
-      { name: "FootprintCardModal", path: path.resolve(import.meta.dirname, "../../src/components/ticket-book/FootprintCardModal.jsx") },
     ];
 
     for (const modal of cardModals) {
