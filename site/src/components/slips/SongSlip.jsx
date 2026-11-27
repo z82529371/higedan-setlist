@@ -12,10 +12,13 @@ import { CoverLightboxModal } from "./CoverLightboxModal.jsx";
 import { getSongMedia } from "../../lib/song-media.js";
 import { getSongSpotify, buildSpotifyTrackUrl } from "../../lib/song-spotify.js";
 import { getSongReleaseProvenance, getSongReleaseId } from "../../lib/song-release.js";
-import { MusicNoteIcon, SearchIcon, ExternalLinkIcon } from "../common/ArchivalIcons.jsx";
+import { useTicketBook } from "../../lib/ticket-book.js";
+import { MusicNoteIcon, SearchIcon, ExternalLinkIcon, TicketIcon } from "../common/ArchivalIcons.jsx";
 
-export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow, onSelectVenue }) {
+export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow, onSelectVenue, storage }) {
   const { locale, t, localizeVenue } = useI18n();
+  const { payload: ticketPayload } = useTicketBook({ storage });
+  const attendedMap = ticketPayload?.attendedShows || {};
   const [onlySpecial, setOnlySpecial] = useState(false);
 
   const [isYouTubeCollapsed, setIsYouTubeCollapsed] = useState(true);
@@ -34,6 +37,14 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
   const appearances = useMemo(() => {
     return songId ? (trackShows.get(trackKey("song", songId)) ?? []) : [];
   }, [trackShows, songId]);
+
+  const myHeardCount = useMemo(() => {
+    let count = 0;
+    for (const app of appearances) {
+      if (attendedMap[app.showId]) count++;
+    }
+    return count;
+  }, [appearances, attendedMap]);
 
   // Chronologically sorted appearances for milestone calculation
   const sortedAppearances = useMemo(() => {
@@ -297,6 +308,15 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
             <span className="font-bold text-ink">
               {t("slips.performedShowsCount", "共出演 {count} 場", { count: appearances.length })}
             </span>
+            {myHeardCount > 0 && (
+              <span
+                data-testid="song-personal-heard-badge"
+                className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-tape px-1.5 py-0.5 text-[11px] font-bold text-band-ink"
+              >
+                <TicketIcon className="w-3 h-3 shrink-0" />
+                <span>{t("slips.song.myHeardCount", "現場聽過 {count} 次", { count: myHeardCount })}</span>
+              </span>
+            )}
             {rarityTier && (
               <span className={`rounded px-1.5 py-0.5 text-xs font-bold border ${rarityTier.cls}`}>
                 {rarityTier.label}

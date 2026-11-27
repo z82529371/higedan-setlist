@@ -253,6 +253,7 @@ export const dictEn = {
       sectionNav: "Tour Section Switcher",
       tabSetlist: "Setlist",
       tabItinerary: "Itinerary",
+      myAttendedRatio: "Attended {attended} / {total}",
     },
     song: {
       coreStaple: "Core Staple",
@@ -280,10 +281,12 @@ export const dictEn = {
       jacketModalTitle: "Official Album Cover",
       listenOnSpotify: "Listen on Spotify",
       viewSongHistory: "Click to view song history →",
+      myHeardCount: "Heard {count}× Live",
     },
     venue: {
       nativeName: "Native: {name}",
       hostedShowsCount: "Hosted {count} Shows Total",
+      myVisitedCount: "Visited {count}×",
       frequentTracks: "🏆 Top Performed Songs at this Venue:",
       debutShow: "Debut Performance at Venue",
       yearlyFreqDistribution: "📅 Yearly Performance Frequency:",

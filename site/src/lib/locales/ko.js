@@ -250,6 +250,7 @@ export const dictKo = {
       sectionNav: "투어 섹션 전환",
       tabSetlist: "셋리스트",
       tabItinerary: "투어 일정",
+      myAttendedRatio: "{attended} / {total}회 직관",
     },
     song: {
       coreStaple: "핵심 정규곡",
@@ -277,10 +278,12 @@ export const dictKo = {
       jacketModalTitle: "공식 앨범 자켓",
       listenOnSpotify: "Spotify에서 듣기",
       viewSongHistory: "클릭하여 곡 이력 보기 →",
+      myHeardCount: "직관 {count}회",
     },
     venue: {
       nativeName: "원어 명칭: {name}",
       hostedShowsCount: "총 {count}회 공연 개최",
+      myVisitedCount: "방문 {count}회",
       frequentTracks: "🏆 이 공연장 단골 연주곡:",
       debutShow: "첫 무대 / 첫 공연",
       yearlyFreqDistribution: "📅 연도별 공연 빈도 분포:",

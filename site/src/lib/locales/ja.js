@@ -253,6 +253,7 @@ export const dictJa = {
       sectionNav: "ツアー表示切替",
       tabSetlist: "セットリスト",
       tabItinerary: "ツアースケジュール",
+      myAttendedRatio: "{attended} / {total} 公演参戦",
     },
     song: {
       coreStaple: "定番曲",
@@ -280,10 +281,12 @@ export const dictJa = {
       jacketModalTitle: "公式ジャケット写真",
       listenOnSpotify: "Spotifyで聴く",
       viewSongHistory: "クリックで楽曲履歴を表示 →",
+      myHeardCount: "ライブで {count} 回",
     },
     venue: {
       nativeName: "原表記：{name}",
       hostedShowsCount: "通算 {count} 公演を開催",
+      myVisitedCount: "訪問 {count} 回",
       frequentTracks: "🏆 この会場の定番曲：",
       debutShow: "初登場 / 初回公演",
       yearlyFreqDistribution: "📅 各年度の出演頻度分布：",

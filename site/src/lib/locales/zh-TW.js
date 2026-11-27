@@ -246,6 +246,7 @@ export const dictZhTw = {
       sectionNav: "巡演區塊切換",
       tabSetlist: "巡演歌單",
       tabItinerary: "巡演日程",
+      myAttendedRatio: "已參加 {attended} / {total} 場",
     },
     song: {
       coreStaple: "定番曲",
@@ -273,10 +274,12 @@ export const dictZhTw = {
       jacketModalTitle: "官方唱片封套",
       listenOnSpotify: "在 Spotify 聆聽",
       viewSongHistory: "點擊檢視單曲歷史 →",
+      myHeardCount: "現場聽過 {count} 次",
     },
     venue: {
       nativeName: "原名：{name}",
       hostedShowsCount: "共舉辦過 {count} 場演出",
+      myVisitedCount: "去過 {count} 次",
       frequentTracks: "🏆 本場地常唱曲目：",
       debutShow: "首次登台 / 首演場次",
       yearlyFreqDistribution: "📅 各年度演出頻率分佈：",

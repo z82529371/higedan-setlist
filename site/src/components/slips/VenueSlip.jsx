@@ -5,7 +5,8 @@ import { getKindArray } from "../../lib/kind.js";
 import { songTitle, showDate, formatShowTime } from "../../lib/domain.js";
 import { routeHash } from "../../lib/track.js";
 import { CATEGORY_ORDER, songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
-import { CalendarIcon, VenuePinIcon, SearchIcon, ExternalLinkIcon } from "../common/ArchivalIcons.jsx";
+import { useTicketBook } from "../../lib/ticket-book.js";
+import { CalendarIcon, VenuePinIcon, SearchIcon, ExternalLinkIcon, TicketIcon } from "../common/ArchivalIcons.jsx";
 
 /**
  * @param {object} props
@@ -15,12 +16,22 @@ import { CalendarIcon, VenuePinIcon, SearchIcon, ExternalLinkIcon } from "../com
  * @param {function} [props.onSelectShow] - Callback on show selection
  * @param {function} [props.onSelectSong] - Callback on song selection
  */
-export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow, onSelectSong }) {
+export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow, onSelectSong, storage }) {
   const { locale, t, localizeVenue, getNativeVenue } = useI18n();
+  const { payload: ticketPayload } = useTicketBook({ storage });
+  const attendedMap = ticketPayload?.attendedShows || {};
 
   const venueShows = useMemo(() => {
     return globalVenueShows?.get(venueName) ?? [];
   }, [globalVenueShows, venueName]);
+
+  const myVisitedCount = useMemo(() => {
+    let count = 0;
+    for (const s of venueShows) {
+      if (s.show?.id && attendedMap[s.show.id]) count++;
+    }
+    return count;
+  }, [venueShows, attendedMap]);
 
   // Chronologically sorted shows for milestones & career span
   const sortedShows = useMemo(() => {
@@ -336,6 +347,15 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
           <span className="font-bold text-ink">
             {t("slips.venue.hostedShowsCount", "共舉辦過 {count} 場演出", { count: venueShows.length })}
           </span>
+          {myVisitedCount > 0 && (
+            <span
+              data-testid="venue-personal-visited-badge"
+              className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-tape px-1.5 py-0.5 text-[11px] font-bold text-band-ink"
+            >
+              <TicketIcon className="w-3 h-3 shrink-0" />
+              <span>{t("slips.venue.myVisitedCount", "去過 {count} 次", { count: myVisitedCount })}</span>
+            </span>
+          )}
           {venueTier && (
             <span className={`rounded px-1.5 py-0.5 text-xs font-bold border ${venueTier.cls}`} title={venueTier.desc}>
               {venueTier.label}

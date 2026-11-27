@@ -1036,4 +1036,149 @@ describe("23. Tour TicketBook Dedicated Page (#/tickets) & Timeline Management (
       storage.clear();
     });
   });
+
+  describe("Subtest 11: Bidirectional TicketBook Badges & Backup Reminder", () => {
+    it("renders personal attendance badges on SongSlip, VenueSlip, and TourSlip only when attended > 0", async () => {
+      const { I18nProvider } = await loadModule("/src/lib/i18n.jsx");
+      const { SongSlip } = await loadModule("/src/components/slips/SongSlip.jsx");
+      const { VenueSlip } = await loadModule("/src/components/slips/VenueSlip.jsx");
+      const { TourSlip } = await loadModule("/src/components/slips/TourSlip.jsx");
+      const { getSafeStorage, recordAttendance } = await loadModule("/src/lib/ticket-book.js");
+
+      const storage = getSafeStorage();
+      storage.clear();
+
+      const tourUnitData = Array.from(mockUnitData.values())[0];
+      const mockUnit1 = tourUnitData.unit;
+
+      const trackShows = new Map([
+        [
+          "song:pretender",
+          [
+            {
+              showId: mockShow1.id,
+              unitId: mockUnit1.id,
+              unitTitle: mockUnit1.title,
+              item: { songId: "pretender", order: 1 },
+            },
+          ],
+        ],
+      ]);
+      const globalVenueShows = new Map([
+        [
+          mockShow1.venue,
+          [
+            {
+              show: mockShow1,
+              unit: mockUnit1,
+              resolvedItems: [],
+            },
+          ],
+        ],
+      ]);
+
+      // 1. Unattended state: badges must NOT render
+      const songUnattended = renderToStaticMarkup(
+        React.createElement(
+          I18nProvider,
+          { initialLocale: "zh-TW" },
+          React.createElement(SongSlip, {
+            songId: "pretender",
+            trackShows,
+            showById: mockShowById,
+            unitData: mockUnitData,
+            onSelectShow: () => {},
+            onSelectVenue: () => {},
+            storage,
+          })
+        )
+      );
+      assert.ok(!songUnattended.includes('data-testid="song-personal-heard-badge"'));
+
+      const venueUnattended = renderToStaticMarkup(
+        React.createElement(
+          I18nProvider,
+          { initialLocale: "zh-TW" },
+          React.createElement(VenueSlip, {
+            venueName: mockShow1.venue,
+            globalVenueShows,
+            unitData: mockUnitData,
+            onSelectShow: () => {},
+            onSelectSong: () => {},
+            storage,
+          })
+        )
+      );
+      assert.ok(!venueUnattended.includes('data-testid="venue-personal-visited-badge"'));
+
+      const tourUnattended = renderToStaticMarkup(
+        React.createElement(
+          I18nProvider,
+          { initialLocale: "zh-TW" },
+          React.createElement(TourSlip, {
+            tourUnitData,
+            onSelectSong: () => {},
+            onSelectShow: () => {},
+            storage,
+          })
+        )
+      );
+      assert.ok(!tourUnattended.includes('data-testid="tour-personal-attended-badge"'));
+
+      // 2. Attended state: badges MUST render
+      recordAttendance(mockShow1.id, { date: mockShow1.date }, storage);
+
+      const songAttended = renderToStaticMarkup(
+        React.createElement(
+          I18nProvider,
+          { initialLocale: "zh-TW" },
+          React.createElement(SongSlip, {
+            songId: "pretender",
+            trackShows,
+            showById: mockShowById,
+            unitData: mockUnitData,
+            onSelectShow: () => {},
+            onSelectVenue: () => {},
+            storage,
+          })
+        )
+      );
+      assert.ok(songAttended.includes('data-testid="song-personal-heard-badge"'));
+      assert.ok(songAttended.includes("現場聽過 1 次"));
+
+      const venueAttended = renderToStaticMarkup(
+        React.createElement(
+          I18nProvider,
+          { initialLocale: "zh-TW" },
+          React.createElement(VenueSlip, {
+            venueName: mockShow1.venue,
+            globalVenueShows,
+            unitData: mockUnitData,
+            onSelectShow: () => {},
+            onSelectSong: () => {},
+            storage,
+          })
+        )
+      );
+      assert.ok(venueAttended.includes('data-testid="venue-personal-visited-badge"'));
+      assert.ok(venueAttended.includes("去過 1 次"));
+
+      const tourAttended = renderToStaticMarkup(
+        React.createElement(
+          I18nProvider,
+          { initialLocale: "zh-TW" },
+          React.createElement(TourSlip, {
+            tourUnitData,
+            onSelectSong: () => {},
+            onSelectShow: () => {},
+            storage,
+          })
+        )
+      );
+      assert.ok(tourAttended.includes('data-testid="tour-personal-attended-badge"'));
+      assert.ok(tourAttended.includes("已參加 1 / 2 場"));
+
+      storage.clear();
+    });
+  });
 });
