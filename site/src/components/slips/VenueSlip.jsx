@@ -4,6 +4,7 @@ import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
 import { getKindArray } from "../../lib/kind.js";
 import { songTitle, showDate, formatShowTime } from "../../lib/domain.js";
 import { routeHash } from "../../lib/track.js";
+import { localeHref } from "../../lib/routes.js";
 import { CATEGORY_ORDER, songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
 import { useTicketBook } from "../../lib/ticket-book.js";
 import { CalendarIcon, VenuePinIcon, SearchIcon, ExternalLinkIcon, TicketIcon } from "../common/ArchivalIcons.jsx";
@@ -16,7 +17,7 @@ import { CalendarIcon, VenuePinIcon, SearchIcon, ExternalLinkIcon, TicketIcon } 
  * @param {function} [props.onSelectShow] - Callback on show selection
  * @param {function} [props.onSelectSong] - Callback on song selection
  */
-export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow, onSelectSong, storage }) {
+export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow, onSelectSong, onOpenTickets, storage }) {
   const { locale, t, localizeVenue, getNativeVenue } = useI18n();
   const { payload: ticketPayload } = useTicketBook({ storage });
   const attendedMap = ticketPayload?.attendedShows || {};
@@ -348,13 +349,27 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
             {t("slips.venue.hostedShowsCount", "共舉辦過 {count} 場演出", { count: venueShows.length })}
           </span>
           {myVisitedCount > 0 && (
-            <span
-              data-testid="venue-personal-visited-badge"
-              className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-tape px-1.5 py-0.5 text-[11px] font-bold text-band-ink"
-            >
-              <TicketIcon className="w-3 h-3 shrink-0" />
-              <span>{t("slips.venue.myVisitedCount", "去過 {count} 次", { count: myVisitedCount })}</span>
-            </span>
+            onOpenTickets ? (
+              <button
+                type="button"
+                data-testid="venue-personal-visited-badge"
+                onClick={() => onOpenTickets({ keyword: venueName })}
+                className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-tape hover:bg-tape-tint px-1.5 py-0.5 text-[11px] font-bold text-band-ink cursor-pointer transition-colors touch-stamp"
+                title={t("ticketBook.title", "我的巡演票夾")}
+              >
+                <TicketIcon className="w-3 h-3 shrink-0" />
+                <span>{t("slips.venue.myVisitedCount", "去過 {count} 次", { count: myVisitedCount })}</span>
+                <span aria-hidden="true" className="text-[9px] opacity-80">↗</span>
+              </button>
+            ) : (
+              <span
+                data-testid="venue-personal-visited-badge"
+                className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-tape px-1.5 py-0.5 text-[11px] font-bold text-band-ink"
+              >
+                <TicketIcon className="w-3 h-3 shrink-0" />
+                <span>{t("slips.venue.myVisitedCount", "去過 {count} 次", { count: myVisitedCount })}</span>
+              </span>
+            )
           )}
           {venueTier && (
             <span className={`rounded px-1.5 py-0.5 text-xs font-bold border ${venueTier.cls}`} title={venueTier.desc}>
@@ -393,7 +408,7 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
               {topSongs.map((s) => (
                 <a
                   key={s.id}
-                  href={routeHash.song(s.id, locale)}
+                  href={localeHref(routeHash.song(s.id), locale)}
                   onClick={(e) => {
                     e.preventDefault();
                     onSelectSong?.(s.id);
@@ -418,7 +433,7 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
                 </div>
                 {firstApp && firstShow ? (
                   <a
-                    href={routeHash.show(firstApp.showId, locale)}
+                    href={localeHref(routeHash.show(firstApp.showId), locale)}
                     onClick={(e) => {
                       e.preventDefault();
                       onSelectShow(firstApp.showId);
@@ -440,7 +455,7 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
                 </div>
                 {latestApp && latestShow ? (
                   <a
-                    href={routeHash.show(latestApp.showId, locale)}
+                    href={localeHref(routeHash.show(latestApp.showId), locale)}
                     onClick={(e) => {
                       e.preventDefault();
                       onSelectShow(latestApp.showId);
@@ -631,7 +646,7 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
                         >
                           <a
                             className="group flex items-center justify-between gap-3 text-ink no-underline transition-colors focus-visible:outline-[3px] focus-visible:outline-pool focus-visible:outline-offset-2 motion-reduce:transition-none"
-                            href={routeHash.show(effectiveShowId, locale)}
+                            href={localeHref(routeHash.show(effectiveShowId), locale)}
                             onClick={(e) => {
                               e.preventDefault();
                               onSelectShow(effectiveShowId);

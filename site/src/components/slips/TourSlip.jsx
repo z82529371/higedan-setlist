@@ -9,8 +9,10 @@ import {
   computeTourStatistics,
   showDate,
   formatShowTime,
+  shortUnitTitle,
 } from "../../lib/domain.js";
 import { routeHash } from "../../lib/track.js";
+import { localeHref } from "../../lib/routes.js";
 import {
   TicketPerforationDivider,
   TicketBarcodeFooter,
@@ -37,6 +39,7 @@ export function TourSlip({
   tourData,
   onSelectSong,
   onSelectShow,
+  onOpenTickets,
   initialItineraryExpanded = false,
   initialItineraryView = "list",
   storage,
@@ -191,7 +194,24 @@ export function TourSlip({
               {(() => {
                 const attendedInTourCount = rawTourShows.filter((s) => Boolean(attendedMap[s.id])).length;
                 if (attendedInTourCount <= 0) return null;
-                return (
+                return onOpenTickets ? (
+                  <button
+                    type="button"
+                    data-testid="tour-personal-attended-badge"
+                    onClick={() => onOpenTickets({ keyword: shortUnitTitle(tour) })}
+                    className="inline-flex items-center gap-1 rounded-[3px] bg-tape hover:bg-tape-tint px-2 py-0.5 text-[11px] sm:text-xs text-band-ink border border-ink/30 cursor-pointer transition-colors touch-stamp"
+                    title={t("ticketBook.title", "我的巡演票夾")}
+                  >
+                    <TicketIcon className="w-3 h-3 shrink-0" />
+                    <span>
+                      {t("slips.tour.myAttendedRatio", "已參加 {attended} / {total} 場", {
+                        attended: attendedInTourCount,
+                        total: totalShows,
+                      })}
+                    </span>
+                    <span aria-hidden="true" className="text-[9px] opacity-80">↗</span>
+                  </button>
+                ) : (
                   <span
                     data-testid="tour-personal-attended-badge"
                     className="inline-flex items-center gap-1 rounded-[3px] bg-tape px-2 py-0.5 text-[11px] sm:text-xs text-band-ink border border-ink/30"
@@ -445,7 +465,7 @@ export function TourSlip({
                   </div>
                   <div className="shrink-0 ml-auto">
                     <a
-                      href={routeHash.show(it.showId, locale)}
+                      href={localeHref(routeHash.show(it.showId), locale)}
                       onClick={(e) => {
                         if (onSelectShow) {
                           e.preventDefault();
@@ -543,7 +563,7 @@ export function TourSlip({
                 }`}
               >
                 <a
-                  href={routeHash.show(stop.id, locale)}
+                  href={localeHref(routeHash.show(stop.id), locale)}
                   onClick={(e) => {
                     if (onSelectShow) {
                       e.preventDefault();
@@ -677,7 +697,7 @@ export function TourSlip({
                     </span>
                   </button>
                   <a
-                    href={routeHash.show(stop.id, locale)}
+                    href={localeHref(routeHash.show(stop.id), locale)}
                     onClick={(e) => {
                       if (onSelectShow) {
                         e.preventDefault();

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { showDate, formatShowTime, formatShowSongBreakdown, formatShowPlace } from "../../lib/domain.js";
 import { routeHash } from "../../lib/track.js";
+import { localeHref } from "../../lib/routes.js";
 import { useI18n } from "../../lib/i18n.jsx";
 import { LeadDropModal } from "./LeadDropModal.jsx";
 import { VenuePinIcon } from "../common/ArchivalIcons.jsx";
@@ -75,7 +76,7 @@ export function ShowMetadataBox({
             <h3 className="m-0 font-display text-[17px] lg:text-[19px] font-black text-ink min-w-0">
               {onSelectVenue && s.venue ? (
                 <a
-                  href={routeHash.venue(s.venue, locale)}
+                  href={localeHref(routeHash.venue(s.venue), locale)}
                   onClick={(e) => {
                     e.preventDefault();
                     onSelectVenue(s.venue);
@@ -119,7 +120,7 @@ export function ShowMetadataBox({
             <h3 className="m-0 font-display text-[16px] font-black leading-snug text-ink text-pretty">
               {onSelectVenue && s.venue ? (
                 <a
-                  href={routeHash.venue(s.venue, locale)}
+                  href={localeHref(routeHash.venue(s.venue), locale)}
                   onClick={(e) => {
                     e.preventDefault();
                     onSelectVenue(s.venue);
@@ -149,7 +150,7 @@ export function ShowMetadataBox({
 
               {onSelectVenue && s.venue && (
                 <a
-                  href={routeHash.venue(s.venue, locale)}
+                  href={localeHref(routeHash.venue(s.venue), locale)}
                   onClick={(e) => {
                     e.preventDefault();
                     onSelectVenue(s.venue);

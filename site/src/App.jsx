@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { allUnits, buildIndex } from "./lib/domain.js";
 import { ArchiveLayout, ArchiveStatusBar, MobileFloatingControls } from "./components/layout/index.js";
 import { TicketBookPage } from "./components/ticket-book/TicketBookPage.jsx";
@@ -96,13 +96,22 @@ export function AppContent({ probeRoute } = {}) {
     handleSelectSong,
     handleSelectVenue,
     handleSelectUnit,
-    handleSelectTickets,
+    handleSelectTickets: navigateToTickets,
     handleSelectRanking,
     handleSelectJourney,
     handleSelectReleases,
     handleReturnArchive,
     handleReturnHome,
   } = routeState;
+
+  const [ticketFilter, setTicketFilter] = useState({ songId: null, keyword: "" });
+  const handleSelectTickets = (opts = {}) => {
+    setTicketFilter({
+      songId: opts?.songId || null,
+      keyword: opts?.keyword || "",
+    });
+    navigateToTickets();
+  };
 
   return (
     <Fragment>
@@ -168,6 +177,8 @@ export function AppContent({ probeRoute } = {}) {
           onSelectShow={handleSelectShow}
           onReturnArchive={handleReturnArchive}
           onReturnHome={handleReturnHome}
+          initialFilterSongId={ticketFilter.songId}
+          initialKeyword={ticketFilter.keyword}
         />
       ) : viewMode === "journey" ? (
         <JourneyPage

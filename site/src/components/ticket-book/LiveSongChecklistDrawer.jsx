@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
-import { routeHash } from "../../lib/routes.js";
+import { routeHash, localeHref } from "../../lib/routes.js";
 import {
   CheckIcon,
   DiscIcon,
@@ -302,7 +302,7 @@ export function LiveSongChecklistDrawer({
                           className="flex items-center justify-between gap-2 py-2 group"
                         >
                           <a
-                            href={routeHash.song(song.id, { lang: locale })}
+                            href={localeHref(routeHash.song(song.id), locale)}
                             className="flex items-center gap-2 min-w-0 flex-1 no-underline text-inherit hover:underline"
                           >
                             <span
@@ -323,7 +323,7 @@ export function LiveSongChecklistDrawer({
 
                             {/* Link to song slip */}
                             <a
-                              href={routeHash.song(song.id, { lang: locale })}
+                              href={localeHref(routeHash.song(song.id), locale)}
                               data-testid={`checklist-song-${song.id}`}
                               className="inline-flex items-center gap-1 rounded-[3px] border border-ink/25 bg-paper px-2 py-0.5 text-[10.5px] sm:text-[11px] font-bold text-ink hover:bg-tape-tint/60 transition-colors no-underline"
                               title={t("ticketBook.jumpToSong", "查看歌曲歷史檔案 →")}

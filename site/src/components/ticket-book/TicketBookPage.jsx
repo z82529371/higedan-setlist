@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
 import { useTicketBook } from "../../lib/ticket-book.js";
 import { showDate, formatShowTime, formatShowVenueCity, shortUnitTitle } from "../../lib/domain.js";
-import { routeHash } from "../../lib/routes.js";
+import { routeHash, localeHref } from "../../lib/routes.js";
 import { TicketPerforationDivider, TicketBarcodeFooter } from "../slips/TicketCommon.jsx";
 import { computeTicketBookMilestones } from "../../lib/ticket-book-milestones.js";
 import { TicketBookMilestoneDashboard } from "./TicketBookMilestoneDashboard.jsx";
@@ -522,7 +522,7 @@ export function TicketBookPage({
 
                                   {/* Show Info (Full Width on Mobile, Center Column on Desktop) */}
                                   <a
-                                    href={routeHash.show(showKey, { lang: locale })}
+                                    href={localeHref(routeHash.show(showKey), locale)}
                                     data-testid={`view-ticket-btn-${showKey}`}
                                     onClick={(e) => {
                                       if (onSelectShow) {

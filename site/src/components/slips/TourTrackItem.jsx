@@ -2,6 +2,7 @@ import React from "react";
 import { SETLIST_ITEM, SETLIST_SONG, CUE_NO } from "../../lib/constants.js";
 import { FREQUENCY_TIER_CONFIG } from "../../lib/domain.js";
 import { routeHash } from "../../lib/track.js";
+import { localeHref } from "../../lib/routes.js";
 import { useI18n } from "../../lib/i18n.jsx";
 import { SongJacketHoverCard } from "./SongJacketHoverCard.jsx";
 
@@ -18,7 +19,7 @@ function TrackTitleAndBadges({ track, isClickable, locale: propLocale, t: propT,
             songId={track.songId}
             title={track.title}
             linkTitle={t("tourExtra.viewSongFile", "查看歌曲檔案：《{title}》", { title: track.title })}
-            href={routeHash.song(track.songId, locale)}
+            href={localeHref(routeHash.song(track.songId), locale)}
             onClick={(e) => {
               e.preventDefault();
               onSelectSong?.(track.songId);
@@ -165,7 +166,7 @@ export function TourSurpriseTrackItem({
           {track.shows.map((s) => (
             <a
               key={s.id}
-              href={routeHash.show(s.id, locale)}
+              href={localeHref(routeHash.show(s.id), locale)}
               onClick={(e) => {
                 if (onSelectShow) {
                   e.preventDefault();

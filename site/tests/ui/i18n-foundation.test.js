@@ -49,6 +49,9 @@ describe("13. i18n Foundation, Hash Route Query Parameter Seam, and Header Switc
       assert.equal(routesMod.routeHash.song("pretender", "ja"), "#/song/pretender?lang=ja");
       assert.equal(routesMod.routeHash.song("pretender", { lang: "zh-TW" }), "#/song/pretender");
       assert.equal(routesMod.routeHash.song("pretender"), "#/song/pretender");
+      assert.equal(routesMod.localeHref("#/song/pretender?lang=en", "en"), "/en/#/song/pretender");
+      assert.equal(routesMod.localeHref("#/song/pretender", "ja"), "/ja/#/song/pretender");
+      assert.equal(routesMod.localeHref("#/song/pretender", "zh-TW"), "#/song/pretender");
 
       // Backwards compatibility via track.js re-export
       assert.equal(trackMod.parseRoute, routesMod.parseRoute);

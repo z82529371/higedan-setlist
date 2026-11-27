@@ -144,3 +144,21 @@ export const routeHash = {
   releases: (opts) => buildRouteHash("releases", null, opts),
   archive: (opts) => buildRouteHash("archive", null, opts),
 };
+
+/**
+ * Formats an <a href> with the clean locale pathname prefix (/en/, /ja/, /ko/)
+ * and without redundant ?lang= query params, so right-click "Copy Link" produces
+ * share-ready URLs for social crawlers.
+ */
+export function localeHref(hash, locale) {
+  if (!hash) return "#/";
+  const [path, query] = String(hash).split("?");
+  const params = new URLSearchParams(query || "");
+  params.delete("lang");
+  const qs = params.toString();
+  const cleanHash = qs ? `${path}?${qs}` : path;
+  if (locale && locale !== DEFAULT_LOCALE && SUPPORTED_LOCALES.includes(locale)) {
+    return `/${locale}/${cleanHash}`;
+  }
+  return cleanHash;
+}

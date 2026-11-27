@@ -4,6 +4,7 @@ import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
 import { visibleBadges } from "../../lib/kind.js";
 import { songTitle, songAlias, songUnreleased, showDate, getSongAlbum, songLiveFansId } from "../../lib/domain.js";
 import { trackKey, routeHash } from "../../lib/track.js";
+import { localeHref } from "../../lib/routes.js";
 import { CATEGORY_ORDER, songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
 import { SongMediaStage } from "./SongMediaStage.jsx";
 import { SpotifyAudioStage } from "./SpotifyAudioStage.jsx";
@@ -15,7 +16,7 @@ import { getSongReleaseProvenance, getSongReleaseId } from "../../lib/song-relea
 import { useTicketBook } from "../../lib/ticket-book.js";
 import { MusicNoteIcon, SearchIcon, ExternalLinkIcon, TicketIcon } from "../common/ArchivalIcons.jsx";
 
-export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow, onSelectVenue, storage }) {
+export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow, onSelectVenue, onOpenTickets, storage }) {
   const { locale, t, localizeVenue } = useI18n();
   const { payload: ticketPayload } = useTicketBook({ storage });
   const attendedMap = ticketPayload?.attendedShows || {};
@@ -309,13 +310,27 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
               {t("slips.performedShowsCount", "共出演 {count} 場", { count: appearances.length })}
             </span>
             {myHeardCount > 0 && (
-              <span
-                data-testid="song-personal-heard-badge"
-                className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-tape px-1.5 py-0.5 text-[11px] font-bold text-band-ink"
-              >
-                <TicketIcon className="w-3 h-3 shrink-0" />
-                <span>{t("slips.song.myHeardCount", "現場聽過 {count} 次", { count: myHeardCount })}</span>
-              </span>
+              onOpenTickets ? (
+                <button
+                  type="button"
+                  data-testid="song-personal-heard-badge"
+                  onClick={() => onOpenTickets({ songId })}
+                  className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-tape hover:bg-tape-tint px-1.5 py-0.5 text-[11px] font-bold text-band-ink cursor-pointer transition-colors touch-stamp"
+                  title={t("ticketBook.filterBySong", "篩選參戰場次 →")}
+                >
+                  <TicketIcon className="w-3 h-3 shrink-0" />
+                  <span>{t("slips.song.myHeardCount", "現場聽過 {count} 次", { count: myHeardCount })}</span>
+                  <span aria-hidden="true" className="text-[9px] opacity-80">↗</span>
+                </button>
+              ) : (
+                <span
+                  data-testid="song-personal-heard-badge"
+                  className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-tape px-1.5 py-0.5 text-[11px] font-bold text-band-ink"
+                >
+                  <TicketIcon className="w-3 h-3 shrink-0" />
+                  <span>{t("slips.song.myHeardCount", "現場聽過 {count} 次", { count: myHeardCount })}</span>
+                </span>
+              )
             )}
             {rarityTier && (
               <span className={`rounded px-1.5 py-0.5 text-xs font-bold border ${rarityTier.cls}`}>
@@ -384,7 +399,7 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
                 {firstApp && firstShow ? (
                   <div className="flex flex-col">
                     <a
-                      href={routeHash.show(firstApp.showId, locale)}
+                      href={localeHref(routeHash.show(firstApp.showId), locale)}
                       onClick={(e) => {
                         e.preventDefault();
                         onSelectShow(firstApp.showId);
@@ -423,7 +438,7 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
                 {latestApp && latestShow ? (
                   <div className="flex flex-col">
                     <a
-                      href={routeHash.show(latestApp.showId, locale)}
+                      href={localeHref(routeHash.show(latestApp.showId), locale)}
                       onClick={(e) => {
                         e.preventDefault();
                         onSelectShow(latestApp.showId);
@@ -683,7 +698,7 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
                         >
                           <a
                             className="group flex flex-col text-ink no-underline transition-colors hover:text-request focus-visible:outline-[3px] focus-visible:outline-pool focus-visible:outline-offset-2 motion-reduce:transition-none"
-                            href={routeHash.show(showId, locale)}
+                            href={localeHref(routeHash.show(showId), locale)}
                             onClick={(e) => {
                               e.preventDefault();
                               onSelectShow(showId);

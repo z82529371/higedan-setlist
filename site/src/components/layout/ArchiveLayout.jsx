@@ -298,6 +298,7 @@ export function ArchiveLayout({
                     ud={current}
                     onSelectSong={handleSelectSong}
                     onSelectShow={handleSelectShow}
+                    onOpenTickets={handleSelectTickets}
                     storage={storage}
                   />
                 ) : (
@@ -379,6 +380,7 @@ export function ArchiveLayout({
                   unitData={unitData}
                   onSelectShow={handleSelectShow}
                   onSelectVenue={handleSelectVenue}
+                  onOpenTickets={handleSelectTickets}
                 />
               </section>
             </div>
@@ -448,6 +450,7 @@ export function ArchiveLayout({
                   unitData={unitData}
                   onSelectShow={handleSelectShow}
                   onSelectSong={handleSelectSong}
+                  onOpenTickets={handleSelectTickets}
                 />
               </section>
             </div>

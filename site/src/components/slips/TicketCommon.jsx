@@ -12,7 +12,7 @@ export function getSourceLabel(url, t) {
   }
 }
 import { CATEGORY_ORDER } from "../../lib/constants.js";
-import { routeHash } from "../../lib/routes.js";
+import { routeHash, localeHref } from "../../lib/routes.js";
 import { useI18n } from "../../lib/i18n.jsx";
 export { CATEGORY_ORDER };
 
@@ -62,14 +62,16 @@ export function DualModeCapsuleToggle({
       >
         {CAPSULE_MODE_META.map((item, index) => {
           const isActive = mode === item.key;
-          const href =
+          const href = localeHref(
             item.key === "tour"
               ? unitId
-                ? routeHash.tour(unitId, locale)
-                : routeHash.tour("", locale)
+                ? routeHash.tour(unitId)
+                : routeHash.tour("")
               : showId
-                ? routeHash.show(showId, locale)
-                : routeHash.show("", locale);
+                ? routeHash.show(showId)
+                : routeHash.show(""),
+            locale
+          );
 
           const itemLabel =
             item.key === "tour"
