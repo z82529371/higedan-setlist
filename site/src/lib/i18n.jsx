@@ -22,6 +22,15 @@ export const DICTIONARIES = {
 
 const I18nContext = createContext(null);
 
+export function resolveLocaleFromPathname(pathname) {
+  if (!pathname || typeof pathname !== "string") return null;
+  const seg = pathname.split("/").filter(Boolean)[0];
+  if (seg && seg !== DEFAULT_LOCALE && SUPPORTED_LOCALES.includes(seg)) {
+    return seg;
+  }
+  return null;
+}
+
 export function resolveInitialLocale(env) {
   const win = env ? (env.window ?? null) : (typeof window !== "undefined" ? window : null);
   const storage = env ? (env.localStorage ?? null) : (typeof localStorage !== "undefined" ? localStorage : null);
@@ -33,6 +42,12 @@ export function resolveInitialLocale(env) {
     if (parsed?.lang && SUPPORTED_LOCALES.includes(parsed.lang)) {
       return parsed.lang;
     }
+  }
+
+  // 1b. Explicit URL pathname prefix (e.g. /en/, /ja/, /ko/ for localized OG sharing)
+  const pathLocale = resolveLocaleFromPathname(win?.location?.pathname);
+  if (pathLocale) {
+    return pathLocale;
   }
 
   // 2. Persisted user preference in localStorage
@@ -96,29 +111,35 @@ export function I18nProvider({ children, initialLocale }) {
       // Ignore storage errors
     }
 
-    // Bidirectional sync with URL hash query param
+    // Bidirectional sync with URL pathname prefix (/en/, /ja/, /ko/) without redundant ?lang=
     if (typeof window !== "undefined") {
       const currentHash = window.location.hash || "#/";
       const [path, query] = currentHash.split("?");
       const params = new URLSearchParams(query || "");
-      if (nextLocale === DEFAULT_LOCALE) {
-        params.delete("lang");
-      } else {
-        params.set("lang", nextLocale);
-      }
+      params.delete("lang");
       const qs = params.toString();
       const newHash = qs ? `${path}?${qs}` : path;
-      if (window.location.hash !== newHash) {
-        window.history.replaceState(null, "", newHash);
+      const targetPathname = nextLocale === DEFAULT_LOCALE ? "/" : `/${nextLocale}/`;
+      const targetUrl = `${targetPathname}${newHash}`;
+      const currentUrl = `${window.location.pathname || "/"}${window.location.hash || ""}`;
+      if (currentUrl !== targetUrl) {
+        window.history.replaceState(null, "", targetUrl);
       }
     }
   }, []);
 
-  // Listen for external hash changes to synchronize language
+  // Listen for external hash changes to synchronize language and keep URL clean
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const onHashChange = () => {
-      const r = parseRoute(window.location.hash);
+    const syncCleanLocaleUrl = () => {
+      const currentHash = window.location.hash || "#/";
+      const r = parseRoute(currentHash);
+      const pathLocale = resolveLocaleFromPathname(window.location.pathname);
+      const effectiveLocale =
+        (r?.lang && SUPPORTED_LOCALES.includes(r.lang) ? r.lang : null) ||
+        pathLocale ||
+        locale;
+
       if (r?.lang && r.lang !== locale && SUPPORTED_LOCALES.includes(r.lang)) {
         setLocaleState(r.lang);
         try {
@@ -127,9 +148,23 @@ export function I18nProvider({ children, initialLocale }) {
           // Ignore storage errors
         }
       }
+
+      if (r?.lang && effectiveLocale !== DEFAULT_LOCALE) {
+        const [path, query] = currentHash.split("?");
+        const params = new URLSearchParams(query || "");
+        params.delete("lang");
+        const qs = params.toString();
+        const cleanHash = qs ? `${path}?${qs}` : path;
+        const targetUrl = `/${effectiveLocale}/${cleanHash}`;
+        const currentUrl = `${window.location.pathname || "/"}${currentHash}`;
+        if (currentUrl !== targetUrl) {
+          window.history.replaceState(null, "", targetUrl);
+        }
+      }
     };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    syncCleanLocaleUrl();
+    window.addEventListener("hashchange", syncCleanLocaleUrl);
+    return () => window.removeEventListener("hashchange", syncCleanLocaleUrl);
   }, [locale]);
 
   // Synchronize <html> lang attribute for CSS :lang() font isolation (ADR-0112)

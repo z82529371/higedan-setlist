@@ -68,7 +68,17 @@ describe("13. i18n Foundation, Hash Route Query Parameter Seam, and Header Switc
         "ja"
       );
 
-      // 2. localStorage takes precedence when no hash param
+      // 1b. URL pathname prefix (/en/, /ja/, /ko/) takes precedence over localStorage
+      assert.equal(
+        resolveInitialLocale({
+          window: { location: { pathname: "/en/", hash: "#/song/pretender" } },
+          localStorage: { getItem: () => "zh-TW" },
+          navigator: { language: "zh-TW" },
+        }),
+        "en"
+      );
+
+      // 2. localStorage takes precedence when no hash param or pathname prefix
       assert.equal(
         resolveInitialLocale({
           window: { location: { hash: "#/song/pretender" } },
