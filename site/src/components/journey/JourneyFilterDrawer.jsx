@@ -25,6 +25,15 @@ export function JourneyFilterDrawer({
     }
   }, [isOpen, currentTourId, currentYear]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleCommit = () => {
@@ -88,7 +97,7 @@ export function JourneyFilterDrawer({
                 setDraftTourId(e.target.value);
                 if (e.target.value !== "ALL") setDraftYear("ALL");
               }}
-              className="w-full rounded-[4px] border border-ink/40 bg-paper px-3 py-2 font-mono text-[13px] font-bold text-ink"
+              className="w-full rounded-[3px] border border-ink/35 bg-paper px-3 py-2 font-mono text-[13px] font-bold text-ink"
             >
               <option value="ALL">{t("venueMap.allToursOption")}</option>
               {tourOptions.map((tr) => (
@@ -116,7 +125,7 @@ export function JourneyFilterDrawer({
                 setDraftTourId("ALL");
                 setDraftYear(e.target.value);
               }}
-              className="w-full rounded-[4px] border border-ink/40 bg-paper px-3 py-2 font-mono text-[13px] font-bold text-ink disabled:opacity-50"
+              className="w-full rounded-[3px] border border-ink/35 bg-paper px-3 py-2 font-mono text-[13px] font-bold text-ink disabled:opacity-50"
             >
               <option value="ALL">{t("venueMap.filterAllYears")}</option>
               {careerYears.map((yr) => (

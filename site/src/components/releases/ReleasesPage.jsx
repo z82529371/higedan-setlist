@@ -18,6 +18,13 @@ import { TicketPerforationDivider, TicketBarcodeFooter } from "../slips/TicketCo
 import { CoverLightboxModal } from "../slips/CoverLightboxModal.jsx";
 import { ArchiveFooter } from "../layout/ArchiveFooter.jsx";
 import { BrandPageHeader } from "../common/BrandPageHeader.jsx";
+import {
+  CalendarIcon,
+  DiscIcon,
+  FilmIcon,
+  SearchIcon,
+  TicketIcon,
+} from "../common/ArchivalIcons.jsx";
 
 /**
  * ReleasesPage Component (ADR-0142, ADR-0144)
@@ -138,10 +145,10 @@ export function ReleasesPage({
   }, [allLiveReleases]);
 
   const liveFilterTabs = [
-    { id: "standalone", label: formatReleaseTypeLabel("standalone", locale), emoji: "🎬" },
-    { id: "bonus_video", label: formatReleaseTypeLabel("bonus_video", locale), emoji: "🎁" },
+    { id: "standalone", label: formatReleaseTypeLabel("standalone", locale) },
+    { id: "bonus_video", label: formatReleaseTypeLabel("bonus_video", locale) },
     ...(liveCountsByType.digital_only > 0
-      ? [{ id: "digital_only", label: formatReleaseTypeLabel("digital_only", locale), emoji: "🎧" }]
+      ? [{ id: "digital_only", label: formatReleaseTypeLabel("digital_only", locale) }]
       : []),
   ];
 
@@ -171,11 +178,11 @@ export function ReleasesPage({
   }, [allStudioReleases]);
 
   const discogFilterTabs = [
-    { id: "physical_single", label: formatDiscographyTypeLabel("physical_single", locale), emoji: "💿" },
-    { id: "digital_single", label: formatDiscographyTypeLabel("digital_single", locale), emoji: "🎧" },
-    { id: "collaboration_single", label: formatDiscographyTypeLabel("collaboration_single", locale), emoji: "🤝" },
-    { id: "ep", label: formatDiscographyTypeLabel("ep", locale), emoji: "📦" },
-    { id: "album", label: formatDiscographyTypeLabel("album", locale), emoji: "📀" },
+    { id: "physical_single", label: formatDiscographyTypeLabel("physical_single", locale) },
+    { id: "digital_single", label: formatDiscographyTypeLabel("digital_single", locale) },
+    { id: "collaboration_single", label: formatDiscographyTypeLabel("collaboration_single", locale) },
+    { id: "ep", label: formatDiscographyTypeLabel("ep", locale) },
+    { id: "album", label: formatDiscographyTypeLabel("album", locale) },
   ];
 
   const toggleExpandRelease = (id) => {
@@ -218,8 +225,9 @@ export function ReleasesPage({
         </div>
       )}
       {rel.editions?.some((e) => e.bonusContent) && (
-        <p className="mt-1.5 mb-0 font-mono text-[10px] sm:text-[11px] text-muted">
-          🎁 {rel.editions.find((e) => e.bonusContent)?.bonusContent}
+        <p className="mt-1.5 mb-0 font-mono text-[10.5px] sm:text-[11px] text-muted">
+          <span className="font-bold text-ink/75 mr-1">+</span>
+          {rel.editions.find((e) => e.bonusContent)?.bonusContent}
         </p>
       )}
     </>
@@ -250,12 +258,11 @@ export function ReleasesPage({
           />
 
           {/* Stats Badge */}
-          <div className="mt-2.5 sm:mt-3.5 flex items-center justify-center gap-2">
+          <div className="mt-2.5 sm:mt-3 flex items-center justify-center gap-2">
             <span
               data-testid="releases-stats-badge"
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-ink/30 bg-tape px-2.5 sm:px-3 py-0.5 sm:py-1 font-mono text-[11px] sm:text-[13px] font-extrabold text-band-ink shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/30 bg-tape px-2.5 py-0.5 font-mono text-[11px] sm:text-[12px] font-extrabold text-band-ink"
             >
-              <span aria-hidden="true">🎖️</span>
               <span>
                 {mainTab === "live"
                   ? `${allLiveReleases.length} RELEASES ARCHIVED`
@@ -269,9 +276,9 @@ export function ReleasesPage({
         <TicketPerforationDivider />
 
         {/* Dual-Track Segmented Tab Switcher (ADR-0144): Full-width 2-col on mobile */}
-        <div className="flex items-center justify-center mt-4 mb-3">
+        <div className="flex items-center justify-center mt-3 mb-3">
           <div
-            className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto p-1 rounded-[5px] bg-paper border border-ink/25 shadow-2xs gap-1"
+            className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto p-1 rounded-[4px] bg-paper border border-ink/25 gap-1"
             role="tablist"
             aria-label="Releases Track Switcher"
           >
@@ -282,11 +289,11 @@ export function ReleasesPage({
               onClick={() => handleSwitchMainTab("live")}
               className={`rounded-[3px] px-2.5 sm:px-3.5 py-1.5 font-mono text-[12px] sm:text-[13px] font-extrabold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                 mainTab === "live"
-                  ? "bg-band text-band-ink border border-ink shadow-xs"
+                  ? "bg-band text-band-ink border border-ink shadow-2xs"
                   : "bg-transparent text-ink/75 hover:text-ink hover:bg-tape-tint/40 border border-transparent"
               }`}
             >
-              <span aria-hidden="true">🎬</span>
+              <FilmIcon className="w-3.5 h-3.5 shrink-0" />
               <span>{t("releases_tab_live", "現場影音")}</span>
               <span className="font-mono text-[10px] opacity-80 tabular-nums">({allLiveReleases.length})</span>
             </button>
@@ -297,11 +304,11 @@ export function ReleasesPage({
               onClick={() => handleSwitchMainTab("discography")}
               className={`rounded-[3px] px-2.5 sm:px-3.5 py-1.5 font-mono text-[12px] sm:text-[13px] font-extrabold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                 mainTab === "discography"
-                  ? "bg-band text-band-ink border border-ink shadow-xs"
+                  ? "bg-band text-band-ink border border-ink shadow-2xs"
                   : "bg-transparent text-ink/75 hover:text-ink hover:bg-tape-tint/40 border border-transparent"
               }`}
             >
-              <span aria-hidden="true">💿</span>
+              <DiscIcon className="w-3.5 h-3.5 shrink-0" />
               <span>{t("releases_tab_discography", "錄音室作品")}</span>
               <span className="font-mono text-[10px] opacity-80 tabular-nums">({allStudioReleases.length})</span>
             </button>
@@ -325,13 +332,12 @@ export function ReleasesPage({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setLiveFilterType(tab.id)}
-                  className={`shrink-0 rounded-[3px] px-2.5 py-1 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  className={`shrink-0 rounded-[3px] px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                     isActive
-                      ? "bg-band text-band-ink border-[1.5px] border-ink shadow-xs"
-                      : "bg-paper text-ink border border-ink/30 hover:bg-tape-tint/50"
+                      ? "bg-band text-band-ink border border-ink shadow-2xs"
+                      : "bg-paper text-ink border border-ink/25 hover:bg-tape-tint/50"
                   }`}
                 >
-                  <span aria-hidden="true">{tab.emoji}</span>
                   <span>{tab.label}</span>
                   <span className="font-mono text-[10px] opacity-75 tabular-nums">({count})</span>
                 </button>
@@ -354,13 +360,12 @@ export function ReleasesPage({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setDiscogFilterType(tab.id)}
-                  className={`shrink-0 rounded-[3px] px-2.5 py-1 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  className={`shrink-0 rounded-[3px] px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                     isActive
-                      ? "bg-band text-band-ink border-[1.5px] border-ink shadow-xs"
-                      : "bg-paper text-ink border border-ink/30 hover:bg-tape-tint/50"
+                      ? "bg-band text-band-ink border border-ink shadow-2xs"
+                      : "bg-paper text-ink border border-ink/25 hover:bg-tape-tint/50"
                   }`}
                 >
-                  <span aria-hidden="true">{tab.emoji}</span>
                   <span>{tab.label}</span>
                   <span className="font-mono text-[10px] opacity-75 tabular-nums">({count})</span>
                 </button>
@@ -381,17 +386,17 @@ export function ReleasesPage({
                   key={rel.id}
                   id={rel.id}
                   data-testid={`release-item-${rel.id}`}
-                  className="group relative rounded-[4px] border-[1.5px] border-ink bg-card p-3.5 sm:p-4 shadow-[2.5px_2.5px_0_rgba(0,0,0,0.08)] hover:shadow-[3px_3px_0_rgba(0,0,0,0.15)] transition-shadow text-left"
+                  className="group relative rounded-[3px] border border-ink/35 bg-card p-3 sm:p-4 hover:border-ink/70 transition-colors text-left"
                 >
                   {/* Top Bar: Core identity badges only */}
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-line-soft pb-2">
-                    <span className="rounded bg-paper px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-ink border border-ink/20 shadow-2xs">
+                    <span className="rounded-[3px] bg-paper px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-ink border border-ink/20">
                       {typeLabel}
                     </span>
                     {primaryRecording?.coverage && (
                       <span
                         data-testid="release-card-coverage-badge"
-                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold border shadow-2xs ${
+                        className={`rounded-[3px] px-1.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold border ${
                           primaryRecording.coverage === "full"
                             ? "bg-tape-tint text-ink border-tape-line"
                             : "bg-paper text-ink-muted border-ink/20"
@@ -401,20 +406,21 @@ export function ReleasesPage({
                       </span>
                     )}
                     {rel.releaseDate && (
-                      <span className="font-mono text-[11px] sm:text-[12px] font-black text-ink tracking-tight tabular-nums bg-paper px-2 py-0.5 rounded border border-ink/20">
-                        📅 {rel.releaseDate}
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] sm:text-[12px] font-bold text-ink tracking-tight tabular-nums">
+                        <CalendarIcon className="w-3 h-3 text-muted shrink-0" />
+                        <span>{rel.releaseDate}</span>
                       </span>
                     )}
                   </div>
 
                   {/* Card Body: Cover Art + Title + Parent Release */}
-                  <div className="pt-3 flex gap-3 sm:gap-4 items-start">
+                  <div className="pt-2.5 flex gap-3 sm:gap-4 items-start">
                     {/* Official Video / Live Cover Art (only render when coverUrl is present) */}
                     {rel.coverUrl && (
                       <button
                         type="button"
                         onClick={() => setLightboxRelease(rel)}
-                        className="group/cover relative w-[64px] h-[64px] sm:w-[92px] sm:h-[92px] rounded-[3px] border border-ink/25 bg-paper shadow-2xs shrink-0 overflow-hidden flex items-center justify-center cursor-pointer transition-colors hover:border-ink focus:outline-none focus:ring-2 focus:ring-band"
+                        className="group/cover relative w-[64px] h-[64px] sm:w-[84px] sm:h-[84px] rounded-[3px] border border-ink/25 bg-paper shrink-0 overflow-hidden flex items-center justify-center cursor-pointer transition-colors hover:border-ink focus:outline-none focus:ring-2 focus:ring-band"
                         title={t("slips.song.viewJacket", "查看《{title}》唱片封面", { title: rel.title })}
                         aria-label={t("slips.song.viewJacket", "查看《{title}》唱片封面", { title: rel.title })}
                       >
@@ -426,17 +432,17 @@ export function ReleasesPage({
                           referrerPolicy="no-referrer"
                         />
                         <span
-                          className="absolute inset-0 bg-ink/15 opacity-0 group-hover/cover:opacity-100 transition-opacity flex items-center justify-center text-white drop-shadow-2xs font-mono text-xs font-bold"
+                          className="absolute inset-0 bg-ink/25 opacity-0 group-hover/cover:opacity-100 transition-opacity flex items-center justify-center text-white"
                           aria-hidden="true"
                         >
-                          🔍
+                          <SearchIcon className="w-4 h-4" />
                         </span>
                       </button>
                     )}
 
                     {/* Title & Parent Release Info */}
                     <div className="min-w-0 flex-1">
-                      <h2 className="font-display text-[16px] sm:text-[20px] font-black leading-snug text-ink tracking-tight">
+                      <h2 className="font-display text-[15px] sm:text-[18px] font-black leading-snug text-ink tracking-tight">
                         {rel.title}
                       </h2>
                       {rel.parentRelease && (
@@ -475,10 +481,11 @@ export function ReleasesPage({
                       {primaryRecording?.showId ? (
                         <a
                           href={routeHash.show(primaryRecording.showId)}
-                          className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-tape px-2.5 py-1 font-mono text-[11px] font-bold text-band-ink shadow-2xs hover:bg-tape-tint transition-colors no-underline cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/30 bg-tape px-2.5 py-1 font-mono text-[11px] font-bold text-band-ink hover:bg-tape-tint transition-colors no-underline cursor-pointer"
                           title={t("view_show_slip", "前往演出票根")}
                         >
-                          <span>🎫 {t("view_show_slip", "前往演出票根")} ➔</span>
+                          <TicketIcon className="w-3.5 h-3.5 shrink-0" />
+                          <span>{t("view_show_slip", "前往演出票根")} →</span>
                         </a>
                       ) : (
                         <span />
@@ -488,10 +495,10 @@ export function ReleasesPage({
                           href={`https://open.spotify.com/album/${rel.streaming.spotifyAlbumId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-[3px] border border-line-soft bg-paper px-2 py-1 font-mono text-[11px] font-bold text-ink shadow-2xs hover:bg-band hover:border-band hover:text-band-ink transition-colors no-underline cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1 font-mono text-[11px] font-bold text-ink hover:bg-band hover:border-band hover:text-band-ink transition-colors no-underline cursor-pointer"
                           title={t("slips.song.listenOnSpotify", "在 Spotify 聆聽")}
                         >
-                          <span>🎧 Spotify ↗</span>
+                          <span>Spotify ↗</span>
                         </a>
                       )}
                     </div>
@@ -516,48 +523,49 @@ export function ReleasesPage({
                   key={rel.id}
                   id={rel.id}
                   data-testid={`discography-item-${rel.id}`}
-                  className={`group relative rounded-[4px] border-[1.5px] bg-card p-3.5 sm:p-4 text-left transition-all ${
+                  className={`group relative rounded-[3px] border bg-card p-3 sm:p-4 text-left transition-all ${
                     isHighlighted
-                      ? "border-band ring-2 ring-band bg-band/5 shadow-[0_0_15px_rgba(245,158,11,0.25)]"
-                      : "border-ink shadow-[2.5px_2.5px_0_rgba(0,0,0,0.08)] hover:shadow-[3px_3px_0_rgba(0,0,0,0.15)]"
+                      ? "border-band ring-2 ring-band bg-band/5"
+                      : "border-ink/35 hover:border-ink/70"
                   }`}
                 >
                   {/* Top Bar: Category badge, Release Date, Oricon (Label on desktop) */}
                   <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b border-line-soft pb-2">
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      <span className="rounded bg-paper px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-ink border border-ink/20 shadow-2xs">
+                      <span className="rounded-[3px] bg-paper px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-ink border border-ink/20">
                         {typeLabel}
                       </span>
                       {rel.releaseDate && (
-                        <span className="font-mono text-[11px] sm:text-[12px] font-black text-ink tracking-tight tabular-nums bg-paper px-2 py-0.5 rounded border border-ink/20">
-                          📅 {rel.releaseDate}
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] sm:text-[12px] font-bold text-ink tracking-tight tabular-nums">
+                          <CalendarIcon className="w-3 h-3 text-muted shrink-0" />
+                          <span>{rel.releaseDate}</span>
                         </span>
                       )}
                       {rel.chartRankOricon && (
-                        <span className="font-mono text-[10px] sm:text-[11px] font-extrabold text-band-ink bg-tape px-2 py-0.5 rounded border border-ink/20 shadow-2xs">
-                          🏆 Oricon #{rel.chartRankOricon}
+                        <span className="font-mono text-[10px] sm:text-[11px] font-extrabold text-band-ink bg-tape px-2 py-0.5 rounded-[3px] border border-ink/20">
+                          Oricon #{rel.chartRankOricon}
                         </span>
                       )}
                       {rel.label && (
-                        <span className="hidden sm:inline-block font-mono text-[10px] text-muted px-1.5 py-0.5 rounded bg-paper/60 border border-line-soft">
+                        <span className="hidden sm:inline-block font-mono text-[10px] text-muted px-1.5 py-0.5 rounded-[3px] bg-paper/60 border border-line-soft">
                           {rel.label}
                         </span>
                       )}
                     </div>
 
                     {/* Track count badge */}
-                    <span className="font-mono text-[10px] sm:text-[11px] font-bold text-muted bg-paper px-2 py-0.5 rounded border border-line-soft">
+                    <span className="font-mono text-[10px] sm:text-[11px] font-bold text-muted tabular-nums">
                       {t("discography_tracks_count", "共 {count} 首收錄曲", { count: tracksCount })}
                     </span>
                   </div>
 
                   {/* Card Body: Cover Art + Title (Editions inline on desktop, full-width below on mobile) */}
-                  <div className="pt-3 flex gap-3 sm:gap-4 items-start">
+                  <div className="pt-2.5 flex gap-3 sm:gap-4 items-start">
                     {/* Official Jacket Cover Art */}
                     <button
                       type="button"
                       onClick={() => setLightboxRelease(rel)}
-                      className="group/cover relative w-[64px] h-[64px] sm:w-[92px] sm:h-[92px] rounded-[3px] border border-ink/25 bg-paper shadow-2xs shrink-0 overflow-hidden flex items-center justify-center cursor-pointer transition-colors hover:border-ink focus:outline-none focus:ring-2 focus:ring-band"
+                      className="group/cover relative w-[64px] h-[64px] sm:w-[84px] sm:h-[84px] rounded-[3px] border border-ink/25 bg-paper shrink-0 overflow-hidden flex items-center justify-center cursor-pointer transition-colors hover:border-ink focus:outline-none focus:ring-2 focus:ring-band"
                       title={t("slips.song.viewJacket", "查看《{title}》唱片封面", { title: rel.title })}
                       aria-label={t("slips.song.viewJacket", "查看《{title}》唱片封面", { title: rel.title })}
                     >
@@ -570,22 +578,22 @@ export function ReleasesPage({
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <div className="flex flex-col items-center justify-center text-muted font-mono text-[10px]">
-                          <span className="text-xl" aria-hidden="true">💿</span>
+                        <div className="flex flex-col items-center justify-center text-muted font-mono text-[10px] gap-1">
+                          <DiscIcon className="w-5 h-5" />
                           <span>VINYL</span>
                         </div>
                       )}
                       <span
-                        className="absolute inset-0 bg-ink/15 opacity-0 group-hover/cover:opacity-100 transition-opacity flex items-center justify-center text-white drop-shadow-2xs font-mono text-xs font-bold"
+                        className="absolute inset-0 bg-ink/25 opacity-0 group-hover/cover:opacity-100 transition-opacity flex items-center justify-center text-white"
                         aria-hidden="true"
                       >
-                        🔍
+                        <SearchIcon className="w-4 h-4" />
                       </span>
                     </button>
 
                     {/* Title & Desktop Editions Info */}
                     <div className="min-w-0 flex-1">
-                      <h2 className="font-display text-[17px] sm:text-[22px] font-black leading-snug text-ink tracking-tight">
+                      <h2 className="font-display text-[16px] sm:text-[19px] font-black leading-snug text-ink tracking-tight">
                         {rel.title}
                       </h2>
 
@@ -603,13 +611,13 @@ export function ReleasesPage({
                   )}
 
                   {/* Tracklist Toggle Accordion & Verified Spotify Action */}
-                  <div className="mt-3.5 pt-2.5 border-t border-line-soft flex items-center justify-between flex-wrap gap-2">
+                  <div className="mt-3 pt-2.5 border-t border-line-soft flex items-center justify-between flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => toggleExpandRelease(rel.id)}
-                      className="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/30 bg-paper px-2.5 py-1 font-mono text-[11px] font-bold text-ink shadow-2xs hover:bg-tape-tint transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/30 bg-paper px-2.5 py-1 font-mono text-[11px] font-bold text-ink hover:bg-tape-tint transition-colors cursor-pointer"
                     >
-                      <span>{isExpanded ? "▲" : "▼"}</span>
+                      <span>{isExpanded ? "▴" : "▾"}</span>
                       <span>
                         {isExpanded
                           ? t("discography_collapse_tracks", "收折曲目")
@@ -622,22 +630,22 @@ export function ReleasesPage({
                         href={`https://open.spotify.com/album/${rel.spotifyAlbumId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-[3px] border border-line-soft bg-paper px-2 py-1 font-mono text-[11px] font-bold text-ink shadow-2xs hover:bg-band hover:border-band hover:text-band-ink transition-colors no-underline cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1 font-mono text-[11px] font-bold text-ink hover:bg-band hover:border-band hover:text-band-ink transition-colors no-underline cursor-pointer"
                         title={t("slips.song.listenOnSpotify", "在 Spotify 聆聽")}
                       >
-                        <span>🎧 Spotify ↗</span>
+                        <span>Spotify ↗</span>
                       </a>
                     )}
                   </div>
 
                   {/* Expanded Tracklist Items (ADR-0144) */}
                   {isExpanded && (
-                    <div className="mt-3 pt-3 border-t border-dashed border-line-soft">
-                      <ol className="m-0 p-0 list-none space-y-1.5">
+                    <div className="mt-3 pt-2.5 border-t border-dashed border-line-soft">
+                      <ol className="m-0 p-0 list-none divide-y divide-line-soft/50">
                         {rel.tracks.map((tr) => (
                           <li
                             key={tr.trackNumber}
-                            className="flex items-center justify-between gap-2 p-1.5 rounded hover:bg-tape-tint/30 font-mono text-[12px] sm:text-[13px]"
+                            className="flex items-center justify-between gap-2 py-1.5 px-1 hover:bg-tape-tint/25 font-mono text-[12px] sm:text-[13px]"
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <span className="font-bold text-muted tabular-nums shrink-0 w-6">
@@ -659,7 +667,7 @@ export function ReleasesPage({
                                 className="inline-flex items-center gap-1 rounded-[3px] border border-ink/25 bg-paper hover:bg-band hover:text-band-ink px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-ink shrink-0 transition-colors no-underline cursor-pointer"
                                 title={t("discography_song_stub", "演出票根")}
                               >
-                                <span>♪ {t("discography_song_stub", "演出票根")} ➔</span>
+                                <span>{t("discography_song_stub", "演出票根")} →</span>
                               </a>
                             ) : (
                               <span className="text-[10px] text-muted opacity-60 shrink-0">
