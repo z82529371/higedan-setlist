@@ -92,5 +92,17 @@ describe("27. Crowdsourced Lead Drop Protocol (Seam 1: Pure Frontend Lead Builde
     });
     assert.ok(textNoNotes.includes("[開演時間]"));
     assert.ok(!textNoNotes.includes("備註"));
+
+    const { buildGitHubLeadIssueUrl } = await loadModule("src/lib/feedback.js");
+    const ghUrl = buildGitHubLeadIssueUrl({
+      show: mockShow,
+      unitTitle,
+      evidenceUrl: "https://x.com/fan/status/12345",
+      notes: "paper setlist",
+      questType: "setlist",
+    });
+    assert.ok(ghUrl.startsWith("https://github.com/z82529371/higedan-setlist/issues/new?"));
+    assert.ok(ghUrl.includes("labels=data-lead"));
+    assert.ok(ghUrl.includes("2012-07-07-matsue-aztic-canova"));
   });
 });

@@ -5,6 +5,7 @@ import {
   ARCHIVE_AUTHOR_INSTAGRAM_URL,
   validateEvidenceUrl,
   buildLeadFallbackText,
+  buildGitHubLeadIssueUrl,
 } from "../../lib/feedback.js";
 
 /**
@@ -100,6 +101,16 @@ export function LeadDropModal({
     setErrorMsg("");
     copyLeadText();
   };
+
+  const githubIssueUrl = isValidUrl
+    ? buildGitHubLeadIssueUrl({
+        show,
+        unitTitle,
+        evidenceUrl: cleanUrl,
+        notes,
+        questType,
+      })
+    : "#";
 
   return (
     <div
@@ -216,8 +227,8 @@ export function LeadDropModal({
             </pre>
           </div>
 
-          {/* Direct Actions: Two Pure Client-Side Options */}
-          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
+          {/* Direct Actions: Pure Client-Side Options */}
+          <div className="pt-2 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2">
             <button
               type="button"
               data-testid="lead-copy-btn"
@@ -227,6 +238,27 @@ export function LeadDropModal({
               <span>{copied ? "✓" : "📋"}</span>
               <span>{copied ? t("slips.quest.copied", "已複製到剪貼簿") : t("slips.quest.copyFallbackBtn", "複製情報內容")}</span>
             </button>
+
+            <a
+              href={githubIssueUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="lead-github-btn"
+              onClick={(e) => {
+                if (!isValidUrl) {
+                  e.preventDefault();
+                  setErrorMsg(t("slips.quest.invalidUrl", "請填寫以 http:// 或 https:// 開頭的有效網址"));
+                } else {
+                  setErrorMsg("");
+                }
+              }}
+              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded border border-ink/40 bg-paper px-4 py-1.5 font-mono text-[12px] font-bold text-ink hover:border-ink hover:bg-tape-tint transition-colors no-underline ${
+                isValidUrl ? "cursor-pointer" : "opacity-70 cursor-not-allowed"
+              }`}
+            >
+              <span>{t("slips.quest.openGitHubIssue", "GitHub 提報")}</span>
+              <span aria-hidden="true">→</span>
+            </a>
 
             <a
               href={isValidUrl ? ARCHIVE_AUTHOR_INSTAGRAM_URL : "#"}

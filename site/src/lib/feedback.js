@@ -4,6 +4,7 @@
 
 export const ARCHIVE_AUTHOR_INSTAGRAM = "higedan_live";
 export const ARCHIVE_AUTHOR_INSTAGRAM_URL = "https://www.instagram.com/higedan_live/";
+export const ARCHIVE_GITHUB_ISSUES_URL = "https://github.com/z82529371/higedan-setlist/issues/new";
 
 function getShowDescriptor({ show, unitTitle }) {
   const date = show?.date || "";
@@ -303,5 +304,25 @@ export function buildLeadFallbackText({
   questType = "setlist",
 }) {
   return buildLeadBody({ show, unitTitle, evidenceUrl, notes, questType, newline: "\n" });
+}
+
+/**
+ * Builds a pre-filled GitHub Issue URL for crowdsourced lead reports (zero-backend).
+ */
+export function buildGitHubLeadIssueUrl({
+  show,
+  unitTitle,
+  evidenceUrl,
+  notes = "",
+  questType = "setlist",
+}) {
+  const title = buildLeadSubject({ show, unitTitle, questType });
+  const body = buildLeadBody({ show, unitTitle, evidenceUrl, notes, questType, newline: "\n" });
+  const params = new URLSearchParams({
+    title,
+    body,
+    labels: "data-lead",
+  });
+  return `${ARCHIVE_GITHUB_ISSUES_URL}?${params.toString()}`;
 }
 

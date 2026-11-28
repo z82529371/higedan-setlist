@@ -1,20 +1,40 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, Suspense, lazy, useMemo, useState } from "react";
 import { allUnits, buildIndex } from "./lib/domain.js";
 import { ArchiveLayout, ArchiveStatusBar, MobileFloatingControls } from "./components/layout/index.js";
-import { TicketBookPage } from "./components/ticket-book/TicketBookPage.jsx";
-import { JourneyPage } from "./components/journey/index.js";
-import { RankingPage } from "./components/ranking/RankingPage.jsx";
-import { ReleasesPage } from "./components/releases/ReleasesPage.jsx";
 import { useArchiveFilter, useArchiveRoute, useEraTheme } from "./hooks/index.js";
 import { resolveRouteEraTheme } from "./lib/tour-theme.js";
 import { buildDiscographyIndex } from "./lib/discography.js";
 import { getSongCover } from "./lib/song-spotify.js";
 import discographyData from "./data/discography.json";
-import { I18nProvider } from "./lib/i18n.jsx";
+import { I18nProvider, useI18n } from "./lib/i18n.jsx";
 import LandingHero from "./components/LandingHero.jsx";
-import CalendarModal from "./components/CalendarModal.jsx";
 import UpdateNotificationToast from "./components/common/UpdateNotificationToast.jsx";
 import "./style.css";
+
+const TicketBookPage = import.meta.env.SSR
+  ? (await import("./components/ticket-book/TicketBookPage.jsx")).TicketBookPage
+  : lazy(() => import("./components/ticket-book/TicketBookPage.jsx").then((m) => ({ default: m.TicketBookPage })));
+const JourneyPage = import.meta.env.SSR
+  ? (await import("./components/journey/JourneyPage.jsx")).JourneyPage
+  : lazy(() => import("./components/journey/JourneyPage.jsx").then((m) => ({ default: m.JourneyPage })));
+const RankingPage = import.meta.env.SSR
+  ? (await import("./components/ranking/RankingPage.jsx")).RankingPage
+  : lazy(() => import("./components/ranking/RankingPage.jsx").then((m) => ({ default: m.RankingPage })));
+const ReleasesPage = import.meta.env.SSR
+  ? (await import("./components/releases/ReleasesPage.jsx")).ReleasesPage
+  : lazy(() => import("./components/releases/ReleasesPage.jsx").then((m) => ({ default: m.ReleasesPage })));
+const CalendarModal = import.meta.env.SSR
+  ? (await import("./components/CalendarModal.jsx")).default
+  : lazy(() => import("./components/CalendarModal.jsx"));
+
+function RouteChunkFallback() {
+  const { t } = useI18n();
+  return (
+    <div className="mx-auto max-w-[960px] px-4 py-12 text-center font-mono text-xs text-muted">
+      {t("common.loading", "載入中…")}
+    </div>
+  );
+}
 
 export function AppContent({ probeRoute } = {}) {
   const {
@@ -167,47 +187,55 @@ export function AppContent({ probeRoute } = {}) {
           setQ={setQ}
         />
       ) : viewMode === "tickets" ? (
-        <TicketBookPage
-          unitData={unitData}
-          showById={showById}
-          unitIdByShowId={unitIdByShowId}
-          allUsedSongs={allUsedSongs}
-          onSelectShow={handleSelectShow}
-          onReturnArchive={handleReturnArchive}
-          onReturnHome={handleReturnHome}
-          initialFilterSongId={ticketFilter.songId}
-          initialKeyword={ticketFilter.keyword}
-        />
+        <Suspense fallback={<RouteChunkFallback />}>
+          <TicketBookPage
+            unitData={unitData}
+            showById={showById}
+            unitIdByShowId={unitIdByShowId}
+            allUsedSongs={allUsedSongs}
+            onSelectShow={handleSelectShow}
+            onReturnArchive={handleReturnArchive}
+            onReturnHome={handleReturnHome}
+            initialFilterSongId={ticketFilter.songId}
+            initialKeyword={ticketFilter.keyword}
+          />
+        </Suspense>
       ) : viewMode === "journey" ? (
-        <JourneyPage
-          allUnits={allUnits}
-          allVenues={allVenues}
-          globalVenueShows={globalVenueShows}
-          onSelectShow={handleSelectShow}
-          onReturnArchive={handleReturnArchive}
-          onReturnHome={handleReturnHome}
-          onSelectTickets={handleSelectTickets}
-          onSelectRanking={handleSelectRanking}
-          onSelectJourney={handleSelectJourney}
-          onSelectReleases={handleSelectReleases}
-        />
+        <Suspense fallback={<RouteChunkFallback />}>
+          <JourneyPage
+            allUnits={allUnits}
+            allVenues={allVenues}
+            globalVenueShows={globalVenueShows}
+            onSelectShow={handleSelectShow}
+            onReturnArchive={handleReturnArchive}
+            onReturnHome={handleReturnHome}
+            onSelectTickets={handleSelectTickets}
+            onSelectRanking={handleSelectRanking}
+            onSelectJourney={handleSelectJourney}
+            onSelectReleases={handleSelectReleases}
+          />
+        </Suspense>
       ) : viewMode === "ranking" ? (
-        <RankingPage
-          allUsedSongs={allUsedSongs}
-          allVenues={allVenues}
-          trackShows={trackShows}
-          showById={showById}
-          onSelectSong={(sId) => {
-            setViewMode("archive");
-            handleSelectSong(sId);
-          }}
-          onSelectVenue={(vName) => {
-            setViewMode("archive");
-            handleSelectVenue(vName);
-          }}
-        />
+        <Suspense fallback={<RouteChunkFallback />}>
+          <RankingPage
+            allUsedSongs={allUsedSongs}
+            allVenues={allVenues}
+            trackShows={trackShows}
+            showById={showById}
+            onSelectSong={(sId) => {
+              setViewMode("archive");
+              handleSelectSong(sId);
+            }}
+            onSelectVenue={(vName) => {
+              setViewMode("archive");
+              handleSelectVenue(vName);
+            }}
+          />
+        </Suspense>
       ) : viewMode === "releases" ? (
-        <ReleasesPage />
+        <Suspense fallback={<RouteChunkFallback />}>
+          <ReleasesPage />
+        </Suspense>
       ) : (
         <ArchiveLayout
           filterState={filterState}
@@ -236,12 +264,16 @@ export function AppContent({ probeRoute } = {}) {
       )}
 
       {/* 📅 Global Calendar Modal (ADR-0096) */}
-      <CalendarModal
-        isOpen={isCalendarOpen}
-        onClose={() => setIsCalendarOpen(false)}
-        allUnits={allUnits}
-        onSelectShow={handleSelectShow}
-      />
+      {isCalendarOpen && (
+        <Suspense fallback={null}>
+          <CalendarModal
+            isOpen={isCalendarOpen}
+            onClose={() => setIsCalendarOpen(false)}
+            allUnits={allUnits}
+            onSelectShow={handleSelectShow}
+          />
+        </Suspense>
+      )}
 
       {/* 🔔 PWA Interactive Version Update Notification Toast (ADR-0137) */}
       <UpdateNotificationToast />

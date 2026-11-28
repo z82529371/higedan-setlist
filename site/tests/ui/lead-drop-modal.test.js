@@ -50,6 +50,7 @@ describe("28. In-App Lead Drop Modal (Seam 2 & 3: UI & Modal)", () => {
     assert.ok(htmlZh.includes('data-testid="lead-evidence-input"'), "Must render evidence input");
     assert.ok(htmlZh.includes('data-testid="lead-notes-input"'), "Must render notes textarea");
     assert.ok(htmlZh.includes('data-testid="lead-submit-btn"'), "Must render submit button");
+    assert.ok(htmlZh.includes('data-testid="lead-github-btn"'), "Must render GitHub Issue button");
     assert.ok(htmlZh.includes('data-testid="lead-preview-text"'), "Must render copyable message preview");
     assert.ok(htmlZh.includes("[曲目情報] 2012-07-07 第7回 松江だんだん祭り @ 松江 AZTiC canova (ID: 2012-07-07-matsue-aztic-canova)"), "Preview must include formatted lead text");
     assert.ok(htmlZh.includes("2012-07-07"), "Must display show date");
