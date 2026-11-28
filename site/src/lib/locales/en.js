@@ -1,6 +1,9 @@
 import { geoEn } from "./geography.js";
 
 export const dictEn = {
+  meta: {
+    pageTitle: "Official HIGE DANdism LIVE ARCHIVE | Setlists & Concert History",
+  },
   prefectures: geoEn.prefectures,
   cities: geoEn.cities,
   nav: {

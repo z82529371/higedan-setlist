@@ -1,6 +1,9 @@
 import { geoJa } from "./geography.js";
 
 export const dictJa = {
+  meta: {
+    pageTitle: "Official髭男dism LIVE ARCHIVE｜ライブ公演・セットリストアーカイブ",
+  },
   prefectures: geoJa.prefectures,
   cities: geoJa.cities,
   nav: {

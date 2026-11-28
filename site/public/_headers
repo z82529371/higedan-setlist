@@ -1,9 +1,27 @@
-# Cloudflare Pages HTTP Headers (ADR-0134)
+# Cloudflare Pages / Workers Static Assets HTTP Headers (ADR-0134)
 # HTML Shell: Revalidate with ETag to pick up fresh deployments instantly without hard refresh
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 
 /
+  Cache-Control: public, max-age=0, must-revalidate
+
+/en/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/en/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ja/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ja/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ko/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ko/index.html
   Cache-Control: public, max-age=0, must-revalidate
 
 # Service Worker: Check for byte changes on navigation, never store in browser disk cache

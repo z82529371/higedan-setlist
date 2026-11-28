@@ -35,6 +35,11 @@ function putInCache(request, networkResponse) {
       const url = new URL(request.url);
       if (url.pathname === "/") {
         cache.put("/index.html", responseToCache.clone());
+      } else {
+        const locMatch = url.pathname.match(/^\/(en|ja|ko)\/?$/);
+        if (locMatch) {
+          cache.put(`/${locMatch[1]}/index.html`, responseToCache.clone());
+        }
       }
     });
   }
@@ -125,9 +130,16 @@ self.addEventListener("fetch", (event) => {
           putInCache(event.request, networkResponse);
           return networkResponse;
         })
-        .catch(() => {
+        .catch(async () => {
           // Fallback to cached shell (handles offline and weak-signal concert conditions)
-          return caches.match("/index.html").then((res) => res || caches.match("/"));
+          const locMatch = url.pathname.match(/^\/(en|ja|ko)(?:\/|$)/);
+          if (locMatch) {
+            const locRes =
+              (await caches.match(`/${locMatch[1]}/index.html`)) ||
+              (await caches.match(`/${locMatch[1]}/`));
+            if (locRes) return locRes;
+          }
+          return (await caches.match("/index.html")) || (await caches.match("/"));
         })
     );
     return;

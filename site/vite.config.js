@@ -4,11 +4,14 @@ import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import path from "node:path";
 
+const SITE_ORIGIN = "https://higedan-setlist.higedan-live.workers.dev";
+
 const LOCALE_OG_META = {
   en: {
     htmlLang: "en",
     ogLocale: "en_US",
-    image: "/og-image-en.png",
+    url: `${SITE_ORIGIN}/en/`,
+    image: `${SITE_ORIGIN}/og-image-en.png`,
     title: "Official HIGE DANdism LIVE ARCHIVE | Setlists & Concert History",
     description:
       "Complete Official HIGE DANdism live archive since 2012: tour setlists, song performance history, venue maps, and personal ticket book.",
@@ -17,7 +20,8 @@ const LOCALE_OG_META = {
   ja: {
     htmlLang: "ja",
     ogLocale: "ja_JP",
-    image: "/og-image-ja.png",
+    url: `${SITE_ORIGIN}/ja/`,
+    image: `${SITE_ORIGIN}/og-image-ja.png`,
     title: "Official髭男dism LIVE ARCHIVE｜ライブ公演・セットリストアーカイブ",
     description:
       "2012年から現在までのOfficial髭男dism全ライブ公演記録・ツアー別セットリスト差異・会場マップ・参戦チケットブックを網羅した双方向アーカイブ。",
@@ -26,8 +30,9 @@ const LOCALE_OG_META = {
   ko: {
     htmlLang: "ko",
     ogLocale: "ko_KR",
-    image: "/og-image-ko.png",
-    title: "Official髭男dism LIVE ARCHIVE | 라이브 공연 & 셋리스트 아카이브",
+    url: `${SITE_ORIGIN}/ko/`,
+    image: `${SITE_ORIGIN}/og-image-ko.png`,
+    title: "Official髭男dism LIVE ARCHIVE | 라이브 공연 기록",
     description:
       "2012년부터 현재까지의 Official髭男dism 전체 라이브 공연 발자취, 투어별 셋리스트, 공연장 지도 및 나만의 티켓북 아카이브.",
     imageAlt: "Official髭男dism LIVE ARCHIVE 티켓 스타일 미리보기",
@@ -49,6 +54,14 @@ function localizeIndexHtml(html, meta) {
   return html
     .replace(/<html\s+lang="[^"]*"/i, `<html lang="${meta.htmlLang}"`)
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${meta.title}</title>`)
+    .replace(
+      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/i,
+      `<link rel="canonical" href="${meta.url}" />`
+    )
+    .replace(
+      /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/i,
+      `<meta property="og:url" content="${meta.url}" />`
+    )
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/>/i,
       `<meta name="description" content="${safeDesc}" />`
@@ -97,6 +110,16 @@ function multiLocaleOgPlugin() {
         }
         next();
       });
+    },
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        const match = ctx?.originalUrl?.match(/^\/(en|ja|ko)(?:\/|$|\?)/);
+        if (match && LOCALE_OG_META[match[1]]) {
+          return localizeIndexHtml(html, LOCALE_OG_META[match[1]]);
+        }
+        return html;
+      },
     },
     closeBundle() {
       const distDir = path.resolve(import.meta.dirname, "dist");

@@ -167,19 +167,25 @@ export function I18nProvider({ children, initialLocale }) {
     return () => window.removeEventListener("hashchange", syncCleanLocaleUrl);
   }, [locale]);
 
-  // Synchronize <html> lang attribute for CSS :lang() font isolation (ADR-0112)
-  useEffect(() => {
-    if (typeof document !== "undefined" && document.documentElement) {
-      document.documentElement.lang = locale;
-    }
-  }, [locale]);
-
   const dict = useMemo(() => DICTIONARIES[locale] || DICTIONARIES[DEFAULT_LOCALE], [locale]);
 
   const t = useCallback(
     (key, fallback, params) => resolveTranslation(dict, key, fallback, params),
     [dict]
   );
+
+  // Synchronize <html> lang attribute (ADR-0112) and browser tab <title> with active locale
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      if (document.documentElement) {
+        document.documentElement.lang = locale;
+      }
+      const nextTitle = t("meta.pageTitle", "");
+      if (nextTitle) {
+        document.title = nextTitle;
+      }
+    }
+  }, [locale, t]);
 
   const localizeVenueFn = useCallback(
     (rawVenue) => localizeVenue(rawVenue, locale),
