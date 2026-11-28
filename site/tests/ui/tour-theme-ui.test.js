@@ -156,7 +156,6 @@ describe("Tour Era Accent & Official Site Link UI (ADR-0149)", () => {
   it("resolves a valid Release Accent for all 94 released songs and null for all 16 unreleased songs (ADR-0150)", async () => {
     const { resolveRouteEraTheme, isValidEraTheme } = await loadModule("src/lib/tour-theme.js");
     const { buildDiscographyIndex } = await loadModule("src/lib/discography.js");
-    const { getSongReleaseId } = await loadModule("src/lib/song-release.js");
     const { getSongCover } = await loadModule("src/lib/song-spotify.js");
     const discographyData = (await loadModule("src/data/discography.json")).default;
     const songsData = (await loadModule("src/data/songs.json")).default;
@@ -164,7 +163,6 @@ describe("Tour Era Accent & Official Site Link UI (ADR-0149)", () => {
     const discographyIndex = buildDiscographyIndex(discographyData);
     const ctx = {
       discographyIndex,
-      getSongReleaseIdFn: getSongReleaseId,
       getSongCoverFn: getSongCover,
     };
 

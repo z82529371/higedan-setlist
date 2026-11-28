@@ -60,7 +60,7 @@ export const SINGLE_EP_PROVENANCE = {
 
 /**
  * Resolves the target studio release ID for a song (ADR-0144).
- * Checks single/EP provenance first, then falls back to album era mapping.
+ * Delegates to the canonical discography index.
  */
 export function getSongReleaseId(songId) {
   if (songUnreleasedSet.has(songId)) return null;

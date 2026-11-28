@@ -129,6 +129,11 @@ export function resolveRouteEraTheme(
       const release = discographyIndex.getReleaseById(releaseId);
       return resolveReleaseEraTheme(release);
     }
+
+    if (typeof discographyIndex.findReleaseForSong === "function") {
+      const release = discographyIndex.findReleaseForSong(effectiveRoute.selSong);
+      return resolveReleaseEraTheme(release);
+    }
   }
 
   return null;

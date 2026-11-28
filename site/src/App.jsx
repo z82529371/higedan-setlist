@@ -8,7 +8,6 @@ import { ReleasesPage } from "./components/releases/ReleasesPage.jsx";
 import { useArchiveFilter, useArchiveRoute, useEraTheme } from "./hooks/index.js";
 import { resolveRouteEraTheme } from "./lib/tour-theme.js";
 import { buildDiscographyIndex } from "./lib/discography.js";
-import { getSongReleaseId } from "./lib/song-release.js";
 import { getSongCover } from "./lib/song-spotify.js";
 import discographyData from "./data/discography.json";
 import { I18nProvider } from "./lib/i18n.jsx";
@@ -62,7 +61,6 @@ export function AppContent({ probeRoute } = {}) {
         unitData,
         unitIdByShowId,
         discographyIndex,
-        getSongReleaseIdFn: getSongReleaseId,
         getSongCoverFn: getSongCover,
       }),
     [

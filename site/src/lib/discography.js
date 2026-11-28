@@ -4,6 +4,25 @@
  */
 
 import { getSongCover, getHighResCoverUrl } from "./song-spotify.js";
+import { ALBUM_MAP } from "./constants.js";
+import { SINGLE_EP_PROVENANCE } from "./song-release.js";
+import songsData from "../data/songs.json";
+
+const songUnreleasedSet = new Set(
+  songsData.songs.filter((s) => s.unreleased).map((s) => s.id)
+);
+
+const ALBUM_ERA_RELEASE_RULES = [
+  ["Traveler", "album-traveler"],
+  ["Editorial", "album-editorial"],
+  ["Rejoice", "album-rejoice"],
+  ["エスカパレード", "album-escaparade"],
+  ["Report", "album-report"],
+  ["レポート", "album-report"],
+  ["MAN IN THE MIRROR", "album-man-in-the-mirror"],
+  ["ラブとピースは君の中", "album-love-and-peace"],
+  ["What's Going On", "ep-whats-going-on"],
+];
 
 export const DISCOGRAPHY_CATEGORY_LABELS = {
   physical_single: {
@@ -160,7 +179,24 @@ export function buildDiscographyIndex(discographyData = {}) {
       if (!category || category === "all") return allList;
       return byCategory.get(category) || [];
     },
-    findReleaseForSong: (songId) => bySongId.get(songId) || null,
+    findReleaseForSong: (songId) => {
+      if (!songId || songUnreleasedSet.has(songId)) return null;
+      const provReleaseId = SINGLE_EP_PROVENANCE[songId]?.releaseId;
+      if (provReleaseId && byId.has(provReleaseId)) {
+        return byId.get(provReleaseId);
+      }
+      const direct = bySongId.get(songId);
+      if (direct) return direct;
+      const album = ALBUM_MAP[songId];
+      if (album) {
+        for (const [needle, releaseId] of ALBUM_ERA_RELEASE_RULES) {
+          if (album.includes(needle)) {
+            return byId.get(releaseId) || null;
+          }
+        }
+      }
+      return null;
+    },
     getTrackThemeForSong: (songId) => trackThemeBySongId.get(songId) || null,
   };
 }
