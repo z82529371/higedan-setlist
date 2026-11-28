@@ -45,7 +45,7 @@ export function ShowNavigator({
     const { payload: ticketPayload } = useTicketBook({ storage });
     const attendedMap = ticketPayload?.attendedShows || {};
     const [localQuery, setLocalQuery] = useState("");
-    const [onlyWithSetlist, setOnlyWithSetlist] = useState(false);
+    const [setlistFilter, setSetlistFilter] = useState("all"); // "all" | "withSetlist" | "stubsOnly"
 
     const curCategory = isDrawer && draftState ? draftState.category : selCategory;
     const curYear = isDrawer && draftState ? draftState.year : selYear;
@@ -106,9 +106,13 @@ export function ShowNavigator({
       (s) => !(dCurrentUnitData?.full?.get(s.id) || []).some((i) => i.songId || i.title)
     );
     const dCurrentShows =
-      onlyWithSetlist && hasPlayableShows
+      setlistFilter === "withSetlist" && hasPlayableShows
         ? dCurrentShowsAll.filter((s) =>
             (dCurrentUnitData?.full?.get(s.id) || []).some((i) => i.songId || i.title)
+          )
+        : setlistFilter === "stubsOnly" && hasEmptyShows
+        ? dCurrentShowsAll.filter(
+            (s) => !(dCurrentUnitData?.full?.get(s.id) || []).some((i) => i.songId || i.title)
           )
         : dCurrentShowsAll;
     const showPageCount = Math.ceil(dCurrentShows.length / PAGE_SIZE);
@@ -441,25 +445,47 @@ export function ShowNavigator({
               </span>
               <div className="flex items-center gap-2.5">
                 {hasPlayableShows && hasEmptyShows && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOnlyWithSetlist((v) => !v);
-                      if (isDrawer && draftState) {
-                        setDraftState((prev) => ({ ...prev, showPage: 0 }));
-                      } else if (setShowPage) {
-                        setShowPage(0);
-                      }
-                    }}
-                    aria-pressed={onlyWithSetlist}
-                    className={`rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-bold border transition-colors cursor-pointer ${
-                      onlyWithSetlist
-                        ? "bg-tape-tint text-ink border-ink"
-                        : "bg-paper text-muted border-line-soft hover:text-ink hover:border-ink/60"
-                    }`}
-                  >
-                    {onlyWithSetlist ? "✓ " : ""}{t("navigators.onlyWithSetlist", "僅顯示有歌單")}
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSetlistFilter((v) => (v === "withSetlist" ? "all" : "withSetlist"));
+                        if (isDrawer && draftState) {
+                          setDraftState((prev) => ({ ...prev, showPage: 0 }));
+                        } else if (setShowPage) {
+                          setShowPage(0);
+                        }
+                      }}
+                      aria-pressed={setlistFilter === "withSetlist"}
+                      className={`rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-bold border transition-colors cursor-pointer ${
+                        setlistFilter === "withSetlist"
+                          ? "bg-tape-tint text-ink border-ink"
+                          : "bg-paper text-muted border-line-soft hover:text-ink hover:border-ink/60"
+                      }`}
+                    >
+                      {setlistFilter === "withSetlist" ? "✓ " : ""}{t("navigators.onlyWithSetlist", "僅顯示有歌單")}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="show-nav-stubs-filter"
+                      onClick={() => {
+                        setSetlistFilter((v) => (v === "stubsOnly" ? "all" : "stubsOnly"));
+                        if (isDrawer && draftState) {
+                          setDraftState((prev) => ({ ...prev, showPage: 0 }));
+                        } else if (setShowPage) {
+                          setShowPage(0);
+                        }
+                      }}
+                      aria-pressed={setlistFilter === "stubsOnly"}
+                      className={`rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-bold border transition-colors cursor-pointer ${
+                        setlistFilter === "stubsOnly"
+                          ? "bg-tape-tint text-ink border-ink"
+                          : "bg-paper text-muted border-line-soft hover:text-ink hover:border-ink/60"
+                      }`}
+                    >
+                      {setlistFilter === "stubsOnly" ? "✓ " : ""}{t("navigators.onlyStubShows", "待補齊歌單")}
+                    </button>
+                  </>
                 )}
                 <span className="font-mono text-[11px] text-muted tabular-nums">
                   {dCurrentShows.length} {t("navigators.showsCountUnit", "場演出")}

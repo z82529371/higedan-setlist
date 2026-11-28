@@ -429,21 +429,16 @@ describe("16. Localized Commemorative Ticket Image Export (Issue #19)", () => {
       const requiredSongKeys = [
         "coreStaple", "mainstayTrack", "rareGem", "phantomSpecial", "activeLive",
         "dormantRecent", "encoreStaple", "fullAttendanceBadge", "rotationBadge",
-        "collapseHistory", "moreHistory", "onlySpecialVersions",
+        "onlySpecialVersions",
       ];
       const requiredVenueKeys = [
         "hostedShowsCount", "frequentTracks", "debutShow", "yearlyFreqDistribution",
         "spanningYears", "viewSetlist", "festivalsOutdoor", "campusStage",
-        "livehouseHall", "collapseRecords", "moreRecords", "noShowsRecorded",
+        "livehouseHall", "noShowsRecorded",
       ];
       const requiredPanelKeys = [
         "verifiedSources", "sourceRecord", "officialSiteRecord", "xRecord",
-        "livefansRecord", "wikipediaRecord", "collapseTools", "moreTools",
-        "badgeLegend", "albumBreakdown", "showComparison", "albumCompositionTitle",
-        "legendPremiere", "legendUnreleased", "legendRequest", "legendSolo",
-        "songUnit", "trackDiff", "diffWithPrevious", "diffAdded", "diffRemoved",
-        "anyShowCompareTitle", "compareTarget", "compareIdentical", "thisShowExclusive",
-        "otherShowExclusive", "none", "commonTracks",
+        "livefansRecord", "wikipediaRecord",
       ];
       const requiredCommonKeys = [
         "expand", "collapse", "expandList", "collapseList", "expandAll", "collapseAll",

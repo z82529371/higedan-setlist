@@ -133,9 +133,9 @@ describe("14. Localized Presentation & Domain Taxonomy (#17)", () => {
           assert.strictEqual(dict.badges?.[badgeKey], expectedVal, `${loc} badge ${badgeKey} must match ${expectedVal}`);
         }
 
-        assert.ok(dict.regions?.["海外（台灣 / 韓國 / 東南亞）"], `${loc} must have overseas region`);
-        assert.ok(dict.regions?.["日本 - 關東"], `${loc} must have Kanto region`);
-        assert.ok(dict.regions?.["日本 - 關西"], `${loc} must have Kansai region`);
+        assert.ok(dict.regions?.overseas, `${loc} must have overseas region`);
+        assert.ok(dict.regions?.kanto, `${loc} must have Kanto region`);
+        assert.ok(dict.regions?.kinki, `${loc} must have Kansai region`);
 
         assert.ok(dict.tiers?.core, `${loc} must define core tier`);
         assert.ok(dict.tiers?.regular, `${loc} must define regular tier`);

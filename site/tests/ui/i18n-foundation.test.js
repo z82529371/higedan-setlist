@@ -158,7 +158,6 @@ describe("13. i18n Foundation, Hash Route Query Parameter Seam, and Header Switc
         assert.ok(dict.landing.features?.releasesDesc, `landing.features.releasesDesc must exist in ${loc}`);
         assert.ok(dict.landing.features?.releasesAction, `landing.features.releasesAction must exist in ${loc}`);
         assert.ok(dict.landing.primaryCta, `landing.primaryCta must exist in ${loc}`);
-        assert.ok(dict.landing.primaryCtaSubtitle, `landing.primaryCtaSubtitle must exist in ${loc}`);
         assert.ok(dict.landing.footerDisclaimer, `landing.footerDisclaimer must exist in ${loc}`);
         assert.ok(dict.footer?.contactLabel, `footer.contactLabel must exist in ${loc}`);
         assert.ok(dict.slips?.quest?.officialContact, `slips.quest.officialContact must exist in ${loc}`);

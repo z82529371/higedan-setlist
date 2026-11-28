@@ -354,7 +354,8 @@ for (const pv of parityViolations) {
 }
 const unusedKeys = findUnusedLocaleKeys();
 if (unusedKeys.length > 0) {
-  console.warn(`check-i18n [WARN]: ${unusedKeys.length} unused locale key(s): ${unusedKeys.slice(0, 10).join(", ")}${unusedKeys.length > 10 ? " ..." : ""}`);
+  total += unusedKeys.length;
+  console.error(`check-i18n: ${unusedKeys.length} unused locale key(s): ${unusedKeys.slice(0, 10).join(", ")}${unusedKeys.length > 10 ? " ..." : ""}`);
 }
 if (total > 0) {
   console.error(
