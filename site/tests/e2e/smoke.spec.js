@@ -44,7 +44,10 @@ test.describe("Official髭男dism LIVE ARCHIVE — Browser E2E", () => {
     await expect(page).toHaveURL(/#\/song\/pretender/);
   });
 
-  test("checks in a show and persists attendance in TicketBook across reload", async ({ page }) => {
+  test("checks in a show, persists attendance in TicketBook, and opens MemorialCardModal", async ({ page }) => {
+    const pageErrors = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
     await page.goto("/#/show/2024-09-07-fukuoka");
     const checkInBtn = page.locator('[data-testid="ticket-book-toggle-btn"]').first();
     if (await checkInBtn.isVisible()) {
@@ -52,9 +55,50 @@ test.describe("Official髭男dism LIVE ARCHIVE — Browser E2E", () => {
       await page.reload();
       await page.goto("/#/tickets");
       await expect(page.locator("body")).toContainText("2024-09-07");
+
+      const exportBtn = page.locator("button").filter({ hasText: /紀念|記念|Memorial|기념/i }).first();
+      if (await exportBtn.isVisible()) {
+        await exportBtn.click();
+        await expect(page.locator('[role="dialog"]').first()).toBeVisible();
+      }
     } else {
       await page.goto("/#/tickets");
       await expect(page.locator("body")).toBeVisible();
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("interacts with VenueExplorerMap Spotlight Zoom and fullscreen modal", async ({ page }) => {
+    await page.goto("/#/map");
+    await expect(page.getByTestId("venue-map-container")).toBeVisible();
+
+    await page.getByTestId("macro-venue-navigator-dock").getByRole("button", { name: /Tokyo|東京/i }).first().click();
+    await expect(page.getByTestId("map-drilldown-panel")).toBeVisible();
+
+    await page.getByTestId("map-fullscreen-btn").click();
+    await expect(page.getByTestId("map-fullscreen-modal")).toBeVisible();
+
+    await page.getByTestId("modal-zoom-in").click();
+    await expect(page.getByTestId("modal-zoom-reset")).toBeVisible();
+
+    await page.getByTestId("map-fullscreen-close").click();
+    await expect(page.getByTestId("map-fullscreen-modal")).toBeHidden();
+  });
+
+  test("renders mobile 375px layout without horizontal overflow and opens FilterDrawer", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/#/archive");
+
+    const hasOverflow = await page.evaluate(() => {
+      return document.documentElement.scrollWidth > window.innerWidth + 1;
+    });
+    expect(hasOverflow).toBe(false);
+
+    const drawerTrigger = page.locator("button:visible").filter({ hasText: /篩選|Filter|絞り込|필터/i }).first();
+    if (await drawerTrigger.isVisible()) {
+      await drawerTrigger.click();
+      await expect(page.locator('[role="dialog"]').first()).toBeVisible();
     }
   });
 });
