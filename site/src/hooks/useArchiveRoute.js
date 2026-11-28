@@ -10,15 +10,8 @@ import {
   formatShowPlace,
 } from "../lib/domain.js";
 import { parseRoute, routeHash } from "../lib/routes.js";
-import { resolveMapTarget } from "../lib/venue-map.js";
+import { resolveRoute } from "../lib/route-resolver.js";
 import { useI18n, DEFAULT_LOCALE } from "../lib/i18n.jsx";
-import { resolveVenueCanonical } from "../lib/locales/venues.js";
-
-function resolveVenueKey(routeValue, allVenues) {
-  if (!routeValue || typeof routeValue !== "string") return null;
-  const canonical = resolveVenueCanonical(routeValue) || routeValue;
-  return allVenues.some((v) => v.name === canonical) ? canonical : null;
-}
 
 export function useArchiveRoute({
   unitData,
@@ -29,6 +22,7 @@ export function useArchiveRoute({
   initialDraftState = null,
 }) {
   const { t, locale } = useI18n();
+  const routeIndexes = { unitData, allUsedSongs, allVenues, unitIdByShowId };
 
   const appendLang = (h) => {
     if (!h || !locale || locale === DEFAULT_LOCALE) return h;
@@ -65,6 +59,7 @@ export function useArchiveRoute({
 
   const initialSelection = () => {
     const fallback = {
+      viewMode: "landing",
       tab: "show",
       showSubMode: allUnits[0]?.templateSetlist ? "tour" : "show",
       venueSubMode: "venues",
@@ -74,114 +69,30 @@ export function useArchiveRoute({
       selVenue: allVenues[0]?.name ?? null,
       selShow: defaultShowId(allUnits[0]),
     };
-    const r =
-      parseRoute(window.location.hash) || parseRoute(window.location.pathname);
-    if (!r) return fallback;
-    if (r.kind === "tickets") return fallback;
-    if (r.kind === "ranking" || r.kind === "releases") return fallback;
-    if (r.kind === "map") {
-      const resolvedMap = resolveMapTarget(r.value);
-      if (!resolvedMap) return fallback;
-      if (resolvedMap.mode === "journey") {
-        return {
-          ...fallback,
-          viewMode: "journey",
-          tab: "venue",
-          venueSubMode: "journey",
-          selMapPrefecture: null,
-        };
-      }
-      if (resolvedMap.mode === "prefecture") {
-        return {
-          ...fallback,
-          viewMode: "archive",
-          tab: "venue",
-          venueSubMode: "venues",
-          selMapPrefecture: resolvedMap.target,
-        };
-      }
-      return {
-        ...fallback,
-        viewMode: "archive",
-        tab: "venue",
-        venueSubMode: "venues",
-        selMapPrefecture: null,
-      };
-    }
-    if (r.kind === "song" && allUsedSongs.some((s) => s.id === r.value))
-      return { ...fallback, tab: "song", selSong: r.value };
-    if (r.kind === "show" && unitIdByShowId.has(r.value))
-      return {
-        ...fallback,
-        tab: "show",
-        showSubMode: "show",
-        selUnitId: unitIdByShowId.get(r.value),
-        selShow: r.value,
-      };
-    const vKey = r.kind === "venue" ? resolveVenueKey(r.value, allVenues) : null;
-    if (vKey) {
-      const venueObj = allVenues.find((v) => v.name === vKey);
-      const pref = venueObj ? (venueObj.prefecture || (venueObj.country && venueObj.country !== "日本" ? "海外" : null)) : null;
-      return {
-        ...fallback,
-        tab: "venue",
-        venueSubMode: "venues",
-        venueSortMode: "map",
-        selVenue: vKey,
-        selMapPrefecture: pref,
-      };
-    }
-    if (r.kind === "tour") {
-      const uEntry = unitData.get(r.value);
-      if (uEntry) {
-        const defShow = defaultShowId(uEntry.unit);
-        if (uEntry.isTour) {
-          return {
-            ...fallback,
-            tab: "show",
-            showSubMode: "tour",
-            selUnitId: r.value,
-            selShow: defShow,
-          };
-        } else {
-          return {
-            ...fallback,
-            tab: "show",
-            showSubMode: "show",
-            selUnitId: r.value,
-            selShow: defShow,
-          };
-        }
-      }
-    }
-    return fallback;
+    const resolved = resolveRoute(
+      window.location.hash,
+      window.location.pathname,
+      routeIndexes
+    );
+    return {
+      ...fallback,
+      viewMode: resolved.viewMode,
+      ...(resolved.tab ? { tab: resolved.tab } : {}),
+      ...(resolved.showSubMode ? { showSubMode: resolved.showSubMode } : {}),
+      ...(resolved.venueSubMode ? { venueSubMode: resolved.venueSubMode } : {}),
+      ...(resolved.venueSortMode ? { venueSortMode: resolved.venueSortMode } : {}),
+      ...(resolved.selMapPrefecture !== undefined
+        ? { selMapPrefecture: resolved.selMapPrefecture }
+        : {}),
+      ...(resolved.selUnitId ? { selUnitId: resolved.selUnitId } : {}),
+      ...(resolved.selSong ? { selSong: resolved.selSong } : {}),
+      ...(resolved.selVenue ? { selVenue: resolved.selVenue } : {}),
+      ...(resolved.selShow ? { selShow: resolved.selShow } : {}),
+    };
   };
 
   const [initial] = useState(initialSelection);
-  const [viewMode, setViewMode] = useState(() => {
-    const rawHash = window.location.hash;
-    if (rawHash === "#/archive") return "archive";
-    const r =
-      parseRoute(rawHash) || parseRoute(window.location.pathname);
-    if (!r) return "landing";
-    if (r.kind === "tickets") return "tickets";
-    if (r.kind === "ranking") return "ranking";
-    if (r.kind === "releases") return "releases";
-    if (r.kind === "map") {
-      const target = resolveMapTarget(r.value);
-      if (!target) return "landing";
-      return target.mode === "journey" ? "journey" : "archive";
-    }
-    if (r.kind === "song" && allUsedSongs.some((s) => s.id === r.value)) return "archive";
-    if (r.kind === "show" && unitIdByShowId.has(r.value)) return "archive";
-    if (r.kind === "venue" && resolveVenueKey(r.value, allVenues)) return "archive";
-    if (r.kind === "tour") {
-      const uEntry = unitData.get(r.value);
-      if (uEntry) return "archive";
-      return "landing";
-    }
-    return "landing";
-  });
+  const [viewMode, setViewMode] = useState(initial.viewMode);
 
   const [selUnitId, setSelUnitId] = useState(initial.selUnitId);
   const [tab, setTab] = useState(initial.tab);
@@ -196,11 +107,14 @@ export function useArchiveRoute({
 
   // Desktop Collapsible Navigator state (persisted in localStorage)
   const [isDesktopNavOpen, setIsDesktopNavOpen] = useState(() => {
-    const r =
-      typeof window !== "undefined"
-        ? parseRoute(window.location?.hash) || parseRoute(window.location?.pathname)
-        : null;
-    if (r?.kind === "map" && resolveMapTarget(r.value)) return true;
+    if (typeof window !== "undefined") {
+      const resolved = resolveRoute(
+        window.location?.hash,
+        window.location?.pathname,
+        routeIndexes
+      );
+      if (resolved.openDesktopNav) return true;
+    }
     try {
       const saved = localStorage.getItem("hg_desktop_nav_open");
       if (saved !== null) return saved === "true";
@@ -258,148 +172,97 @@ export function useArchiveRoute({
   const slipRef = useRef(null);
 
   // Hash is the single funnel: selections write hash, hashchange applies state.
-  const applyRoute = (r) => {
-    if (!r) return;
-    if (r.kind === "tickets") {
-      setViewMode("tickets");
-      setIsFilterDrawerOpen(false);
-      return;
-    }
-    if (r.kind === "ranking") {
-      setViewMode("ranking");
-      setIsFilterDrawerOpen(false);
-      return;
-    }
-    if (r.kind === "releases") {
-      setViewMode("releases");
-      setIsFilterDrawerOpen(false);
-      return;
-    }
-    setViewMode("archive");
-    setIsFilterDrawerOpen(false);
-    if (r.kind === "song" && allUsedSongs.some((s) => s.id === r.value)) {
-      setTab("song");
-      setSelSong(r.value);
-      setQ("");
-      const songObj = allUsedSongs.find((s) => s.id === r.value);
-      if (songObj) {
-        setSelAlbum(getSongAlbum(songObj));
-      }
-    } else if (r.kind === "show" && unitIdByShowId.has(r.value)) {
-      const uId = unitIdByShowId.get(r.value);
-      const targetUnit = unitData.get(uId)?.unit;
-      setSelUnitId(uId);
-      setTab("show");
-      setShowSubMode("show");
-      setSelShow(r.value);
-      setQ("");
-      if (targetUnit) {
-        const cat = getUnitTypeLabel(targetUnit);
-        const yr = unitEarliest(targetUnit).split("-")[0];
-        setSelCategory(cat);
-        if (yr && yr !== "9999") {
-          setSelYear(yr);
-        }
-      }
-    } else if (r.kind === "tour") {
-      const uEntry = unitData.get(r.value);
-      if (!uEntry) {
-        setViewMode("landing");
+  const applyResolvedRoute = (resolved, { isHashChange = false } = {}) => {
+    if (!resolved) return;
+
+    if (resolved.viewMode === "landing") {
+      setViewMode("landing");
+      if (resolved.shouldRedirectLanding) {
         window.location.hash = appendLang("#/");
-        return;
       }
+      if (isHashChange) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      return;
+    }
+
+    if (
+      resolved.kind === "tickets" ||
+      resolved.kind === "ranking" ||
+      resolved.kind === "releases"
+    ) {
+      setViewMode(resolved.viewMode);
+      setIsFilterDrawerOpen(false);
+      return;
+    }
+
+    if (resolved.kind === "archive") {
+      setViewMode("archive");
+      return;
+    }
+
+    setViewMode(resolved.viewMode);
+    setIsFilterDrawerOpen(false);
+    setQ("");
+
+    if (resolved.kind === "song") {
+      setTab("song");
+      setSelSong(resolved.selSong);
+      if (resolved.songObj) {
+        setSelAlbum(getSongAlbum(resolved.songObj));
+      }
+    } else if (resolved.kind === "show" || resolved.kind === "tour") {
       setTab("show");
-      setSelUnitId(r.value);
-      setQ("");
-      const targetUnit = uEntry.unit;
-      if (targetUnit) {
-        const cat = getUnitTypeLabel(targetUnit);
-        const yr = unitEarliest(targetUnit).split("-")[0];
-        setSelCategory(cat);
-        if (yr && yr !== "9999") {
-          setSelYear(yr);
-        }
+      setShowSubMode(resolved.showSubMode);
+      setSelUnitId(resolved.selUnitId);
+      if (resolved.selShow) setSelShow(resolved.selShow);
+      if (resolved.unit) {
+        setSelCategory(getUnitTypeLabel(resolved.unit));
+        const yr = unitEarliest(resolved.unit).split("-")[0];
+        if (yr && yr !== "9999") setSelYear(yr);
       }
-      const defShow = defaultShowId(targetUnit);
-      if (defShow) {
-        setSelShow(defShow);
-      }
-      if (!uEntry.isTour) {
-        setShowSubMode("show");
-        const targetHash = appendLang(routeHash.show(defShow));
-        if (defShow && window.location.hash !== targetHash) {
-          window.location.hash = targetHash;
-        }
-      } else {
-        setShowSubMode("tour");
-        const targetHash = appendLang(routeHash.tour(r.value));
+      if (resolved.kind === "tour" && resolved.canonicalHash) {
+        const targetHash = appendLang(resolved.canonicalHash);
         if (window.location.hash !== targetHash) {
           window.location.hash = targetHash;
         }
       }
-    } else if (r.kind === "venue") {
-      const resolvedVenue = resolveVenueKey(r.value, allVenues);
-      if (resolvedVenue) {
-        setTab("venue");
-        setVenueSubMode("venues");
-        setVenueSortMode("map");
-        setSelVenue(resolvedVenue);
-        setQ("");
-        const venueObj = allVenues.find((v) => v.name === resolvedVenue);
-        if (venueObj) {
-          const pref = venueObj.prefecture || (venueObj.country && venueObj.country !== "日本" ? "海外" : null);
-          setSelMapPrefecture(pref);
-        }
-        if (r.value !== resolvedVenue && typeof window !== "undefined") {
-          const canonicalHash = appendLang(routeHash.venue(resolvedVenue));
-          if (window.location.hash !== canonicalHash) {
-            window.history.replaceState(null, "", canonicalHash);
-          }
+    } else if (resolved.kind === "venue") {
+      setTab("venue");
+      setVenueSubMode("venues");
+      setVenueSortMode("map");
+      setSelVenue(resolved.selVenue);
+      if (resolved.selMapPrefecture !== undefined) {
+        setSelMapPrefecture(resolved.selMapPrefecture);
+      }
+      if (resolved.canonicalHash && typeof window !== "undefined") {
+        const canonicalHash = appendLang(resolved.canonicalHash);
+        if (window.location.hash !== canonicalHash) {
+          window.history.replaceState(null, "", canonicalHash);
         }
       }
-    } else if (r.kind === "map") {
-      const resolvedMap = resolveMapTarget(r.value);
-      if (!resolvedMap) {
-        setViewMode("landing");
-        window.location.hash = appendLang("#/");
-        return;
-      }
+    } else if (resolved.kind === "map") {
       setTab("venue");
       setIsDesktopNavOpen(true);
-      setQ("");
       setSelMapCity(null);
-      if (resolvedMap.mode === "journey") {
-        setViewMode("journey");
-        setVenueSubMode("journey");
-        setSelMapPrefecture(null);
-        setIsFilterDrawerOpen(false);
-      } else if (resolvedMap.mode === "prefecture") {
-        setViewMode("archive");
-        setVenueSubMode("venues");
-        setVenueSortMode("map");
-        setSelMapPrefecture(resolvedMap.target);
-        if (typeof window !== "undefined" && window.innerWidth < 640) {
-          setIsFilterDrawerOpen(true);
-        }
-        if (r.value !== resolvedMap.target && typeof window !== "undefined" && window.history?.replaceState) {
-          const canonicalHash = appendLang(routeHash.map(resolvedMap.target));
-          if (window.location.hash !== canonicalHash) {
-            window.history.replaceState(null, "", canonicalHash);
-          }
-        }
-      } else {
-        setViewMode("archive");
-        setVenueSubMode("venues");
-        setVenueSortMode("map");
-        setSelMapPrefecture(null);
-        if (typeof window !== "undefined" && window.innerWidth < 640) {
-          setIsFilterDrawerOpen(true);
-        }
-        if (r.value && typeof window !== "undefined" && window.history?.replaceState) {
-          const canonicalHash = appendLang(routeHash.map(null));
-          if (window.location.hash !== canonicalHash) {
-            window.history.replaceState(null, "", canonicalHash);
-          }
+      setVenueSubMode(resolved.venueSubMode);
+      if (resolved.venueSortMode) setVenueSortMode(resolved.venueSortMode);
+      setSelMapPrefecture(resolved.selMapPrefecture ?? null);
+      if (
+        resolved.openMobileDrawer &&
+        typeof window !== "undefined" &&
+        window.innerWidth < 640
+      ) {
+        setIsFilterDrawerOpen(true);
+      }
+      if (
+        resolved.canonicalHash &&
+        typeof window !== "undefined" &&
+        window.history?.replaceState
+      ) {
+        const canonicalHash = appendLang(resolved.canonicalHash);
+        if (window.location.hash !== canonicalHash) {
+          window.history.replaceState(null, "", canonicalHash);
         }
       }
     }
@@ -407,70 +270,19 @@ export function useArchiveRoute({
 
   useEffect(() => {
     const onHash = () => {
-      const rawHash = window.location.hash;
-      const r =
-        parseRoute(rawHash) ||
-        parseRoute(window.location.pathname);
-      if (!r && (!rawHash || rawHash === "#" || rawHash === "#/")) {
-        setViewMode("landing");
-        window.scrollTo({ top: 0, behavior: "instant" });
-        return;
-      }
-      if (rawHash === "#/archive") {
-        setViewMode("archive");
-        return;
-      }
-      if (rawHash.startsWith("#/tickets") || r?.kind === "tickets") {
-        setViewMode("tickets");
-        setIsFilterDrawerOpen(false);
-        return;
-      }
-      if (r) {
-        if (r.kind === "tour" && !unitData.get(r.value)) {
-          setViewMode("landing");
-          window.location.hash = appendLang("#/");
-          window.scrollTo({ top: 0, behavior: "instant" });
-          return;
-        }
-        if (r.kind === "show" && !unitIdByShowId.has(r.value)) {
-          setViewMode("landing");
-          window.location.hash = appendLang("#/");
-          window.scrollTo({ top: 0, behavior: "instant" });
-          return;
-        }
-        if (r.kind === "song" && !allUsedSongs.some((s) => s.id === r.value)) {
-          setViewMode("landing");
-          window.location.hash = appendLang("#/");
-          window.scrollTo({ top: 0, behavior: "instant" });
-          return;
-        }
-        if (r.kind === "venue" && !resolveVenueKey(r.value, allVenues)) {
-          setViewMode("landing");
-          window.location.hash = appendLang("#/");
-          window.scrollTo({ top: 0, behavior: "instant" });
-          return;
-        }
-        if (r.kind === "map" && !resolveMapTarget(r.value)) {
-          setViewMode("landing");
-          window.location.hash = appendLang("#/");
-          window.scrollTo({ top: 0, behavior: "instant" });
-          return;
-        }
-        setViewMode("archive");
-        applyRoute(r);
-      } else {
-        setViewMode("landing");
-        window.location.hash = appendLang("#/");
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
+      const resolved = resolveRoute(
+        window.location.hash,
+        window.location.pathname,
+        routeIndexes
+      );
+      applyResolvedRoute(resolved, { isHashChange: true });
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [unitData, unitIdByShowId, allUsedSongs, allVenues]);
 
   useEffect(() => {
-    const rawHash = window.location.hash;
-    const r = parseRoute(rawHash);
+    const r = parseRoute(window.location.hash);
     if (r && r.kind === "tour") {
       const uEntry = unitData.get(r.value);
       if (uEntry && !uEntry.isTour) {
@@ -483,71 +295,20 @@ export function useArchiveRoute({
     }
   }, [unitData]);
 
-  // Close drawer or mobile search modal on Escape
+  // Close filter drawer on Escape
   useEffect(() => {
+    if (!isFilterDrawerOpen) return;
     const onKeyDown = (e) => {
-      if (e.key === "Escape") {
-        if (isMobileSearchOpen) {
-          setIsMobileSearchOpen(false);
-          setQ("");
-        } else if (isFilterDrawerOpen) {
-          handleCancelDrawer();
-        }
-      }
+      if (e.key === "Escape") handleCancelDrawer();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isFilterDrawerOpen, isMobileSearchOpen]);
-
-  // Mobile Spotlight Modal: visualViewport height & position tracking (virtual keyboard avoidance)
-  const [visualViewportStyle, setVisualViewportStyle] = useState({
-    height: "100dvh",
-    top: 0,
-  });
-
-  useEffect(() => {
-    if (!isMobileSearchOpen) return;
-
-    const updateViewport = () => {
-      if (window.visualViewport) {
-        setVisualViewportStyle({
-          height: `${window.visualViewport.height}px`,
-          top: `${window.visualViewport.offsetTop}px`,
-        });
-      } else {
-        setVisualViewportStyle({
-          height: `${window.innerHeight}px`,
-          top: 0,
-        });
-      }
-    };
-
-    updateViewport();
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", updateViewport);
-      window.visualViewport.addEventListener("scroll", updateViewport);
-      return () => {
-        document.body.style.overflow = prevOverflow;
-        window.visualViewport.removeEventListener("resize", updateViewport);
-        window.visualViewport.removeEventListener("scroll", updateViewport);
-      };
-    } else {
-      window.addEventListener("resize", updateViewport);
-      return () => {
-        document.body.style.overflow = prevOverflow;
-        window.removeEventListener("resize", updateViewport);
-      };
-    }
-  }, [isMobileSearchOpen]);
+  }, [isFilterDrawerOpen]);
 
   const go = (hash) => {
     setViewMode("archive");
     const targetHash = appendLang(hash);
-    applyRoute(parseRoute(targetHash));
+    applyResolvedRoute(resolveRoute(targetHash, "", routeIndexes));
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     }
@@ -825,6 +586,5 @@ export function useArchiveRoute({
     handleSelectJourney: handleSelectMapJourney,
     handleReturnArchive,
     appendLang,
-    visualViewportStyle,
   };
 }

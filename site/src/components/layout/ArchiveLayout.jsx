@@ -23,6 +23,62 @@ import {
   ScrollIcon,
 } from "../common/ArchivalIcons.jsx";
 
+function CollapsibleNavigator({
+  isOpen,
+  onToggle,
+  icon: Icon,
+  expandTitle,
+  expandedTitle,
+  collapseTitle,
+  collapsedSummary,
+  children,
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="hidden sm:block">
+      {!isOpen ? (
+        <button
+          type="button"
+          onClick={onToggle}
+          className="w-full group flex items-center justify-between gap-3 rounded-[6px] border-[1.5px] border-ink bg-card px-4 py-2.5 text-left shadow-xs hover:border-pool hover:shadow-sm active:bg-paper cursor-pointer transition-all motion-reduce:transition-none"
+          title={expandTitle}
+          aria-expanded={false}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Icon className="w-4 h-4 shrink-0 text-ink" />
+            <div className="min-w-0 flex items-baseline gap-2 font-mono text-[12px]">
+              {collapsedSummary}
+            </div>
+          </div>
+          <span className="shrink-0 rounded bg-band px-3 py-1 font-mono text-[11px] font-extrabold text-band-ink border border-ink/40 shadow-2xs group-hover:bg-tape transition-colors">
+            {t("navigators.drawer.changeFilter", "變更篩選 ▾")}
+          </span>
+        </button>
+      ) : (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span>{expandedTitle}</span>
+            </span>
+            <button
+              type="button"
+              onClick={onToggle}
+              className="inline-flex items-center gap-1 rounded bg-paper hover:bg-tape-tint px-2.5 py-1 font-mono text-[11px] font-bold text-ink border border-line-soft hover:border-ink transition-colors cursor-pointer shadow-2xs"
+              title={collapseTitle}
+              aria-expanded={true}
+            >
+              <span>{t("navigators.drawer.collapseFilter", "收合篩選器")}</span>
+              <span aria-hidden="true">▴</span>
+            </button>
+          </div>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ArchiveLayout({
   filterState,
   routeState,
@@ -79,7 +135,6 @@ export function ArchiveLayout({
     handleSelectRanking,
     handleSelectJourney,
     handleSelectReleases,
-    visualViewportStyle,
   } = routeState;
 
   const current = unitData.get(selUnitId);
@@ -236,59 +291,33 @@ export function ArchiveLayout({
           {tab === "show" && (
             <div className="flex flex-col gap-4">
               {/* Desktop Navigator (Collapsible) */}
-              <div className="hidden sm:block">
-                {!isDesktopNavOpen ? (
-                  <button
-                    type="button"
-                    onClick={toggleDesktopNav}
-                    className="w-full group flex items-center justify-between gap-3 rounded-[6px] border-[1.5px] border-ink bg-card px-4 py-2.5 text-left shadow-xs hover:border-pool hover:shadow-sm active:bg-paper cursor-pointer transition-all motion-reduce:transition-none"
-                    title={t("navigators.drawer.expandFilterTitle", "點擊展開演出場次篩選器")}
-                    aria-expanded={false}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <TicketIcon className="w-4 h-4 shrink-0 text-ink" />
-                      <div className="min-w-0 flex items-baseline gap-2 font-mono text-[12px]">
-                        <span className="font-bold text-ink truncate">
-                          {t(`categories.${filterState.selCategory}`, filterState.selCategory)} · {filterState.selYear} · {current?.unit ? shortUnitTitle(current.unit) : ""}
-                        </span>
-                        {showSubMode === "tour" && current?.isTour ? (
-                          <span className="text-band font-bold shrink-0 inline-flex items-center gap-1">
-                            <ScrollIcon className="w-3.5 h-3.5 shrink-0" />
-                            <span>（{t("slips.modeTour", "巡演總覽")} · {t("slips.totalShows", `全 ${current.shows?.length || 0} 場`).replace("{count}", current.shows?.length || 0)}）</span>
-                          </span>
-                        ) : currentShowObj ? (
-                          <span className="text-muted shrink-0">
-                            （{currentShowObj.date.slice(5)} {formatShowPlace(currentShowObj, t)}）
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded bg-band px-3 py-1 font-mono text-[11px] font-extrabold text-band-ink border border-ink/40 shadow-2xs group-hover:bg-tape transition-colors">
-                      {t("navigators.drawer.changeFilter", "變更篩選 ▾")}
+              <CollapsibleNavigator
+                isOpen={isDesktopNavOpen}
+                onToggle={toggleDesktopNav}
+                icon={TicketIcon}
+                expandTitle={t("navigators.drawer.expandFilterTitle", "點擊展開演出場次篩選器")}
+                expandedTitle={t("navigators.drawer.showFilterTitle", "演出場次篩選器")}
+                collapseTitle={t("navigators.drawer.collapseFilter", "收合篩選器")}
+                collapsedSummary={
+                  <>
+                    <span className="font-bold text-ink truncate">
+                      {t(`categories.${filterState.selCategory}`, filterState.selCategory)} · {filterState.selYear} · {current?.unit ? shortUnitTitle(current.unit) : ""}
                     </span>
-                  </button>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-                        <TicketIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{t("navigators.drawer.showFilterTitle", "演出場次篩選器")}</span>
+                    {showSubMode === "tour" && current?.isTour ? (
+                      <span className="text-band font-bold shrink-0 inline-flex items-center gap-1">
+                        <ScrollIcon className="w-3.5 h-3.5 shrink-0" />
+                        <span>（{t("slips.modeTour", "巡演總覽")} · {t("slips.totalShows", `全 ${current.shows?.length || 0} 場`).replace("{count}", current.shows?.length || 0)}）</span>
                       </span>
-                      <button
-                        type="button"
-                        onClick={toggleDesktopNav}
-                        className="inline-flex items-center gap-1 rounded bg-paper hover:bg-tape-tint px-2.5 py-1 font-mono text-[11px] font-bold text-ink border border-line-soft hover:border-ink transition-colors cursor-pointer shadow-2xs"
-                        title={t("navigators.drawer.collapseFilter", "收合篩選器")}
-                        aria-expanded={true}
-                      >
-                        <span>{t("navigators.drawer.collapseFilter", "收合篩選器")}</span>
-                        <span aria-hidden="true">▴</span>
-                      </button>
-                    </div>
-                    {renderShowNavigator(false)}
-                  </div>
-                )}
-              </div>
+                    ) : currentShowObj ? (
+                      <span className="text-muted shrink-0">
+                        （{currentShowObj.date.slice(5)} {formatShowPlace(currentShowObj, t)}）
+                      </span>
+                    ) : null}
+                  </>
+                }
+              >
+                {renderShowNavigator(false)}
+              </CollapsibleNavigator>
 
               {/* Setlist Slip Receipt */}
               <section ref={slipRef} className="mt-4 scroll-mt-14">
@@ -319,57 +348,31 @@ export function ArchiveLayout({
           {tab === "song" && (
             <div className="flex flex-col gap-4">
               {/* Desktop Navigator (Collapsible) */}
-              <div className="hidden sm:block">
-                {!isDesktopNavOpen ? (
-                  <button
-                    type="button"
-                    onClick={toggleDesktopNav}
-                    className="w-full group flex items-center justify-between gap-3 rounded-[6px] border-[1.5px] border-ink bg-card px-4 py-2.5 text-left shadow-xs hover:border-pool hover:shadow-sm active:bg-paper cursor-pointer transition-all motion-reduce:transition-none"
-                    title={t("layout.songFilterExpandTitle", "點擊展開歌曲檔案篩選器")}
-                    aria-expanded={false}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <MusicNoteIcon className="w-4 h-4 shrink-0 text-ink" />
-                      <div className="min-w-0 flex items-baseline gap-2 font-mono text-[12px]">
-                        <span className="font-bold text-ink truncate">
-                          《{currentSongObj?.title || selSong}》
-                        </span>
-                        {currentSongObj?.album && (
-                          <span className="text-muted truncate">
-                            · {currentSongObj.album}
-                          </span>
-                        )}
-                        <span className="text-muted shrink-0 tabular-nums">
-                          · {t("layout.songPlayedTotal", "累積出演 {count} 場", { count: (trackShows.get(trackKey("song", selSong)) ?? []).length })}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded bg-band px-3 py-1 font-mono text-[11px] font-extrabold text-band-ink border border-ink/40 shadow-2xs group-hover:bg-tape transition-colors">
-                      {t("navigators.drawer.changeFilter", "變更篩選 ▾")}
+              <CollapsibleNavigator
+                isOpen={isDesktopNavOpen}
+                onToggle={toggleDesktopNav}
+                icon={MusicNoteIcon}
+                expandTitle={t("layout.songFilterExpandTitle", "點擊展開歌曲檔案篩選器")}
+                expandedTitle={t("layout.songFilterTitle", "歌曲檔案篩選器")}
+                collapseTitle={t("layout.collapseSongFilterTitle", "收合篩選器以專注查看下方歌曲檔案小卡")}
+                collapsedSummary={
+                  <>
+                    <span className="font-bold text-ink truncate">
+                      《{currentSongObj?.title || selSong}》
                     </span>
-                  </button>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-                        <MusicNoteIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{t("layout.songFilterTitle", "歌曲檔案篩選器")}</span>
+                    {currentSongObj?.album && (
+                      <span className="text-muted truncate">
+                        · {currentSongObj.album}
                       </span>
-                      <button
-                        type="button"
-                        onClick={toggleDesktopNav}
-                        className="inline-flex items-center gap-1 rounded bg-paper hover:bg-tape-tint px-2.5 py-1 font-mono text-[11px] font-bold text-ink border border-line-soft hover:border-ink transition-colors cursor-pointer shadow-2xs"
-                        title={t("layout.collapseSongFilterTitle", "收合篩選器以專注查看下方歌曲檔案小卡")}
-                        aria-expanded={true}
-                      >
-                        <span>{t("navigators.drawer.collapseFilter", "收合篩選器")}</span>
-                        <span aria-hidden="true">▴</span>
-                      </button>
-                    </div>
-                    {renderSongNavigator(false)}
-                  </div>
-                )}
-              </div>
+                    )}
+                    <span className="text-muted shrink-0 tabular-nums">
+                      · {t("layout.songPlayedTotal", "累積出演 {count} 場", { count: (trackShows.get(trackKey("song", selSong)) ?? []).length })}
+                    </span>
+                  </>
+                }
+              >
+                {renderSongNavigator(false)}
+              </CollapsibleNavigator>
 
               {/* Song Slip Receipt */}
               <section ref={slipRef} className="mt-4 scroll-mt-14">
@@ -390,57 +393,31 @@ export function ArchiveLayout({
           {tab === "venue" && (
             <div className="flex flex-col gap-4">
               {/* Desktop Venue Navigator (Collapsible, hidden on mobile) */}
-              <div className="hidden sm:block">
-                {!isDesktopNavOpen ? (
-                  <button
-                    type="button"
-                    onClick={toggleDesktopNav}
-                    className="w-full group flex items-center justify-between gap-3 rounded-[6px] border-[1.5px] border-ink bg-card px-4 py-2.5 text-left shadow-xs hover:border-pool hover:shadow-sm active:bg-paper cursor-pointer transition-all motion-reduce:transition-none"
-                    title={t("layout.venueFilterExpandTitle", "點擊展開演出場館篩選器")}
-                    aria-expanded={false}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <VenuePinIcon className="w-4 h-4 shrink-0 text-ink" />
-                      <div className="min-w-0 flex items-baseline gap-2 font-mono text-[12px]">
-                        <span className="font-bold text-ink truncate">
-                          {selVenue}
-                        </span>
-                        {currentVenueObj?.city && (
-                          <span className="text-muted truncate">
-                            · {currentVenueObj.prefecture ? `${t("prefectures." + currentVenueObj.prefecture, currentVenueObj.prefecture)} ` : ""}{t("cities." + currentVenueObj.city, currentVenueObj.city)}
-                          </span>
-                        )}
-                        <span className="text-muted shrink-0 tabular-nums">
-                          · {t("layout.venuePlayedTotal", "舉辦過 {count} 場演出", { count: currentVenueObj?.shows?.length ?? 0 })}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded bg-band px-3 py-1 font-mono text-[11px] font-extrabold text-band-ink border border-ink/40 shadow-2xs group-hover:bg-tape transition-colors">
-                      {t("navigators.drawer.changeFilter", "變更篩選 ▾")}
+              <CollapsibleNavigator
+                isOpen={isDesktopNavOpen}
+                onToggle={toggleDesktopNav}
+                icon={VenuePinIcon}
+                expandTitle={t("layout.venueFilterExpandTitle", "點擊展開演出場館篩選器")}
+                expandedTitle={t("navigators.drawer.venueFilterTitle", "演出場館篩選器")}
+                collapseTitle={t("navigators.drawer.collapseFilter", "收合篩選器")}
+                collapsedSummary={
+                  <>
+                    <span className="font-bold text-ink truncate">
+                      {selVenue}
                     </span>
-                  </button>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-                        <VenuePinIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{t("navigators.drawer.venueFilterTitle", "演出場館篩選器")}</span>
+                    {currentVenueObj?.city && (
+                      <span className="text-muted truncate">
+                        · {currentVenueObj.prefecture ? `${t("prefectures." + currentVenueObj.prefecture, currentVenueObj.prefecture)} ` : ""}{t("cities." + currentVenueObj.city, currentVenueObj.city)}
                       </span>
-                      <button
-                        type="button"
-                        onClick={toggleDesktopNav}
-                        className="inline-flex items-center gap-1 rounded bg-paper hover:bg-tape-tint px-2.5 py-1 font-mono text-[11px] font-bold text-ink border border-line-soft hover:border-ink transition-colors cursor-pointer shadow-2xs"
-                        title={t("navigators.drawer.collapseFilter", "收合篩選器")}
-                        aria-expanded={true}
-                      >
-                        <span>{t("navigators.drawer.collapseFilter", "收合篩選器")}</span>
-                        <span aria-hidden="true">▴</span>
-                      </button>
-                    </div>
-                    {renderVenueNavigator(false)}
-                  </div>
-                )}
-              </div>
+                    )}
+                    <span className="text-muted shrink-0 tabular-nums">
+                      · {t("layout.venuePlayedTotal", "舉辦過 {count} 場演出", { count: currentVenueObj?.shows?.length ?? 0 })}
+                    </span>
+                  </>
+                }
+              >
+                {renderVenueNavigator(false)}
+              </CollapsibleNavigator>
 
               {/* Venue Slip Receipt */}
               <section ref={slipRef} className="mt-4 scroll-mt-14">
@@ -497,7 +474,6 @@ export function ArchiveLayout({
       {/* Mobile Search Spotlight Modal */}
       <MobileSearchModal
         isOpen={isMobileSearchOpen}
-        visualViewportStyle={visualViewportStyle}
         q={q}
         setQ={setQ}
         allUsedSongs={allUsedSongs}
