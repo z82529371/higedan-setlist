@@ -1,8 +1,8 @@
 import { useState, useMemo } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
-import { buildPrefectureMapStats, buildJourneySequence } from "../../lib/venue-map.js";
-import { venueProfiles, venueProfilesByCanonical } from "../../lib/locales/venues.js";
-import { VenueMapCanvas } from "../VenueMapCanvas.jsx";
+import { buildPrefectureMapStats } from "../../lib/venue-map.js";
+import { venueProfiles } from "../../lib/locales/venues.js";
+import { JourneyRouteMap } from "../map/JourneyRouteMap.jsx";
 import { RouteIcon, VenuePinIcon } from "../common/ArchivalIcons.jsx";
 
 /**
@@ -47,17 +47,7 @@ export function TicketBookFootprintMap({
       .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   }, [attendedShows]);
 
-  // 2. Build chronological journey sequence for personal concert trajectory
-  const fanJourney = useMemo(() => {
-    if (physicalShows.length === 0) return null;
-    const seq = buildJourneySequence(physicalShows, venueProfilesByCanonical, { includeTvBroadcasts: false });
-    if (seq) {
-      seq.isPersonal = true;
-    }
-    return seq;
-  }, [physicalShows]);
-
-  // 3. Build venue appearances map for lighting up visited prefectures
+  // 2. Build venue appearances map for lighting up visited prefectures
   const fanVenueShows = useMemo(() => {
     const map = new Map();
     for (const s of physicalShows) {
@@ -175,14 +165,12 @@ export function TicketBookFootprintMap({
         <div className="space-y-2">
           {/* Map Canvas Frame */}
           <div className="rounded-[4px] border border-ink/20 overflow-hidden bg-card">
-            <VenueMapCanvas
-              mode="journey"
-              journey={fanJourney}
+            <JourneyRouteMap
+              rawShows={physicalShows}
               isPersonal={true}
               globalVenueShows={fanVenueShows}
               allVenues={effectiveVenuesList}
               onSelectShow={onSelectShow}
-              tourSequence={fanJourney?.transitions || []}
               playbackOptions={{ initialProgress: "end" }}
             />
           </div>

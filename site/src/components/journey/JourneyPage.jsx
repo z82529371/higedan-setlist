@@ -7,7 +7,7 @@ import {
 } from "../../lib/domain.js";
 import { buildJourneySequence } from "../../lib/venue-map.js";
 import { venueProfilesByCanonical } from "../../lib/locales/venues.js";
-import { VenueMapCanvas } from "../VenueMapCanvas.jsx";
+import { JourneyRouteMap } from "../map/JourneyRouteMap.jsx";
 import { BrandPageHeader } from "../common/BrandPageHeader.jsx";
 import { TicketPerforationDivider } from "../slips/TicketCommon.jsx";
 import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
@@ -214,8 +214,7 @@ export function JourneyPage({
 
           {/* Interactive Map & Docked Playback Controls */}
           <div className="mt-4 space-y-3" data-testid="career-journey-panel">
-            <VenueMapCanvas
-              mode="journey"
+            <JourneyRouteMap
               allVenues={allVenues}
               globalVenueShows={globalVenueShows}
               journey={activeJourney}

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { buildJourneySequence } from "../../lib/venue-map.js";
 import { venueProfilesByCanonical } from "../../lib/locales/venues.js";
-import { VenueMapCanvas } from "../VenueMapCanvas.jsx";
+import { JourneyRouteMap } from "../map/JourneyRouteMap.jsx";
 
 /**
  * Tour Journey Route Map Panel (ADR-0124, Issue #54).
@@ -81,16 +81,10 @@ export function TourJourneyMapPanel({
 
       {/* Map Canvas */}
       <div className="rounded-[4px] border border-ink/20 overflow-hidden bg-card">
-        <VenueMapCanvas
-          mode="journey"
+        <JourneyRouteMap
           journey={tourJourney}
           globalVenueShows={tourVenueShows}
           onSelectShow={onSelectShow}
-          tourSequence={tourJourney.transitions}
-          animalAnimationProps={{
-            stops: tourJourney.stops,
-            transitions: tourJourney.transitions,
-          }}
         />
       </div>
     </div>

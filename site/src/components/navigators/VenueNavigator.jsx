@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { PaginationPills } from "./PaginationPills.jsx";
-import { VenueMapCanvas } from "../VenueMapCanvas.jsx";
+import { VenueExplorerMap } from "../map/VenueExplorerMap.jsx";
 import { useI18n } from "../../lib/i18n.jsx";
 import { VenuePinIcon, RouteIcon, ChartBarsIcon, StageIcon } from "../common/ArchivalIcons.jsx";
 
@@ -195,8 +195,7 @@ export function VenueNavigator({
               </button>
             </div>
           )}
-          <VenueMapCanvas
-            mode="venues"
+          <VenueExplorerMap
             allVenues={allVenues}
             globalVenueShows={globalVenueShows}
             selectedPrefecture={selMapPrefecture}
