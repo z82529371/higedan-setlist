@@ -1,11 +1,12 @@
-import { useState, useMemo, useEffect } from "react";
+import { useMemo } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
 import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
 import { getKindArray } from "../../lib/kind.js";
 import { songTitle, showDate, formatShowTime } from "../../lib/domain.js";
 import { routeHash } from "../../lib/track.js";
 import { localeHref } from "../../lib/routes.js";
-import { CATEGORY_ORDER, songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
+import { songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
+import { useUnitGroupedAppearances } from "../../hooks/useUnitGroupedAppearances.js";
 import { useTicketBook } from "../../lib/ticket-book.js";
 import { CalendarIcon, VenuePinIcon, SearchIcon, ExternalLinkIcon, TicketIcon } from "../common/ArchivalIcons.jsx";
 
@@ -184,102 +185,25 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
       }));
   }, [venueShows, unitData]);
 
-  // Category Counts & Available Types
-  const typeCounts = useMemo(() => {
-    const counts = new Map();
-    for (const app of venueShows) {
-      const t = app.unitType || "其他";
-      counts.set(t, (counts.get(t) || 0) + 1);
-    }
-    return counts;
-  }, [venueShows]);
-
-  const availableTypes = useMemo(() => {
-    const types = CATEGORY_ORDER.filter((t) => typeCounts.has(t));
-    for (const t of typeCounts.keys()) {
-      if (!types.includes(t)) types.push(t);
-    }
-    return types;
-  }, [typeCounts]);
-
-  const [selectedType, setSelectedType] = useState(() => availableTypes[0] ?? "巡演專場");
-
-  useEffect(() => {
-    if (availableTypes.length > 0) {
-      setSelectedType(availableTypes[0]);
-    }
-  }, [venueName]);
-
-  useEffect(() => {
-    if (availableTypes.length > 0 && !availableTypes.includes(selectedType)) {
-      setSelectedType(availableTypes[0]);
-    }
-  }, [availableTypes, selectedType]);
-
-  const effectiveType = availableTypes.includes(selectedType)
-    ? selectedType
-    : availableTypes[0];
-
-  const filteredVenueShows = useMemo(() => {
-    if (!effectiveType) return venueShows;
-    return venueShows.filter(
-      (app) => (app.unitType || "其他") === effectiveType
-    );
-  }, [venueShows, effectiveType]);
-
-  // Group by Unit
-  const groupedByUnit = useMemo(() => {
-    const groupMap = new Map();
-    for (const app of filteredVenueShows) {
-      if (!groupMap.has(app.unitId)) {
-        groupMap.set(app.unitId, {
-          unitId: app.unitId,
-          unitTitle: app.unitTitle,
-          unitType: app.unitType,
-          earliestDate: app.show?.date ?? "9999-12-31",
-          items: [],
-        });
-      }
-      groupMap.get(app.unitId).items.push(app);
-    }
-    return Array.from(groupMap.values()).sort((a, b) =>
-      b.earliestDate.localeCompare(a.earliestDate)
-    );
-  }, [filteredVenueShows]);
-
-  const [collapsedMap, setCollapsedMap] = useState(() => new Map());
-
-  useEffect(() => {
-    const initial = new Map();
-    groupedByUnit.forEach((g) => {
-      if (g.items.length > 2) {
-        initial.set(g.unitId, true);
-      }
-    });
-    setCollapsedMap(initial);
-  }, [venueName, effectiveType, groupedByUnit]);
-
-  const toggleUnit = (unitId) => {
-    setCollapsedMap((prev) => new Map(prev).set(unitId, !prev.get(unitId)));
-  };
-
-  const expandAll = () => {
-    setCollapsedMap((prev) => {
-      const next = new Map(prev);
-      for (const g of groupedByUnit) if (g.items.length > 1) next.set(g.unitId, false);
-      return next;
-    });
-  };
-
-  const collapseAll = () => {
-    setCollapsedMap((prev) => {
-      const next = new Map(prev);
-      for (const g of groupedByUnit) if (g.items.length > 1) next.set(g.unitId, true);
-      return next;
-    });
-  };
-
-  const hasCollapsible = groupedByUnit.some((g) => g.items.length > 1);
+  const {
+    typeCounts,
+    availableTypes,
+    setSelectedType,
+    effectiveType,
+    groupedByUnit,
+    collapsedMap,
+    toggleUnit,
+    expandAll,
+    collapseAll,
+    hasCollapsible,
+  } = useUnitGroupedAppearances({
+    items: venueShows,
+    entityKey: venueName,
+    resetTypeOnEntityChange: true,
+    collapseThreshold: 2,
+    expandAllThreshold: 1,
+    groupByMapSortByDate: true,
+  });
 
   if (!venueName) {
     return (

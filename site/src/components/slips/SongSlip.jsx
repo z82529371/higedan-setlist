@@ -1,11 +1,12 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
 import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
 import { visibleBadges } from "../../lib/kind.js";
 import { songTitle, songAlias, songUnreleased, showDate, getSongAlbum, songLiveFansId } from "../../lib/domain.js";
 import { trackKey, routeHash } from "../../lib/track.js";
 import { localeHref } from "../../lib/routes.js";
-import { CATEGORY_ORDER, songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
+import { songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
+import { useUnitGroupedAppearances } from "../../hooks/useUnitGroupedAppearances.js";
 import { SongMediaStage } from "./SongMediaStage.jsx";
 import { SpotifyAudioStage } from "./SpotifyAudioStage.jsx";
 import { AlbumJacketCard } from "./AlbumJacketCard.jsx";
@@ -133,83 +134,35 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
 
   const hasSpecials = specialVersionCounts.total > 0;
 
-  const typeCounts = useMemo(() => {
-    const counts = new Map();
-    for (const app of appearances) {
-      const t = app.unitType || "其他";
-      counts.set(t, (counts.get(t) || 0) + 1);
-    }
-    return counts;
-  }, [appearances]);
-
-  const availableTypes = useMemo(() => {
-    const types = CATEGORY_ORDER.filter((t) => typeCounts.has(t));
-    for (const t of typeCounts.keys()) {
-      if (!types.includes(t)) types.push(t);
-    }
-    return types;
-  }, [typeCounts]);
-
-  const [selectedType, setSelectedType] = useState(() => availableTypes[0] ?? "巡演專場");
-
-  useEffect(() => {
-    if (availableTypes.length > 0 && !availableTypes.includes(selectedType)) {
-      setSelectedType(availableTypes[0]);
-    }
-  }, [availableTypes, selectedType]);
-
-  const effectiveType = availableTypes.includes(selectedType)
-    ? selectedType
-    : availableTypes[0];
-
-  const filteredAppearances = useMemo(() => {
-    if (onlySpecial) {
-      return appearances.filter((app) => {
-        const kind = app.item?.kind ?? "";
-        return (
-          kind.includes("satoshi-solo") ||
-          kind.includes("request") ||
-          kind.includes("premiere")
-        );
-      });
-    }
-    if (!effectiveType) return appearances;
-    return appearances.filter(
-      (app) => (app.unitType || "其他") === effectiveType
+  const specialFilter = useCallback((app) => {
+    const kind = app.item?.kind ?? "";
+    return (
+      kind.includes("satoshi-solo") ||
+      kind.includes("request") ||
+      kind.includes("premiere")
     );
-  }, [appearances, effectiveType, onlySpecial]);
+  }, []);
 
   const COLLAPSIBLE_THRESHOLD = 3;
 
-  const groupedByUnit = useMemo(() => {
-    const groups = [];
-    let current = null;
-    for (const app of filteredAppearances) {
-      if (!current || current.unitId !== app.unitId) {
-        current = {
-          unitId: app.unitId,
-          unitTitle: app.unitTitle,
-          unitType: app.unitType,
-          items: [],
-        };
-        groups.push(current);
-      }
-      current.items.push(app);
-    }
-    return groups;
-  }, [filteredAppearances]);
-
-  const [collapsedMap, setCollapsedMap] = useState(() => new Map());
-
-  useEffect(() => {
-    const initial = new Map();
-    groupedByUnit.forEach((g) => {
-      if (g.items.length > COLLAPSIBLE_THRESHOLD) {
-        initial.set(g.unitId, true);
-      }
-    });
-    setCollapsedMap(initial);
-  }, [songId, effectiveType, onlySpecial, groupedByUnit]);
+  const {
+    typeCounts,
+    availableTypes,
+    setSelectedType,
+    effectiveType,
+    groupedByUnit,
+    collapsedMap,
+    toggleUnit,
+    expandAll,
+    collapseAll,
+    hasCollapsible,
+  } = useUnitGroupedAppearances({
+    items: appearances,
+    entityKey: songId,
+    collapseThreshold: COLLAPSIBLE_THRESHOLD,
+    expandAllThreshold: COLLAPSIBLE_THRESHOLD,
+    customFilter: onlySpecial ? specialFilter : null,
+  });
 
   if (!songId) {
     return (
@@ -221,30 +174,6 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
       </div>
     );
   }
-
-  const toggleUnit = (unitId) => {
-    setCollapsedMap((prev) => new Map(prev).set(unitId, !prev.get(unitId)));
-  };
-
-  const expandAll = () => {
-    setCollapsedMap((prev) => {
-      const next = new Map(prev);
-      for (const g of groupedByUnit) if (g.items.length > COLLAPSIBLE_THRESHOLD) next.set(g.unitId, false);
-      return next;
-    });
-  };
-
-  const collapseAll = () => {
-    setCollapsedMap((prev) => {
-      const next = new Map(prev);
-      for (const g of groupedByUnit) if (g.items.length > COLLAPSIBLE_THRESHOLD) next.set(g.unitId, true);
-      return next;
-    });
-  };
-
-  const hasCollapsible = groupedByUnit.some(
-    (g) => g.items.length > COLLAPSIBLE_THRESHOLD
-  );
 
   const albumName = getSongAlbum({ id: songId });
   const provenance = getSongReleaseProvenance(songId, locale);

@@ -121,6 +121,7 @@ export function computeTicketBookMilestones({
       earliestShow: null,
       latestShow: null,
       attendedShowsList: [],
+      enrichedShows: [],
       albumGroups,
       songChecklist: albumGroups,
     };
@@ -132,6 +133,7 @@ export function computeTicketBookMilestones({
   const unlockedSongIds = new Set();
   const songPlayCounts = {};
   const validShows = [];
+  const enrichedShows = [];
 
   for (const entry of attendedShows) {
     const key = entry?.showKey;
@@ -176,7 +178,23 @@ export function computeTicketBookMilestones({
 
     // 5. Track songs from show setlist
     const items =
-      unitEntry?.full?.get ? unitEntry.full.get(key) : Array.isArray(show?.setlist) ? show.setlist : null;
+      unitEntry?.full?.get ? unitEntry.full.get(key) : unitEntry?.full?.[key] || (Array.isArray(show?.setlist) ? show.setlist : null);
+
+    const enrichedDate = effectiveDate || "9999-99-99";
+    const yearMatch = enrichedDate.match(/^(\d{4})/);
+    enrichedShows.push({
+      entry,
+      show,
+      unit,
+      setlist: Array.isArray(items) ? items : [],
+      date: enrichedDate,
+      year: yearMatch ? yearMatch[1] : null,
+      title: unit?.title || show?.title || key,
+      shortTitle: unit ? shortUnitTitle(unit) : show?.title || key,
+      venue: show?.venue?.name || show?.venue || "",
+      city: show?.venue?.city || show?.city || "",
+      prefecture: show?.venue?.prefecture || show?.prefecture || "",
+    });
 
     if (items && Array.isArray(items)) {
       for (const item of items) {
@@ -227,6 +245,8 @@ export function computeTicketBookMilestones({
     return a.showKey.localeCompare(b.showKey);
   });
 
+  enrichedShows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
   const earliestShow = validShows.length > 0 ? validShows[0] : null;
   const latestShow = validShows.length > 0 ? validShows[validShows.length - 1] : null;
 
@@ -244,6 +264,7 @@ export function computeTicketBookMilestones({
     earliestShow,
     latestShow,
     attendedShowsList: validShows,
+    enrichedShows,
     albumGroups,
     songChecklist: albumGroups,
   };

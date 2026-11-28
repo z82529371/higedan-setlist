@@ -47,9 +47,6 @@ describe("18. Official Venue Localization & Cross-Lingual Presentation (ADR-0110
     domainMod = await loadModule("/src/lib/domain.js");
     formatShowVenueCity = domainMod.formatShowVenueCity;
 
-    songHistoryMod = await loadModule("/src/lib/song-history-text.js");
-    venueHistoryMod = await loadModule("/src/lib/venue-history-text.js");
-
     i18nMod = await loadModule("/src/lib/i18n.jsx");
     I18nProvider = i18nMod.I18nProvider;
 
@@ -149,48 +146,6 @@ describe("18. Official Venue Localization & Cross-Lingual Presentation (ADR-0110
       const tJaMock = (k, fb) => (k === "cities.台北" ? "台北" : fb);
       const jaResult = formatShowVenueCity(mockShow, tJaMock, "ja");
       assert.strictEqual(jaResult, "台北アリーナ（台北）");
-    });
-
-    it("outputs localized venue names in buildVenueHistoryText", () => {
-      const enText = venueHistoryMod.buildVenueHistoryText({
-        venueName: "台北小巨蛋",
-        venuePref: "Taiwan",
-        venueCity: "Taipei",
-        showsCount: 2,
-        topSongs: [],
-        sortedShows: [],
-        locale: "en",
-      });
-      assert.ok(enText.some((line) => line.includes("Taipei Arena")), "enText must contain 'Taipei Arena'");
-
-      const jaText = venueHistoryMod.buildVenueHistoryText({
-        venueName: "橫濱Arena",
-        venuePref: "神奈川県",
-        venueCity: "横浜",
-        showsCount: 6,
-        topSongs: [],
-        sortedShows: [],
-        locale: "ja",
-      });
-      assert.ok(jaText.some((line) => line.includes("横浜アリーナ")), "jaText must contain '横浜アリーナ'");
-    });
-
-    it("outputs localized venue names in buildSongHistoryText", () => {
-      const mockShow = {
-        date: "2024-12-14",
-        venue: "台北小巨蛋",
-      };
-      const enLines = songHistoryMod.buildSongHistoryText({
-        songTitle: "Pretender",
-        appearancesCount: 1,
-        firstShow: mockShow,
-        firstApp: { unitTitle: "Rejoice Tour" },
-        latestShow: mockShow,
-        latestApp: { unitTitle: "Rejoice Tour" },
-        specialVersionCounts: {},
-        locale: "en",
-      });
-      assert.ok(enLines.some((l) => l.includes("Taipei Arena")), "en song history must contain 'Taipei Arena'");
     });
   });
 

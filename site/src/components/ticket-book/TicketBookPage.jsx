@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
 import { useTicketBook } from "../../lib/ticket-book.js";
-import { showDate, formatShowTime, formatShowVenueCity, shortUnitTitle } from "../../lib/domain.js";
+import { showDate, formatShowTime, formatShowVenueCity } from "../../lib/domain.js";
 import { routeHash, localeHref } from "../../lib/routes.js";
 import { TicketPerforationDivider, TicketBarcodeFooter } from "../slips/TicketCommon.jsx";
 import { computeTicketBookMilestones } from "../../lib/ticket-book-milestones.js";
@@ -61,36 +61,7 @@ export function TicketBookPage({
     });
   }, [attendedShows, unitData, showById, unitIdByShowId, allUsedSongs]);
 
-  // Correlate attended shows with static catalog data (show.date takes precedence over attendedAt)
-  const enrichedShows = useMemo(() => {
-    return (attendedShows || [])
-      .map((entry) => {
-        const show = showById?.get ? showById.get(entry.showKey) : showById?.[entry.showKey] || null;
-        const unitId = (unitIdByShowId?.get ? unitIdByShowId.get(entry.showKey) : unitIdByShowId?.[entry.showKey]) || null;
-        const ud = unitId && unitData?.get ? unitData.get(unitId) : unitId ? unitData?.[unitId] : null;
-        const unit = ud?.unit || null;
-        const setlist = ud?.full?.get ? ud.full.get(entry.showKey) || [] : ud?.full?.[entry.showKey] || show?.setlist || [];
-
-        const effectiveDate = show?.date || entry.attendedAt || "9999-99-99";
-        const yearMatch = effectiveDate.match(/^(\d{4})/);
-        const effectiveYear = yearMatch ? yearMatch[1] : null;
-
-        return {
-          entry,
-          show,
-          unit,
-          setlist,
-          date: effectiveDate,
-          year: effectiveYear,
-          title: unit?.title || show?.title || entry.showKey,
-          shortTitle: unit ? shortUnitTitle(unit) : show?.title || entry.showKey,
-          venue: show?.venue?.name || show?.venue || "",
-          city: show?.venue?.city || show?.city || "",
-          prefecture: show?.venue?.prefecture || show?.prefecture || "",
-        };
-      })
-      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  }, [attendedShows, showById, unitIdByShowId, unitData]);
+  const enrichedShows = milestones.enrichedShows;
 
   // Extract list of unique years from attended shows
   const availableYears = useMemo(() => {
