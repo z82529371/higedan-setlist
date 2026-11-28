@@ -55,7 +55,7 @@ When proposing and testing public seams during `/tdd` or `/implement`, target th
 | `domain.js` | `buildIndex`, `computeTourStatistics`, `defaultShowId`, `getSongAlbum` | `tests/ui/tour-statistics.test.js`, `tests/pipeline/canonical-titles.test.js` |
 | `tour-theme.js` | `resolveRouteEraTheme`, `buildThemeCssVars`, `resolveMemorialAccent`, `isValidEraTheme` | `tests/pipeline/tour-theme.test.js`, `tests/ui/tour-theme-ui.test.js` |
 | `resolve.js` | `resolve`, `assignCues`, `encoreStartOrderOf` | `tests/pipeline/resolve-monotonicity.test.js` |
-| `routes.js` | `parseRoute`, `routeHash` | `tests/invariants/design-tokens.test.js`, `tests/ui/route-machine.test.js` |
+| `routes.js` | `parseRoute`, `routeHash`, `localeHref` | `tests/invariants/design-tokens.test.js`, `tests/ui/route-machine.test.js`, `tests/ui/i18n-foundation.test.js` |
 | `ticket-book.js` | `loadTicketBook`, `toggleShowAttended`, `exportBackupFile`, `parseTransferCode` | `tests/ui/ticket-book.test.js` |
 | `ticket-book-milestones.js` | `computeTicketBookMilestones`, `buildAlbumGroups` | `tests/ui/ticket-book-milestones.test.js` |
 | `feedback.js` | `buildSetlistMailto`, `buildGmailWebComposeUrl`, `buildLeadFallbackText` | `tests/pipeline/feedback-lead.test.js`, `tests/ui/lead-drop-modal.test.js` |
