@@ -241,7 +241,14 @@ export function findUnusedLocaleKeys(dict = dictZhTw) {
   return keys.filter((key) => {
     if (corpus.includes(`"${key}"`) || corpus.includes(`'${key}'`)) return false;
     const prefix = key.includes(".") ? key.slice(0, key.lastIndexOf(".") + 1) : "";
-    if (prefix && corpus.includes("`" + prefix + "${")) return false;
+    if (
+      prefix &&
+      (corpus.includes("`" + prefix + "${") ||
+        corpus.includes(`"${prefix}"`) ||
+        corpus.includes(`'${prefix}'`))
+    ) {
+      return false;
+    }
     return true;
   });
 }
