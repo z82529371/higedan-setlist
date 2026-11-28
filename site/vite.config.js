@@ -47,6 +47,26 @@ function escapeHtmlAttr(str) {
     .replace(/>/g, "&gt;");
 }
 
+function buildJsonLd(meta) {
+  return JSON.stringify(
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: meta.title,
+      url: meta.url,
+      inLanguage: meta.htmlLang,
+      description: meta.description,
+      about: {
+        "@type": "MusicGroup",
+        name: "Official髭男dism",
+        alternateName: ["Official HIGE DANdism", "ヒゲダン"],
+      },
+    },
+    null,
+    2
+  ).replace(/</g, "\\u003c");
+}
+
 function localizeIndexHtml(html, meta) {
   const safeTitle = escapeHtmlAttr(meta.title);
   const safeDesc = escapeHtmlAttr(meta.description);
@@ -97,6 +117,10 @@ function localizeIndexHtml(html, meta) {
     .replace(
       /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/i,
       `<meta name="twitter:image" content="${meta.image}" />`
+    )
+    .replace(
+      /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+      `<script type="application/ld+json">\n${buildJsonLd(meta)}\n    </script>`
     );
 }
 

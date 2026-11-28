@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://higedan-setlist.higedan-live.workers.dev/sitemap.xml

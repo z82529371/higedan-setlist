@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://higedan-setlist.higedan-live.workers.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://higedan-setlist.higedan-live.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://higedan-setlist.higedan-live.workers.dev/en/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://higedan-setlist.higedan-live.workers.dev/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://higedan-setlist.higedan-live.workers.dev/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://higedan-setlist.higedan-live.workers.dev/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://higedan-setlist.higedan-live.workers.dev/en/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://higedan-setlist.higedan-live.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://higedan-setlist.higedan-live.workers.dev/en/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://higedan-setlist.higedan-live.workers.dev/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://higedan-setlist.higedan-live.workers.dev/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://higedan-setlist.higedan-live.workers.dev/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://higedan-setlist.higedan-live.workers.dev/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://higedan-setlist.higedan-live.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://higedan-setlist.higedan-live.workers.dev/en/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://higedan-setlist.higedan-live.workers.dev/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://higedan-setlist.higedan-live.workers.dev/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://higedan-setlist.higedan-live.workers.dev/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://higedan-setlist.higedan-live.workers.dev/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://higedan-setlist.higedan-live.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://higedan-setlist.higedan-live.workers.dev/en/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://higedan-setlist.higedan-live.workers.dev/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://higedan-setlist.higedan-live.workers.dev/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://higedan-setlist.higedan-live.workers.dev/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+</urlset>
