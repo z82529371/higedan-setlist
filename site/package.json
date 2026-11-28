@@ -12,6 +12,7 @@
     "test:pipeline": "node --test \"tests/pipeline/**/*.test.js\"",
     "test:invariants": "node --test \"tests/invariants/**/*.test.js\"",
     "test:ui": "node --test \"tests/ui/**/*.test.js\"",
+    "test:e2e": "playwright test",
     "test:file": "node --test",
     "check": "pnpm lint && pnpm test && pnpm test:invariants",
     "check:quiet": "pnpm lint && node scripts/check-i18n.mjs && node --test --test-reporter=dot \"tests/pipeline/**/*.test.js\" \"tests/ui/**/*.test.js\" \"tests/invariants/**/*.test.js\"",
@@ -24,6 +25,7 @@
     "preview": "pnpm sync && vite preview"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^4.7.0",
     "oxlint": "^1.87.0",

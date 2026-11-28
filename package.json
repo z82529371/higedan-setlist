@@ -14,6 +14,7 @@
     "test:pipeline": "pnpm --filter ./site test:pipeline",
     "test:invariants": "pnpm --filter ./site test:invariants",
     "test:ui": "pnpm --filter ./site test:ui",
+    "test:e2e": "pnpm --filter ./site test:e2e",
     "check": "pnpm --filter ./site check",
     "check:quiet": "pnpm --filter ./site check:quiet",
     "check:fast": "pnpm --filter ./site check:fast",
@@ -26,6 +27,6 @@
     "dev": "pnpm --filter ./site dev",
     "build": "pnpm --filter ./site build",
     "preview": "pnpm --filter ./site preview",
-    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
+    "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}\""
   }
 }

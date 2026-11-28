@@ -34,6 +34,19 @@ describe("9. Design Token Invariants & Dedicated URL Routes Seam (DESIGN.md, ADR
     assert.equal(trackMod.routeHash, routeHash);
   });
 
+  it("ensures routes.js stays pure Node ESM without .json imports", () => {
+    const routesSrc = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../../src/lib/routes.js"),
+      "utf8"
+    );
+    assert.equal(
+      /from\s+["'][^"']*\.json["']/.test(routesSrc) ||
+        /from\s+["']\.\/(?:domain|locales\/venues|venue-map)\.js["']/.test(routesSrc),
+      false,
+      "routes.js must stay free of .json-importing dependencies so pure-Node tests can import it without Vite"
+    );
+  });
+
   it("verifies style.css defines zero-blur shadow tokens under @theme and dark theme", () => {
     const stylePath = path.resolve(import.meta.dirname, "../../src/style.css");
     const cssContent = fs.readFileSync(stylePath, "utf8");

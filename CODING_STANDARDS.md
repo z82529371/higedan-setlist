@@ -56,9 +56,10 @@ When proposing and testing public seams during `/tdd` or `/implement`, target th
 | `tour-theme.js` | `resolveRouteEraTheme`, `buildThemeCssVars`, `resolveMemorialAccent`, `isValidEraTheme` | `tests/pipeline/tour-theme.test.js`, `tests/ui/tour-theme-ui.test.js` |
 | `resolve.js` | `resolve`, `assignCues`, `encoreStartOrderOf` | `tests/pipeline/resolve-monotonicity.test.js` |
 | `routes.js` | `parseRoute`, `routeHash`, `localeHref` | `tests/invariants/design-tokens.test.js`, `tests/ui/route-machine.test.js`, `tests/ui/i18n-foundation.test.js` |
+| `route-resolver.js` | `resolveRoute`, `resolveVenueKey` | `tests/ui/route-machine.test.js` |
 | `ticket-book.js` | `loadTicketBook`, `toggleShowAttended`, `exportBackupFile`, `parseTransferCode` | `tests/ui/ticket-book.test.js` |
 | `ticket-book-milestones.js` | `computeTicketBookMilestones`, `buildAlbumGroups` | `tests/ui/ticket-book-milestones.test.js` |
-| `feedback.js` | `buildSetlistMailto`, `buildGmailWebComposeUrl`, `buildLeadFallbackText` | `tests/pipeline/feedback-lead.test.js`, `tests/ui/lead-drop-modal.test.js` |
+| `feedback.js` | `buildSetlistMailto`, `buildGmailWebComposeUrl`, `buildLeadFallbackText`, `buildGitHubLeadIssueUrl` | `tests/pipeline/feedback-lead.test.js`, `tests/ui/lead-drop-modal.test.js` |
 | `locales/venues.js` | `localizeVenue`, `getNativeVenue`, `resolveVenueCanonical`, `matchVenue` | `tests/ui/venue-localization.test.js`, `tests/invariants/venue-profiles.test.js` |
 | `venue-map.js` | `projectLatLngToSvg`, `buildPrefectureMapStats`, `computeSpiderfyOffsets`, `buildJourneySequence`, `resolveMapTarget`, `formatMapBadgeLabel` | `tests/pipeline/venue-map.test.js`, `tests/invariants/venue-profiles.test.js`, `tests/ui/venue-map-ui.test.js` |
 | `japan-map-paths.js` | `JAPAN_PREFECTURE_PATHS`, `OVERSEAS_INSET_COUNTRIES`, `getZoomViewBox` | `tests/pipeline/venue-map.test.js`, `tests/ui/venue-map-ui.test.js` |
@@ -69,6 +70,7 @@ When proposing and testing public seams during `/tdd` or `/implement`, target th
 | `components/slips/SongJacketHoverCard.jsx` | `SongJacketHoverCard` (ADR-0145) | `tests/ui/song-jacket-hover-card.test.js` |
 | `components/slips/ShowSlip.jsx` | `ShowSlip` (ticket slip & TV episode headline display) | `tests/ui/show-slip.test.js` |
 | `components/navigators/ShowNavigator.jsx` | `ShowNavigator` (archive show & unit capsule selector) | `tests/ui/` |
+| `components/map/VenueExplorerMap.jsx` / `JourneyRouteMap.jsx` | `VenueExplorerMap`, `JourneyRouteMap` (split from `VenueMapCanvas.jsx`) | `tests/ui/venue-map-ui.test.js`, `tests/ui/band-animal-avatars.test.js`, `tests/e2e/smoke.spec.js` |
 
 - **Dynamic Live-Fixture Assertions**: Tests running against live `data/` fixtures (`allShows`, `allVenues`, `allSongs`) must derive expected counts dynamically from the loaded dataset (e.g. `allShows.filter(...)`) rather than hardcoding global totals that break when new valid records are added. Reserve exact hardcoded counts for closed historical units (e.g. a completed tour's show count).
 
