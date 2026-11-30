@@ -17,13 +17,9 @@ export function resolveVenueKey(routeValue, allVenues) {
 export function resolveRoute(
   hash,
   pathname,
-  { unitData, allUsedSongs = [], allVenues = [], unitIdByShowId } = {}
+  { unitData, allUsedSongs = [], allSongs = [], allVenues = [], unitIdByShowId } = {}
 ) {
   const rawHash = hash || "";
-  if (rawHash === "#/archive") {
-    return { kind: "archive", viewMode: "archive", isValid: true };
-  }
-
   const r = parseRoute(rawHash) || parseRoute(pathname);
   if (!r) {
     const isLandingEmpty = !rawHash || rawHash === "#" || rawHash === "#/";
@@ -33,6 +29,10 @@ export function resolveRoute(
       isValid: isLandingEmpty,
       shouldRedirectLanding: !isLandingEmpty,
     };
+  }
+
+  if (r.kind === "archive") {
+    return { kind: "archive", viewMode: "archive", isValid: true };
   }
 
   if (rawHash.startsWith("#/tickets") || r.kind === "tickets") {
@@ -90,7 +90,8 @@ export function resolveRoute(
   }
 
   if (r.kind === "song") {
-    const songObj = allUsedSongs.find((s) => s.id === r.value);
+    const songCatalog = allSongs.length > 0 ? allSongs : allUsedSongs;
+    const songObj = songCatalog.find((s) => s.id === r.value);
     if (!songObj) {
       return { kind: "landing", viewMode: "landing", isValid: false, shouldRedirectLanding: true };
     }

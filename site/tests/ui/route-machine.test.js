@@ -69,6 +69,7 @@ describe("7. Custom Hooks & Route State Machine Invariants (ADR-0101)", () => {
       const routeState = useArchiveRoute({
         unitData: index.unitData,
         allUsedSongs: index.allUsedSongs,
+        allSongs: index.allSongs,
         allVenues: index.allVenues,
         unitIdByShowId: index.unitIdByShowId,
         filterState,
@@ -89,6 +90,14 @@ describe("7. Custom Hooks & Route State Machine Invariants (ADR-0101)", () => {
     assert.ok(filter.totalAllShows > 0);
   });
 
+  it("handles #/archive and #/archive?lang=ja without redirecting to landing", () => {
+    const { route: routeDefault } = runProbe("#/archive");
+    assert.equal(routeDefault.viewMode, "archive");
+
+    const { route: routeJa } = runProbe("#/archive?lang=ja");
+    assert.equal(routeJa.viewMode, "archive");
+  });
+
   it("penetrates direct deep link for songs (#/song/:id) with album grouping", () => {
     const targetSong = index.allUsedSongs[0]?.id;
     assert.ok(targetSong);
@@ -96,6 +105,13 @@ describe("7. Custom Hooks & Route State Machine Invariants (ADR-0101)", () => {
     assert.equal(route.viewMode, "archive");
     assert.equal(route.tab, "song");
     assert.equal(route.selSong, targetSong);
+  });
+
+  it("penetrates direct deep link for zero-play catalog songs (#/song/evergreen)", () => {
+    const { route } = runProbe("#/song/evergreen");
+    assert.equal(route.viewMode, "archive");
+    assert.equal(route.tab, "song");
+    assert.equal(route.selSong, "evergreen");
   });
 
   it("penetrates direct deep link for shows (#/show/:id) with unit category & year sync", () => {
@@ -164,5 +180,50 @@ describe("7. Custom Hooks & Route State Machine Invariants (ADR-0101)", () => {
     assert.ok(Array.isArray(filter.availableYears));
     assert.ok(filter.availableYears.length > 0);
     assert.ok(filter.totalAllShows > 0);
+  });
+
+  it("round-trips every routeHash builder (bare and with ?lang=ja) through parseRoute and resolveRoute without landing redirect", async () => {
+    const { routeHash, parseRoute } = await loadModule("src/lib/routes.js");
+    const { resolveRoute } = await loadModule("src/lib/route-resolver.js");
+
+    const sampleSong = index.allSongs[0]?.id;
+    const sampleShow = Array.from(index.unitIdByShowId.keys())[0];
+    const sampleTour = Array.from(index.unitData.keys())[0];
+
+    const targets = [
+      routeHash.song(sampleSong),
+      routeHash.show(sampleShow),
+      routeHash.venue("日本武道館"),
+      routeHash.tour(sampleTour),
+      routeHash.map(),
+      routeHash.map("journey"),
+      routeHash.map("東京都"),
+      routeHash.tickets(),
+      routeHash.ranking(),
+      routeHash.releases(),
+      routeHash.archive(),
+    ];
+
+    const withLang = [
+      routeHash.song(sampleSong, { lang: "ja" }),
+      routeHash.show(sampleShow, { lang: "ja" }),
+      routeHash.venue("日本武道館", { lang: "ja" }),
+      routeHash.tour(sampleTour, { lang: "ja" }),
+      routeHash.map(null, { lang: "ja" }),
+      routeHash.map("journey", { lang: "ja" }),
+      routeHash.map("東京都", { lang: "ja" }),
+      routeHash.tickets({ lang: "ja" }),
+      routeHash.ranking({ lang: "ja" }),
+      routeHash.releases({ lang: "ja" }),
+      routeHash.archive({ lang: "ja" }),
+    ];
+
+    for (const h of [...targets, ...withLang]) {
+      const parsed = parseRoute(h);
+      assert.ok(parsed, `parseRoute must accept ${h}`);
+      const resolved = resolveRoute(h, "/", index);
+      assert.equal(resolved.isValid, true, `resolveRoute(${h}) must be valid`);
+      assert.ok(!resolved.shouldRedirectLanding, `resolveRoute(${h}) must not redirect to landing`);
+    }
   });
 });

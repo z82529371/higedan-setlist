@@ -54,6 +54,11 @@ export function parseRoute(hash) {
       if (lang) res.lang = lang;
       return res;
     }
+    if (normalizedPath === "/archive") {
+      const res = { kind: "archive", value: null };
+      if (lang) res.lang = lang;
+      return res;
+    }
     if (normalizedPath === "/tickets") {
       const res = { kind: "tickets", value: null };
       if (lang) res.lang = lang;
