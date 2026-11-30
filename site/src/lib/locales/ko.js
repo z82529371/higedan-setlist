@@ -65,7 +65,7 @@ export const dictKo = {
     surprise: "회차 한정곡",
   },
   albumGroups: {
-    "EP / 單曲": "EP / 싱글",
+    "EP / 單曲": "싱글 / EP (정규 미수록)",
     合作單曲: "콜라보 싱글",
     未發行曲目: "미발매 곡",
   },

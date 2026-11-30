@@ -65,7 +65,7 @@ export const dictJa = {
     surprise: "レア曲",
   },
   albumGroups: {
-    "EP / 單曲": "EP / シングル",
+    "EP / 單曲": "シングル / EP（オリジナル未収録）",
     合作單曲: "コラボシングル",
     未發行曲目: "未音源化曲",
   },

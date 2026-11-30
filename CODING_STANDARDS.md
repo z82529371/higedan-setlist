@@ -52,18 +52,20 @@ When proposing and testing public seams during `/tdd` or `/implement`, target th
 
 | Domain Module (`site/src/lib/`) | Public Seam / Export | Target Test Suite (`site/tests/`) |
 | :--- | :--- | :--- |
-| `domain.js` | `buildIndex`, `computeTourStatistics`, `defaultShowId`, `getSongAlbum` | `tests/ui/tour-statistics.test.js`, `tests/pipeline/canonical-titles.test.js` |
+| `domain.js` | `buildIndex` (`allSongs` = catalog/routing/search/header counts; `allUsedSongs` = live-unlockable repertoire & ranking), `computeTourStatistics`, `defaultShowId`, `getSongAlbum` | `tests/ui/tour-statistics.test.js`, `tests/pipeline/canonical-titles.test.js` |
 | `tour-theme.js` | `resolveRouteEraTheme`, `buildThemeCssVars`, `resolveMemorialAccent`, `isValidEraTheme` | `tests/pipeline/tour-theme.test.js`, `tests/ui/tour-theme-ui.test.js` |
 | `resolve.js` | `resolve`, `assignCues`, `encoreStartOrderOf` | `tests/pipeline/resolve-monotonicity.test.js` |
 | `routes.js` | `parseRoute`, `routeHash`, `localeHref` | `tests/invariants/design-tokens.test.js`, `tests/ui/route-machine.test.js`, `tests/ui/i18n-foundation.test.js` |
 | `route-resolver.js` | `resolveRoute`, `resolveVenueKey` | `tests/ui/route-machine.test.js` |
 | `ticket-book.js` | `loadTicketBook`, `toggleShowAttended`, `exportBackupFile`, `parseTransferCode` | `tests/ui/ticket-book.test.js` |
-| `ticket-book-milestones.js` | `computeTicketBookMilestones`, `buildAlbumGroups` | `tests/ui/ticket-book-milestones.test.js` |
+| `ticket-book-milestones.js` | `computeTicketBookMilestones`, `buildAlbumGroups` (must share `compareSongsByReleaseOrder` with `SongNavigator`) | `tests/ui/ticket-book-milestones.test.js` |
 | `feedback.js` | `buildSetlistMailto`, `buildGmailWebComposeUrl`, `buildLeadFallbackText`, `buildGitHubLeadIssueUrl` | `tests/pipeline/feedback-lead.test.js`, `tests/ui/lead-drop-modal.test.js` |
 | `locales/venues.js` | `localizeVenue`, `getNativeVenue`, `resolveVenueCanonical`, `matchVenue` | `tests/ui/venue-localization.test.js`, `tests/invariants/venue-profiles.test.js` |
 | `venue-map.js` | `projectLatLngToSvg`, `buildPrefectureMapStats`, `computeSpiderfyOffsets`, `buildJourneySequence`, `resolveMapTarget`, `formatMapBadgeLabel` | `tests/pipeline/venue-map.test.js`, `tests/invariants/venue-profiles.test.js`, `tests/ui/venue-map-ui.test.js` |
 | `japan-map-paths.js` | `JAPAN_PREFECTURE_PATHS`, `OVERSEAS_INSET_COUNTRIES`, `getZoomViewBox` | `tests/pipeline/venue-map.test.js`, `tests/ui/venue-map-ui.test.js` |
 | `song-media.js` | `parseTimestamp`, `formatTimestamp`, `buildYouTubeEmbedUrl`, `buildYouTubeWatchUrl`, `extractSongMedia`, `extractConcertMedia`, `resolveActiveMedia` | `tests/pipeline/song-media.test.js`, `tests/ui/song-media-modal.test.js` |
+| `song-release.js` | `SINGLE_EP_PROVENANCE`, `getSongReleaseId`, `getSongReleaseProvenance`, `compareSongsByReleaseOrder` | `tests/pipeline/discography.test.js`, `tests/ui/song-navigator.test.js` |
+| `discography.js` | `buildDiscographyIndex`, `DISCOGRAPHY_CATEGORY_LABELS` | `tests/pipeline/discography.test.js` |
 | `spotify.js` | `validateSpotifyTrackId`, `buildSpotifyEmbedUrl` | `tests/pipeline/spotify.test.js` |
 | `ranking.js` | `computeRankings` | `tests/pipeline/ranking.test.js`, `tests/ui/ranking-page.test.js`, `tests/ui/ranking-route.test.js` |
 | `pwa.js` | `registerServiceWorker`, `unregisterServiceWorkers`, `subscribeUpdateAvailable`, `applyServiceWorkerUpdate` | `tests/invariants/pwa-invariants.test.js`, `tests/ui/update-notification-toast.test.js` |

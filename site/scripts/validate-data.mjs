@@ -227,6 +227,12 @@ export function validateAndCleanTours() {
     }
   }
 
+  for (const s of songsMap.values()) {
+    if (/\binterlude\b/i.test(s.title || "")) {
+      console.warn(`[Song Audit Warning] Catalog song '${s.id}' (${s.title}) looks like an album interlude — per CONTEXT.md, non-commercial interludes should use songId: null in discography.json.`);
+    }
+  }
+
   return totalIssuesFixed;
 }
 

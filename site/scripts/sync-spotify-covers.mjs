@@ -35,7 +35,31 @@ async function fetchCoverForTrack(trackId) {
   }
 }
 
+async function inspectAlbum(albumId) {
+  const oembedUrl = `https://open.spotify.com/oembed?url=https://open.spotify.com/album/${encodeURIComponent(albumId)}`;
+  const embedUrl = `https://open.spotify.com/embed/album/${encodeURIComponent(albumId)}`;
+  const headers = { "User-Agent": "OfficialHigeDandismConcertArchive/1.0" };
+  const [oembedRes, embedRes] = await Promise.all([
+    fetch(oembedUrl, { headers }),
+    fetch(embedUrl, { headers }),
+  ]);
+  const oembed = oembedRes.ok ? await oembedRes.json() : null;
+  const html = embedRes.ok ? await embedRes.text() : "";
+  const trackIds = [...new Set([...html.matchAll(/spotify:track:([a-zA-Z0-9]{22})/g)].map((m) => m[1]))];
+  console.log(JSON.stringify({
+    albumId,
+    title: oembed?.title || null,
+    coverUrl: oembed?.thumbnail_url || null,
+    trackIds,
+  }, null, 2));
+}
+
 async function main() {
+  const albumIdx = process.argv.indexOf("--album");
+  if (albumIdx !== -1 && process.argv[albumIdx + 1]) {
+    await inspectAlbum(process.argv[albumIdx + 1]);
+    return;
+  }
   const force = process.argv.includes("--force");
   console.log(`[sync-spotify-covers] Loading songs from ${songsPath}... (force: ${force})`);
   const raw = readFileSync(songsPath, "utf8");

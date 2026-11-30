@@ -65,7 +65,7 @@ export const dictEn = {
     surprise: "Surprise Insert",
   },
   albumGroups: {
-    "EP / 單曲": "EP / Singles",
+    "EP / 單曲": "Singles / Non-Album EP",
     合作單曲: "Collaboration Singles",
     未發行曲目: "Unreleased Tracks",
   },

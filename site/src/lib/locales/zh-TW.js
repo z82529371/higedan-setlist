@@ -65,7 +65,7 @@ export const dictZhTw = {
     surprise: "場次限定",
   },
   albumGroups: {
-    "EP / 單曲": "EP / 單曲",
+    "EP / 單曲": "單曲 / EP（正規未收錄）",
     合作單曲: "合作單曲",
     未發行曲目: "未發行曲目",
   },
