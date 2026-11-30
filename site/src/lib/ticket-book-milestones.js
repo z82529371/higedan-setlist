@@ -1,6 +1,7 @@
 import songsData from "../data/songs.json";
 import { songUnreleased, shortUnitTitle, getSongAlbum } from "./domain.js";
 import { ALBUM_ORDER } from "./constants.js";
+import { compareSongsByReleaseOrder } from "./song-release.js";
 
 /**
  * ticket-book-milestones.js — Dynamic Concert Ticket Book Milestones & Repertoire Engine
@@ -24,14 +25,15 @@ function isVirtualLivestreamPlace(value) {
 }
 
 function createAlbumGroup(album, songs) {
-  const totalSongs = songs.length;
-  const unlockedCount = songs.filter((s) => s.unlocked).length;
+  const sortedSongs = [...songs].sort((a, b) => compareSongsByReleaseOrder(a, b, album));
+  const totalSongs = sortedSongs.length;
+  const unlockedCount = sortedSongs.filter((s) => s.unlocked).length;
   const completionPercentage =
     totalSongs > 0 ? Math.round((unlockedCount / totalSongs) * 1000) / 10 : 0;
 
   return {
     album,
-    songs,
+    songs: sortedSongs,
     totalSongs,
     unlockedCount,
     completionPercentage,

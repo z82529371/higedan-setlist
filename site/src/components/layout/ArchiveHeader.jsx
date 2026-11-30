@@ -6,6 +6,7 @@ import { BrandPageHeader } from "../common/BrandPageHeader.jsx";
 export function ArchiveHeader({
   totalAllShows,
   allUsedSongs,
+  allSongs,
   allVenues,
   categoriesCount,
   tab,
@@ -14,6 +15,7 @@ export function ArchiveHeader({
   setIsFilterDrawerOpen,
 }) {
   const { t } = useI18n();
+  const songCount = allSongs?.length ? allSongs.length : allUsedSongs.length;
 
   return (
     <>
@@ -37,7 +39,7 @@ export function ArchiveHeader({
           </span>
           <span className="text-ink/30" aria-hidden="true">/</span>
           <span>
-            <strong className="font-bold text-ink">{allUsedSongs.length}</strong> {t("header.originalSongs")}
+            <strong className="font-bold text-ink">{songCount}</strong> {t("header.originalSongs")}
           </span>
           <span className="text-ink/30" aria-hidden="true">/</span>
           <span>
@@ -82,7 +84,7 @@ export function ArchiveHeader({
           <MusicNoteIcon className="w-4 h-4 shrink-0" />
           <span>{t("nav.songs")}</span>
           <span className="font-mono text-[11px] opacity-75 tabular-nums">
-            ({allUsedSongs.length})
+            ({songCount})
           </span>
         </button>
 

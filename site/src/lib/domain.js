@@ -340,6 +340,7 @@ export function buildIndex() {
     trackShows: trackShowsMap,
     globalVenueShows: venueShowsMap,
     allUsedSongs: usedSongsList,
+    allSongs: songsData.songs,
     allVenues: venuesList,
     showById: showByIdMap,
     unitIdByShowId: unitByShow,

@@ -42,6 +42,7 @@ export function AppContent({ probeRoute } = {}) {
     trackShows,
     globalVenueShows,
     allUsedSongs,
+    allSongs,
     allVenues,
     showById,
     unitIdByShowId,
@@ -56,7 +57,7 @@ export function AppContent({ probeRoute } = {}) {
     unitData,
     trackShows,
     globalVenueShows,
-    allUsedSongs,
+    allUsedSongs: allSongs,
     allVenues,
     initialUnitId,
     initialSongId,
@@ -67,6 +68,7 @@ export function AppContent({ probeRoute } = {}) {
   const routeState = useArchiveRoute({
     unitData,
     allUsedSongs,
+    allSongs,
     allVenues,
     unitIdByShowId,
     filterState,
@@ -181,6 +183,7 @@ export function AppContent({ probeRoute } = {}) {
           }}
           totalAllShows={filterState.totalAllShows}
           allUsedSongs={allUsedSongs}
+          allSongs={allSongs}
           allVenues={allVenues}
           allUnits={allUnits}
           q={q}
@@ -244,6 +247,7 @@ export function AppContent({ probeRoute } = {}) {
           trackShows={trackShows}
           globalVenueShows={globalVenueShows}
           allUsedSongs={allUsedSongs}
+          allSongs={allSongs}
           allVenues={allVenues}
           allUnits={allUnits}
           showById={showById}

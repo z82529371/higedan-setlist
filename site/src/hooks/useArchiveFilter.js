@@ -10,6 +10,7 @@ import {
   getUnitTypeLabel,
 } from "../lib/domain.js";
 import { trackKey } from "../lib/track.js";
+import { compareSongsByReleaseOrder } from "../lib/song-release.js";
 import { PAGE_SIZE } from "../components/navigators/PaginationPills.jsx";
 
 export { PERFORMANCE_CATEGORIES };
@@ -159,7 +160,7 @@ export function useArchiveFilter({
         return cntB - cntA || String(a.title || a.id || "").localeCompare(String(b.title || b.id || ""));
       });
     }
-    return list;
+    return [...list].sort((a, b) => compareSongsByReleaseOrder(a, b, selAlbum));
   }, [songSortMode, selAlbum, allUsedSongs, trackShows]);
 
   // Memoized sorted venues by show count (High to Low)

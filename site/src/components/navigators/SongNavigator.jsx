@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { ALBUM_ORDER } from "../../lib/constants.js";
 import { getSongAlbum } from "../../lib/domain.js";
+import { compareSongsByReleaseOrder } from "../../lib/song-release.js";
 import { trackKey } from "../../lib/track.js";
 import { useI18n } from "../../lib/i18n.jsx";
 import { SongCoverThumbnail } from "../slips/AlbumJacketCard.jsx";
@@ -55,7 +56,9 @@ export function SongNavigator({
       });
     }
 
-    return list;
+    return [...list].sort((a, b) =>
+      compareSongsByReleaseOrder(a, b, isSearching ? null : curAlbum)
+    );
   }, [allUsedSongs, curAlbum, isSearching, q, curSortMode, trackShows]);
 
   const handleAlbumChange = (alb) => {

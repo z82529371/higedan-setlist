@@ -86,6 +86,7 @@ export function ArchiveLayout({
   trackShows,
   globalVenueShows,
   allUsedSongs,
+  allSongs,
   allVenues,
   allUnits,
   showById,
@@ -143,9 +144,11 @@ export function ArchiveLayout({
     return current?.shows?.find((s) => s.id === selShow) || null;
   }, [current, selShow]);
 
+  const songCatalog = allSongs?.length ? allSongs : allUsedSongs;
+
   const currentSongObj = useMemo(() => {
-    return allUsedSongs.find((s) => s.id === selSong) || null;
-  }, [allUsedSongs, selSong]);
+    return songCatalog.find((s) => s.id === selSong) || null;
+  }, [songCatalog, selSong]);
 
   const currentVenueObj = useMemo(() => {
     return allVenues.find((v) => v.name === selVenue) || null;
@@ -195,7 +198,7 @@ export function ArchiveLayout({
       selSong={selSong}
       songPage={filterState.songPage}
       setSongPage={filterState.setSongPage}
-      allUsedSongs={allUsedSongs}
+      allUsedSongs={songCatalog}
       songsSortedByCount={filterState.songsSortedByCount}
       filteredSongs={filterState.filteredSongs}
       pagedSongs={filterState.pagedSongs}
@@ -261,6 +264,7 @@ export function ArchiveLayout({
         <ArchiveHeader
           totalAllShows={filterState.totalAllShows}
           allUsedSongs={allUsedSongs}
+          allSongs={songCatalog}
           allVenues={allVenues}
           categoriesCount={PERFORMANCE_CATEGORIES.length}
           tab={tab}
@@ -274,7 +278,7 @@ export function ArchiveLayout({
           <SearchBox
             q={q}
             setQ={setQ}
-            allUsedSongs={allUsedSongs}
+            allUsedSongs={songCatalog}
             allUnits={allUnits}
             allVenues={allVenues}
             onSelectSong={handleSelectSong}
@@ -476,7 +480,7 @@ export function ArchiveLayout({
         isOpen={isMobileSearchOpen}
         q={q}
         setQ={setQ}
-        allUsedSongs={allUsedSongs}
+        allUsedSongs={songCatalog}
         allUnits={allUnits}
         allVenues={allVenues}
         onClose={() => {

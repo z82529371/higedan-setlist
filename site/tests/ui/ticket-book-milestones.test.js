@@ -1051,5 +1051,92 @@ describe("25. TicketBook Dynamic Milestones Calculation & Summary Card (#37)", (
       assert.ok(emptyHtml.includes('data-testid="checklist-empty-state"'), "Must render checklist-empty-state when 0 songs match filter");
       assert.ok(emptyHtml.includes("目前篩選條件下無符合的曲目"), "Must render empty notice text");
     });
+
+    it("sorts albumGroups by official album tracklist and newest-first EP/Singles order", async () => {
+      const { buildAlbumGroups } = await loadModule("/src/lib/ticket-book-milestones.js");
+      const shuffledCatalog = [
+        { id: "same-blue", title: "Same Blue" },
+        { id: "stardust", title: "スターダスト" },
+        { id: "elder-flower", title: "エルダーフラワー" },
+        { id: "b-side-blues", title: "B-Side Blues" },
+        { id: "mixed-nuts", title: "ミックスナッツ" },
+        { id: "finder", title: "Finder" },
+        { id: "tattoo", title: "TATTOO" },
+      ];
+      const groups = buildAlbumGroups(shuffledCatalog, {});
+      const epGroup = groups.find((g) => g.album === "EP / 單曲");
+      const rejoiceGroup = groups.find((g) => g.album === "Rejoice (2024)");
+
+      assert.deepEqual(
+        epGroup.songs.map((s) => s.id),
+        ["stardust", "elder-flower", "same-blue"]
+      );
+      assert.deepEqual(
+        rejoiceGroup.songs.map((s) => s.id),
+        ["finder", "mixed-nuts", "tattoo", "b-side-blues"]
+      );
+    });
+
+    it("aligns buildAlbumGroups order with SongNavigator and displays allSongs.length in LandingHero/ArchiveHeader", async () => {
+      const { buildIndex, getSongAlbum } = await loadModule("/src/lib/domain.js");
+      const { compareSongsByReleaseOrder } = await loadModule("/src/lib/song-release.js");
+      const { buildAlbumGroups } = await loadModule("/src/lib/ticket-book-milestones.js");
+      const { default: LandingHero } = await loadModule("/src/components/LandingHero.jsx");
+      const { ArchiveHeader } = await loadModule("/src/components/layout/ArchiveHeader.jsx");
+      const { I18nProvider } = await loadModule("/src/lib/i18n.jsx");
+      const { React, renderToStaticMarkup } = await (await import("../helpers/vite-server.js")).getReactAndRenderer();
+
+      const index = buildIndex();
+      const releasedUsed = index.allUsedSongs.filter((s) => !s.unreleased);
+      const groups = buildAlbumGroups(releasedUsed, {});
+
+      for (const grp of groups) {
+        const expectedIds = releasedUsed
+          .filter((s) => getSongAlbum(s) === grp.album)
+          .sort((a, b) => compareSongsByReleaseOrder(a, b, grp.album))
+          .map((s) => s.id);
+        assert.deepEqual(
+          grp.songs.map((s) => s.id),
+          expectedIds,
+          `buildAlbumGroups("${grp.album}") must match compareSongsByReleaseOrder`
+        );
+      }
+
+      const heroHtml = renderToStaticMarkup(
+        React.createElement(
+          I18nProvider,
+          { initialLocale: "zh-TW" },
+          React.createElement(LandingHero, {
+            allUnits: [],
+            allUsedSongs: index.allUsedSongs,
+            allSongs: index.allSongs,
+            allVenues: index.allVenues,
+            totalAllShows: 100,
+            q: "",
+            setQ: () => {},
+          })
+        )
+      );
+      assert.ok(heroHtml.includes(String(index.allSongs.length)), "LandingHero must render allSongs.length");
+
+      const headerHtml = renderToStaticMarkup(
+        React.createElement(
+          I18nProvider,
+          { initialLocale: "zh-TW" },
+          React.createElement(ArchiveHeader, {
+            totalAllShows: 100,
+            allUsedSongs: index.allUsedSongs,
+            allSongs: index.allSongs,
+            allVenues: index.allVenues,
+            categoriesCount: 8,
+            tab: "song",
+            setTab: () => {},
+            setQ: () => {},
+            setIsFilterDrawerOpen: () => {},
+          })
+        )
+      );
+      assert.ok(headerHtml.includes(String(index.allSongs.length)), "ArchiveHeader must render allSongs.length");
+    });
   });
 });

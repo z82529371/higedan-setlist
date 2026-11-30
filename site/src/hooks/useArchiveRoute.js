@@ -16,13 +16,14 @@ import { useI18n, DEFAULT_LOCALE } from "../lib/i18n.jsx";
 export function useArchiveRoute({
   unitData,
   allUsedSongs,
+  allSongs,
   allVenues,
   unitIdByShowId,
   filterState,
   initialDraftState = null,
 }) {
   const { t, locale } = useI18n();
-  const routeIndexes = { unitData, allUsedSongs, allVenues, unitIdByShowId };
+  const routeIndexes = { unitData, allUsedSongs, allSongs, allVenues, unitIdByShowId };
 
   const appendLang = (h) => {
     if (!h || !locale || locale === DEFAULT_LOCALE) return h;
@@ -518,7 +519,8 @@ export function useArchiveRoute({
       return t("confirm.applyShowFallback", "確認套用場次");
     }
     if (activeTab === "song") {
-      const s = allUsedSongs.find((x) => x.id === draftState.songId);
+      const songCatalog = allSongs?.length ? allSongs : allUsedSongs;
+      const s = songCatalog.find((x) => x.id === draftState.songId);
       if (s) {
         return t("confirm.applySong", "確認套用：《{title}》", { title: songTitle[s.id] || s.title || s.id });
       }

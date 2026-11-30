@@ -28,6 +28,7 @@ export default function LandingHero({
   onSelectReleases,
   totalAllShows,
   allUsedSongs,
+  allSongs,
   allVenues,
   allUnits,
   q,
@@ -206,10 +207,11 @@ export default function LandingHero({
     },
   ];
 
+  const songCatalog = allSongs?.length ? allSongs : allUsedSongs;
   const inlineMetrics = [
     { key: "shows", value: totalAllShows, label: t("header.publicShows"), onClick: onEnterArchive },
     { key: "types", value: "8", label: t("header.performanceTypes"), onClick: onEnterArchive },
-    { key: "songs", value: allUsedSongs.length, label: t("header.originalSongs"), onClick: () => onSelectTab("song") },
+    { key: "songs", value: songCatalog.length, label: t("header.originalSongs"), onClick: () => onSelectTab("song") },
     { key: "venues", value: allVenues.length, label: t("header.historicVenues"), onClick: () => onSelectTab("venue", { sortMode: "map" }) },
   ];
 
@@ -266,7 +268,7 @@ export default function LandingHero({
             <SearchBox
               q={q}
               setQ={setQ}
-              allUsedSongs={allUsedSongs}
+              allUsedSongs={songCatalog}
               allUnits={allUnits}
               allVenues={allVenues}
               size="lg"

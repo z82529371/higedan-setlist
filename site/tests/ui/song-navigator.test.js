@@ -51,4 +51,91 @@ describe("18. Song Navigator Decoupled Filtering & Search Invariants", () => {
     assert.ok(!html.includes("全部專輯"), "omits ALL albums button per ADR-0070 kiosk invariants");
     assert.ok(!html.includes("想看前三名頒獎台"), "does not include promotional leaderboard banner");
   });
+
+  it("sorts EP / 單曲 by official releaseDate (newest first) and trackNumber in album mode", async () => {
+    const { SongNavigator } = await loadModule("src/components/navigators/SongNavigator.jsx");
+    const { I18nProvider } = await loadModule("src/lib/i18n.jsx");
+    const { React, renderToStaticMarkup } = await getReactAndRenderer();
+
+    // Intentionally out-of-order input
+    const mockEpSingles = [
+      { id: "same-blue", title: "Same Blue" },
+      { id: "elder-flower", title: "エルダーフラワー" },
+      { id: "evergreen", title: "エバーグリーン" },
+      { id: "stardust", title: "スターダスト" },
+    ];
+
+    const html = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        null,
+        React.createElement(SongNavigator, {
+          selAlbum: "EP / 單曲",
+          songSortMode: "album",
+          allUsedSongs: mockEpSingles,
+          trackShows: new Map(),
+          selSong: "evergreen",
+          handleSelectSong: () => {},
+        })
+      )
+    );
+
+    const idxSameBlue = html.indexOf("Same Blue");
+    const idxElder = html.indexOf("エルダーフラワー");
+    const idxStardust = html.indexOf("スターダスト");
+    const idxEvergreen = html.indexOf("エバーグリーン");
+
+    assert.ok(idxSameBlue !== -1 && idxElder !== -1 && idxStardust !== -1 && idxEvergreen !== -1);
+    assert.ok(idxEvergreen < idxStardust, "エバーグリーン (2026-12-01) before スターダスト (2026-04-13)");
+    assert.ok(idxStardust < idxElder, "スターダスト (2026-04-13) before エルダーフラワー (2026-03-30)");
+    assert.ok(idxElder < idxSameBlue, "エルダーフラワー (2026-03-30) before Same Blue (2024-10-02)");
+  });
+
+  it("sorts Rejoice (2024) by official album tracklist order (1..16) in album mode", async () => {
+    const { SongNavigator } = await loadModule("src/components/navigators/SongNavigator.jsx");
+    const { I18nProvider } = await loadModule("src/lib/i18n.jsx");
+    const { React, renderToStaticMarkup } = await getReactAndRenderer();
+
+    // Intentionally shuffled Rejoice songs (mix of pre-release singles and album tracks)
+    const mockRejoice = [
+      { id: "b-side-blues", title: "B-Side Blues" },
+      { id: "soulsoup", title: "SOULSOUP" },
+      { id: "finder", title: "Finder" },
+      { id: "mixed-nuts", title: "ミックスナッツ" },
+      { id: "tattoo", title: "TATTOO" },
+      { id: "get-back-to-jinsei", title: "Get Back To 人生" },
+      { id: "subtitle", title: "Subtitle" },
+    ];
+
+    const html = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        null,
+        React.createElement(SongNavigator, {
+          selAlbum: "Rejoice (2024)",
+          songSortMode: "album",
+          allUsedSongs: mockRejoice,
+          trackShows: new Map(),
+          selSong: "finder",
+          handleSelectSong: () => {},
+        })
+      )
+    );
+
+    const expectedOrder = [
+      "Finder",
+      "Get Back To 人生",
+      "ミックスナッツ",
+      "SOULSOUP",
+      "Subtitle",
+      "TATTOO",
+      "B-Side Blues",
+    ];
+    let prevIdx = -1;
+    for (const title of expectedOrder) {
+      const idx = html.indexOf(title);
+      assert.ok(idx > prevIdx, `Expected "${title}" (${idx}) to appear after previous track (${prevIdx})`);
+      prevIdx = idx;
+    }
+  });
 });
