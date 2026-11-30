@@ -87,6 +87,34 @@ test("Live Releases Pipeline Seam (ADR-0142)", async (t) => {
     assert.equal(tourReleases[0].id, "editorial-saitama-2022");
   });
 
+  await t.test("sorts releases for the same show or tour newest first", () => {
+    const multiData = {
+      releases: [
+        {
+          id: "older-release",
+          releaseDate: "2022-05-01",
+          releaseType: "digital_only",
+          recordings: [{ showId: "1353361" }],
+        },
+        {
+          id: "newer-release",
+          releaseDate: "2023-10-01",
+          releaseType: "standalone",
+          recordings: [{ showId: "1353361" }],
+        },
+      ],
+    };
+    const index = buildLiveReleaseIndex(multiData, mockShowsIndex);
+    assert.deepEqual(
+      index.getReleasesForShow("1353361").map((r) => r.id),
+      ["newer-release", "older-release"]
+    );
+    assert.deepEqual(
+      index.getReleasesForTour("one-man-tour-2021-2022-editorial").map((r) => r.id),
+      ["newer-release", "older-release"]
+    );
+  });
+
   await t.test("filters releases by releaseType", () => {
     const index = buildLiveReleaseIndex(mockReleasesData, mockShowsIndex);
     const standalone = index.getReleasesByType("standalone");

@@ -120,13 +120,16 @@ test("Studio Discography Pipeline Seam (ADR-0144)", async (t) => {
     assert.equal(pretender.tracks[2].songId, null);
   });
 
-  await t.test("filters releases by sub-category pills", () => {
+  await t.test("filters releases by sub-category pills and sorts newest first", () => {
     const index = buildDiscographyIndex(mockDiscographyData);
     assert.equal(index.getReleasesByCategory("all").length, 5);
     assert.equal(index.getReleasesByCategory("physical_single").length, 1);
     assert.equal(index.getReleasesByCategory("digital_single").length, 1);
     assert.equal(index.getReleasesByCategory("ep").length, 1);
-    assert.equal(index.getReleasesByCategory("album").length, 2);
+    const albums = index.getReleasesByCategory("album");
+    assert.equal(albums.length, 2);
+    assert.equal(albums[0].id, "album-traveler");
+    assert.equal(albums[1].id, "album-report");
   });
 
   await t.test("finds primary release for a given songId", () => {
@@ -183,6 +186,16 @@ test("Studio Discography Pipeline Seam (ADR-0144)", async (t) => {
     assert.ok(rejoice);
     assert.equal(rejoice.tracks.length, 16);
     assert.equal(rejoice.tracks.find(tr => tr.title.includes("Sharon"))?.songId, "sharon");
+
+    for (const cat of ["physical_single", "digital_single", "collaboration_single", "ep", "album"]) {
+      const list = index.getReleasesByCategory(cat);
+      for (let i = 1; i < list.length; i++) {
+        assert.ok(
+          (list[i - 1].releaseDate || "") >= (list[i].releaseDate || ""),
+          `${cat} not sorted newest-first at index ${i}: ${list[i - 1].id} (${list[i - 1].releaseDate}) < ${list[i].id} (${list[i].releaseDate})`
+        );
+      }
+    }
   });
 
   await t.test("verifies dedicated single covers for no-doubt, laughter, cry-baby, bad-for-me, anarchy, and nichijo", async () => {

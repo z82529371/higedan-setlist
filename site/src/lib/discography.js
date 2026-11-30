@@ -166,11 +166,15 @@ export function buildDiscographyIndex(discographyData = {}) {
   }
 
   // Sort reverse chronologically (newest release first)
-  allList.sort((a, b) => {
+  const compareReleaseDateDesc = (a, b) => {
     const dateA = a.releaseDate || "";
     const dateB = b.releaseDate || "";
     return dateB.localeCompare(dateA);
-  });
+  };
+  allList.sort(compareReleaseDateDesc);
+  for (const list of byCategory.values()) {
+    list.sort(compareReleaseDateDesc);
+  }
 
   return {
     getAllReleases: () => allList,

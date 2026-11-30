@@ -102,11 +102,20 @@ export function buildLiveReleaseIndex(releasesData, showsIndex = {}) {
     }
   }
 
+  const compareReleaseDateDesc = (a, b) => (b.releaseDate || "").localeCompare(a.releaseDate || "");
+
+  for (const list of releasesByShowId.values()) {
+    list.sort(compareReleaseDateDesc);
+  }
+  for (const list of releasesByTourId.values()) {
+    list.sort(compareReleaseDateDesc);
+  }
+
   return {
-    getAllReleases: () => [...releases].sort((a, b) => (b.releaseDate || "").localeCompare(a.releaseDate || "")),
+    getAllReleases: () => [...releases].sort(compareReleaseDateDesc),
     getReleaseById: (id) => releaseById.get(id) || null,
     getReleasesForShow: (showId) => releasesByShowId.get(String(showId)) || [],
     getReleasesForTour: (tourId) => releasesByTourId.get(tourId) || [],
-    getReleasesByType: (type) => releases.filter((r) => r.releaseType === type).sort((a, b) => (b.releaseDate || "").localeCompare(a.releaseDate || "")),
+    getReleasesByType: (type) => releases.filter((r) => r.releaseType === type).sort(compareReleaseDateDesc),
   };
 }
