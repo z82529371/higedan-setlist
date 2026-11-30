@@ -153,7 +153,7 @@ describe("Tour Era Accent & Official Site Link UI (ADR-0149)", () => {
     assert.match(htmlUnthemed, /data-era-accent=""/);
   });
 
-  it("resolves a valid Release Accent for all 94 released songs and null for all 16 unreleased songs (ADR-0150)", async () => {
+  it("resolves a valid Release Accent for all released songs and null for all unreleased songs (ADR-0150)", async () => {
     const { resolveRouteEraTheme, isValidEraTheme } = await loadModule("src/lib/tour-theme.js");
     const { buildDiscographyIndex } = await loadModule("src/lib/discography.js");
     const { getSongCover } = await loadModule("src/lib/song-spotify.js");

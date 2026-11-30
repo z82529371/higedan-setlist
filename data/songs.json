@@ -963,6 +963,22 @@
       }
     },
     {
+      "id": "evergreen",
+      "title": "エバーグリーン",
+      "alias": "Evergreen",
+      "media": {
+        "mv": {
+          "youtubeId": "wGbzuPMRGGU",
+          "title": "Pokémon Special Music Video「エバーグリーン」"
+        },
+        "live": null
+      },
+      "spotify": {
+        "trackId": "0mlsATj4Ef7FmoOdZCM1Bh",
+        "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0281429cf741c99b4c17c3e4dc"
+      }
+    },
+    {
       "id": "stand-by-you",
       "title": "Stand By You",
       "livefansId": "565164",
@@ -3404,18 +3420,6 @@
       "spotify": {
         "trackId": "27EnDbXKku4XGjPC7U8ptt",
         "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02fc273337d7aafc7e907c383d"
-      }
-    },
-    {
-      "id": "052519",
-      "title": "052519",
-      "media": {
-        "mv": null,
-        "live": null
-      },
-      "spotify": {
-        "trackId": "70PPGbNYFGVBHg373kIFlC",
-        "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02fc273337d7aafc7e907c383d"
       }
     },
     {

@@ -127,7 +127,6 @@ export const ALBUM_MAP = {
   "stand-by-you": "Traveler (2019)",
   "fire-ground": "Traveler (2019)",
   "tabi-wa-michizure": "Traveler (2019)",
-  "052519": "Traveler (2019)",
   pretender: "Traveler (2019)",
   "last-song": "Traveler (2019)",
   travelers: "Traveler (2019)",
@@ -180,6 +179,7 @@ export const ALBUM_MAP = {
 };
 
 export const ALBUM_ORDER = [
+  "EP / 單曲",
   "Rejoice (2024)",
   "Editorial (2021)",
   "Traveler (2019)",
@@ -188,7 +188,6 @@ export const ALBUM_ORDER = [
   "What's Going On? (2016)",
   "MAN IN THE MIRROR (2016)",
   "ラブとピースは君の中 (2015)",
-  "EP / 單曲",
   "合作單曲",
   "未發行曲目",
 ];

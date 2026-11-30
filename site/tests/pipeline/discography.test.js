@@ -216,4 +216,26 @@ test("Studio Discography Pipeline Seam (ADR-0144)", async (t) => {
     assert.ok(nichijo);
     assert.equal(nichijo.coverUrl, "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a162174c1f36250c19210290");
   });
+
+  await t.test("ensures every officially released song in songs.json resolves to an existing discography release", async () => {
+    const fs = await import("node:fs");
+    const { getSongReleaseId } = await loadModule("src/lib/song-release.js");
+    const realDisco = JSON.parse(
+      fs.readFileSync(new URL("../../src/data/discography.json", import.meta.url), "utf8")
+    );
+    const realSongs = JSON.parse(
+      fs.readFileSync(new URL("../../src/data/songs.json", import.meta.url), "utf8")
+    );
+    const discoIndex = buildDiscographyIndex(realDisco);
+
+    for (const song of realSongs.songs) {
+      if (song.unreleased) continue;
+      const releaseId = getSongReleaseId(song.id);
+      assert.ok(releaseId, `Released song "${song.id}" (${song.title}) must resolve a releaseId via getSongReleaseId`);
+      assert.ok(
+        discoIndex.getReleaseById(releaseId),
+        `Released song "${song.id}" releaseId "${releaseId}" must exist in discography.json`
+      );
+    }
+  });
 });

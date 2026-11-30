@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-03",
+  "lastUpdated": "2026-12-01",
   "physicalSingles": [
     {
       "index": 1,
@@ -977,6 +977,32 @@
         "darkInk": "#000000",
         "source": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e025440ee8f2e4b92bc90736a56"
       }
+    },
+    {
+      "index": 21,
+      "title": "エバーグリーン",
+      "releaseDate": "2026-12-01",
+      "label": "IRORI Records",
+      "album": "未収録",
+      "chartRank": null,
+      "certRIAJ": null,
+      "id": "digital-evergreen",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0281429cf741c99b4c17c3e4dc",
+      "tracks": [
+        {
+          "trackNumber": 1,
+          "title": "エバーグリーン",
+          "songId": "evergreen"
+        }
+      ],
+      "spotifyAlbumId": "5yH74RuyBFs522fr8yguiF",
+      "theme": {
+        "light": "#bcdadb",
+        "lightInk": "#000000",
+        "dark": "#bcdadb",
+        "darkInk": "#000000",
+        "source": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0281429cf741c99b4c17c3e4dc"
+      }
     }
   ],
   "collaborationSingles": [
@@ -1458,7 +1484,7 @@
           {
             "trackNumber": 11,
             "title": "052519",
-            "songId": "052519"
+            "songId": null
           },
           {
             "trackNumber": 12,

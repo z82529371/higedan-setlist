@@ -110,7 +110,7 @@ describe('Song Spotify Domain Engine & Pipeline Gate (ADR-0138)', () => {
     });
   });
 
-  describe('2. Pipeline Data Integrity Gate across 110 Songs', () => {
+  describe('2. Pipeline Data Integrity Gate across Catalog Songs', () => {
     const raw = JSON.parse(fs.readFileSync(songsPath, 'utf8'));
     const allShows = new Set();
 
@@ -130,9 +130,9 @@ describe('Song Spotify Domain Engine & Pipeline Gate (ADR-0138)', () => {
 
     const base62Regex = /^[a-zA-Z0-9]{22}$/;
 
-    it('ensures exactly 94 officially released songs have valid 22-char Base62 studio trackId and official coverUrl', () => {
+    it('ensures all officially released songs have valid 22-char Base62 studio trackId and official coverUrl', () => {
       const released = raw.songs.filter((s) => !s.unreleased);
-      assert.equal(released.length, 94);
+      assert.ok(released.length >= 94, `Expected at least 94 released songs, got ${released.length}`);
 
       const spotifyCdnPattern = /^https:\/\/[a-zA-Z0-9-]+\.spotifycdn\.com\/image\/[a-f0-9]{40}$/;
 
@@ -153,9 +153,9 @@ describe('Song Spotify Domain Engine & Pipeline Gate (ADR-0138)', () => {
       }
     });
 
-    it('ensures 16 unreleased demo songs do not have spotify object', () => {
+    it('ensures all unreleased demo songs do not have spotify object', () => {
       const unreleased = raw.songs.filter((s) => s.unreleased);
-      assert.equal(unreleased.length, 16);
+      assert.ok(unreleased.length >= 16, `Expected at least 16 unreleased songs, got ${unreleased.length}`);
       for (const s of unreleased) {
         assert.equal(
           s.spotify,

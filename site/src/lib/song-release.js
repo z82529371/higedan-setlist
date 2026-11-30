@@ -1,5 +1,6 @@
 import { ALBUM_MAP } from "./constants.js";
 import songsData from "../data/songs.json";
+import discographyData from "../data/discography.json";
 
 const songUnreleasedSet = new Set(
   songsData.songs.filter((s) => s.unreleased).map((s) => s.id)
@@ -40,6 +41,7 @@ export const SINGLE_EP_PROVENANCE = {
   "rashisa": { type: "digital", index: "16th", title: "らしさ", year: "2025", album: null, releaseId: "digital-rashisa" },
   "sanitizer": { type: "digital", index: "17th", title: "Sanitizer", year: "2025", album: null, releaseId: "digital-sanitizer" },
   "make-me-wonder": { type: "digital", index: "18th", title: "Make Me Wonder", year: "2025", album: null, releaseId: "digital-make-me-wonder" },
+  "evergreen": { type: "digital", index: "21st", title: "エバーグリーン", year: "2026", album: null, releaseId: "digital-evergreen" },
 
   // EPs
   "whats-going-on": { type: "ep", index: "1st", title: "What's Going On?", year: "2016", album: null, releaseId: "ep-whats-going-on" },
@@ -58,6 +60,19 @@ export const SINGLE_EP_PROVENANCE = {
   "bukiyou-na-futari-de": { type: "collab", index: "Collab", title: "恋の最chu! / 不器用な二人で", year: "2015", album: null, releaseId: "single-koi-no-saichu" },
 };
 
+function resolveAlbumReleaseId(album) {
+  if (!album) return null;
+  if (album.includes("Traveler")) return "album-traveler";
+  if (album.includes("Editorial")) return "album-editorial";
+  if (album.includes("Rejoice")) return "album-rejoice";
+  if (album.includes("エスカパレード")) return "album-escaparade";
+  if (album.includes("Report") || album.includes("レポート")) return "album-report";
+  if (album.includes("MAN IN THE MIRROR")) return "album-man-in-the-mirror";
+  if (album.includes("ラブとピースは君の中")) return "album-love-and-peace";
+  if (album.includes("What's Going On")) return "ep-whats-going-on";
+  return null;
+}
+
 /**
  * Resolves the target studio release ID for a song (ADR-0144).
  * Delegates to the canonical discography index.
@@ -67,18 +82,7 @@ export function getSongReleaseId(songId) {
   const prov = SINGLE_EP_PROVENANCE[songId];
   if (prov?.releaseId) return prov.releaseId;
 
-  const album = ALBUM_MAP[songId];
-  if (album) {
-    if (album.includes("Traveler")) return "album-traveler";
-    if (album.includes("Editorial")) return "album-editorial";
-    if (album.includes("Rejoice")) return "album-rejoice";
-    if (album.includes("エスカパレード")) return "album-escaparade";
-    if (album.includes("Report") || album.includes("レポート")) return "album-report";
-    if (album.includes("MAN IN THE MIRROR")) return "album-man-in-the-mirror";
-    if (album.includes("ラブとピースは君の中")) return "album-love-and-peace";
-    if (album.includes("What's Going On")) return "ep-whats-going-on";
-  }
-  return null;
+  return resolveAlbumReleaseId(ALBUM_MAP[songId]);
 }
 
 /**
@@ -153,4 +157,81 @@ export function getSongReleaseProvenance(songId, locale = "zh-TW") {
   }
 
   return `${albPrefix}${openQuote}Official Album${closeQuote}`;
+}
+
+const allStudioReleases = [
+  ...(discographyData.physicalSingles || []),
+  ...(discographyData.digitalSingles || []),
+  ...(discographyData.collaborationSingles || []),
+  ...(discographyData.eps || []),
+  ...(discographyData.albums?.fullAlbums || []),
+  ...(discographyData.albums?.miniAlbums || []),
+  ...(discographyData.albums?.digitalAlbums || []),
+];
+
+const releaseById = new Map(allStudioReleases.map((r) => [r.id, r]));
+
+const songReleaseSortMeta = new Map();
+for (const song of songsData.songs) {
+  if (song.unreleased) continue;
+  const relId = getSongReleaseId(song.id);
+  const primaryRel = relId ? releaseById.get(relId) : null;
+  if (primaryRel) {
+    const tr = (primaryRel.tracks || []).find((t) => t.songId === song.id);
+    songReleaseSortMeta.set(song.id, {
+      releaseDate: primaryRel.releaseDate || "9999-99-99",
+      trackNumber: tr?.trackNumber ?? 999,
+    });
+  }
+}
+
+for (const rel of allStudioReleases) {
+  for (const tr of rel.tracks || []) {
+    if (!tr.songId) continue;
+    const prev = songReleaseSortMeta.get(tr.songId);
+    const candidate = {
+      releaseDate: rel.releaseDate || "9999-99-99",
+      trackNumber: tr.trackNumber ?? 999,
+    };
+    if (!prev || candidate.releaseDate < prev.releaseDate) {
+      songReleaseSortMeta.set(tr.songId, candidate);
+    }
+  }
+}
+
+const albumTrackOrderMap = new Map();
+for (const rel of allStudioReleases) {
+  const trackOrder = new Map();
+  for (const tr of rel.tracks || []) {
+    if (tr.songId && !trackOrder.has(tr.songId)) {
+      trackOrder.set(tr.songId, tr.trackNumber ?? 999);
+    }
+  }
+  albumTrackOrderMap.set(rel.id, trackOrder);
+}
+
+/**
+ * Compares two songs by album tracklist order when viewing a specific album,
+ * or by official release date (newest first) and track number otherwise.
+ */
+export function compareSongsByReleaseOrder(a, b, albumBucket = null) {
+  const idA = typeof a === "string" ? a : a?.id;
+  const idB = typeof b === "string" ? b : b?.id;
+  const albumRelId = resolveAlbumReleaseId(albumBucket);
+  if (albumRelId) {
+    const trackOrder = albumTrackOrderMap.get(albumRelId);
+    if (trackOrder) {
+      const trA = trackOrder.get(idA) ?? 999;
+      const trB = trackOrder.get(idB) ?? 999;
+      if (trA !== trB) return trA - trB;
+    }
+  }
+  const metaA = songReleaseSortMeta.get(idA);
+  const metaB = songReleaseSortMeta.get(idB);
+  if (!metaA && !metaB) return 0;
+  if (!metaA) return 1;
+  if (!metaB) return -1;
+  const dateCmp = metaB.releaseDate.localeCompare(metaA.releaseDate);
+  if (dateCmp !== 0) return dateCmp;
+  return metaA.trackNumber - metaB.trackNumber;
 }
