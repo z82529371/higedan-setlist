@@ -12,7 +12,7 @@ This repo's ubiquitous language and standards live in:
 - **`PRODUCT.md`** — product architecture (spotlight landing, archive modes, search ergonomics).
 - **`DESIGN.md`** — visual tokens and contrast rules.
 - **`CODING_STANDARDS.md`** — static SPA purity (ADR-0123), consumer-friendly copy, token discipline, and i18n parity.
-- **`docs/adr/`** — 100+ ADRs (`0001`–`0123`), single location, no per-package ADRs.
+- **`docs/adr/`** — 150+ ADRs (`0001`–`0150`), single location, no per-package ADRs.
 
 
 

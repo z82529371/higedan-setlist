@@ -141,4 +141,34 @@ test.describe("Official髭男dism LIVE ARCHIVE — Browser E2E", () => {
     await page.keyboard.press("/");
     await expect(searchInput).toBeFocused();
   });
+
+  test("navigates #/releases Live and Discography tabs and #/ranking deep links", async ({ page }) => {
+    const pageErrors = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.goto("/#/releases");
+    await expect(page.getByTestId("releases-stats-badge")).toBeVisible();
+
+    await page.goto("/#/releases?tab=discography");
+    await expect(page.locator('[data-testid^="discography-item-"]').first()).toBeVisible();
+
+    await page.goto("/#/ranking");
+    await expect(page.getByTestId("ranking-stats-badge")).toBeVisible();
+    await expect(page.locator("body")).toContainText("Pretender");
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("opens TicketBookTransferModal from TicketBook page", async ({ page }) => {
+    const pageErrors = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.goto("/#/tickets");
+    await page.getByTestId("ticket-book-backup-trigger").click();
+    await expect(page.getByTestId("ticket-book-transfer-modal")).toBeVisible();
+    await expect(page.getByTestId("transfer-download-backup")).toBeVisible();
+    await expect(page.getByTestId("transfer-code-input")).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+  });
 });

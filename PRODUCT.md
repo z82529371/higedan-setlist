@@ -57,7 +57,9 @@ web
 | **行動版篩選抽屜**（Filter Drawer） | 手機版底層彈出之階層篩選面板與麵包屑指示（嚴格遵守高度防暴衝約束） | `site/src/components/layout/FilterDrawer.jsx` |
 | **全域搜尋彈窗**（Search Modal） | 四語系無阻力跨語檢索歌曲、場館、巡演與日期（全域模糊穿透跳轉） | `site/src/components/SearchBox.jsx` |
 | **紀念卡片彈窗**（Memorial Card Modal） | 專場紀念票根點陣/懷舊視覺卡片渲染與 PNG 匯出 | `site/src/components/MemorialCardModal.jsx` |
+| **唱片封套燈箱**（Cover Lightbox Modal） | 歌曲封套 640×640 Retina 高清預覽、一手發行載體與所屬大碟雙重脈絡及發行頁跳轉 | `site/src/components/slips/CoverLightboxModal.jsx` |
 | **個人巡演票夾**（Ticket Book Page） | 歌迷個人參戰編年史時間軸、里程碑統計、自訂筆記印章與紀念票卡匯出 | `site/src/components/ticket-book/TicketBookPage.jsx` |
+| **生涯成就總結卡與曲庫圖鑑**（Milestone Card & Checklist） | 540px 生涯總結成就卡 PNG 匯出、現場曲庫解鎖圖鑑與跨裝置 JSON／轉移碼備份還原 | `site/src/components/ticket-book/MilestoneCardModal.jsx` + `LiveSongChecklistDrawer.jsx` + `TicketBookTransferModal.jsx` |
 | **巡演日程就地收進票夾**（Tour Slip Quick Check-in） | 於巡演總覽日程中免開票根快速標記「收進票夾 / 取消」 | `site/src/components/slips/TourSlip.jsx` |
 | **版本更新通知條**（Update Notification Toast） | PWA 新版本待命就緒時之底部非阻斷票券風提示橫條，提供立即更新與當次稍後操作 | `site/src/components/common/UpdateNotificationToast.jsx` |
 | **Soundcheck 載入票券**（Soundcheck Loading Slip） | 首次開站（`index.html` 掛載前保留 Topbar 與 5mm 筆記本格線）與分頁切換（`RouteChunkFallback`）之 150ms 防閃爍舞台歌單骨架過場 | `site/src/components/common/SoundcheckLoadingSlip.jsx` + `site/index.html` |
