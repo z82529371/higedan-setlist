@@ -222,7 +222,8 @@ export function validateAndCleanTours() {
 
   for (const songId of usedSongIds) {
     const s = songsMap.get(songId);
-    if (s && !s.livefansId) {
+    // Explicit `livefansId: null` marks songs verified as absent from LiveFans.
+    if (s && s.livefansId !== null && !s.livefansId) {
       console.warn(`[Song Audit Notice] Performed song '${songId}' (${s.title}) is missing livefansId in data/songs.json.`);
     }
   }

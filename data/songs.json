@@ -3337,6 +3337,7 @@
     {
       "id": "saredo-hibi-wa",
       "title": "されど日々は",
+      "livefansId": null,
       "media": {
         "mv": null,
         "live": null
@@ -3624,6 +3625,7 @@
     {
       "id": "egao-no-matsu-basho",
       "title": "笑顔の待つ場所",
+      "livefansId": null,
       "unreleased": true,
       "media": {
         "mv": null,
