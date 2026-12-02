@@ -4,6 +4,9 @@ export const dictEn = {
   meta: {
     pageTitle: "Official HIGE DANdism LIVE ARCHIVE | Setlists & Concert History",
   },
+  common: {
+    loading: "Loading…",
+  },
   prefectures: geoEn.prefectures,
   cities: geoEn.cities,
   nav: {

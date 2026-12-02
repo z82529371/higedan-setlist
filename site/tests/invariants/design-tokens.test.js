@@ -789,4 +789,32 @@ describe("9. Design Token Invariants & Dedicated URL Routes Seam (DESIGN.md, ADR
       `Deprecated brand titles must not reappear; use "Official髭男dism LIVE ARCHIVE":\n${violations.join("\n")}`
     );
   });
+
+  it("keeps index.html pre-hydration shell in sync with style.css paper tokens, notebook grid, and sticky topbar", () => {
+    const siteRoot = path.resolve(import.meta.dirname, "../..");
+    const indexHtml = fs.readFileSync(path.join(siteRoot, "index.html"), "utf8");
+    const styleCss = fs.readFileSync(path.join(siteRoot, "src/style.css"), "utf8");
+
+    const lightPaperMatch = styleCss.match(/@theme\s*\{[\s\S]*?--color-paper:\s*(#[0-9a-fA-F]{6})/);
+    const darkPaperMatch = styleCss.match(/html\[data-theme="dark"\]\s*\{[\s\S]*?--color-paper:\s*(#[0-9a-fA-F]{6})/);
+    assert.ok(lightPaperMatch, "style.css must define light --color-paper");
+    assert.ok(darkPaperMatch, "style.css must define dark --color-paper");
+
+    const inlineStyleMatch = indexHtml.match(/<style>([\s\S]*?)<\/style>/);
+    assert.ok(inlineStyleMatch, "index.html must include an inline <style> block for pre-hydration shell");
+    const inlineCss = inlineStyleMatch[1];
+
+    assert.ok(
+      inlineCss.includes(lightPaperMatch[1]),
+      `index.html inline <style> must use light --color-paper (${lightPaperMatch[1]}) so body is never white before CSS loads`
+    );
+    assert.ok(
+      inlineCss.includes(darkPaperMatch[1]),
+      `index.html inline <style> must use dark --color-paper (${darkPaperMatch[1]})`
+    );
+    assert.ok(inlineCss.includes(".notebook-grid"), "index.html inline <style> must define .notebook-grid");
+    assert.ok(inlineCss.includes(".pre-load-topbar"), "index.html inline <style> must define .pre-load-topbar");
+    assert.ok(indexHtml.includes('class="pre-load-topbar"'), "index.html must render .pre-load-topbar");
+    assert.ok(indexHtml.includes('data-testid="initial-loading-slip"'), "index.html must render initial-loading-slip");
+  });
 });

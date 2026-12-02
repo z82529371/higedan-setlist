@@ -73,7 +73,211 @@
     <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 notebook-grid"></div>
     <!-- 日系典藏手感紙質微粒 (Tactile Archival Paper Grain) -->
     <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 paper-grain opacity-[0.035] mix-blend-multiply dark:mix-blend-screen dark:opacity-[0.05]"></div>
-    <div id="app" class="relative z-10 pb-[72px] min-h-screen"></div>
+    <div id="app" class="relative z-10 pb-[72px] min-h-screen">
+      <style>
+        body {
+          margin: 0;
+          background-color: #f0eee8;
+          color: #000000;
+        }
+        html[data-theme="dark"] body {
+          background-color: #0b0c10;
+          color: #f4f4f5;
+        }
+        .notebook-grid {
+          background-size: 20px 20px;
+          background-image:
+            linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+        }
+        html[data-theme="dark"] .notebook-grid {
+          background-image:
+            linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        }
+        .pre-load-topbar {
+          position: sticky;
+          top: 0;
+          z-index: 40;
+          width: 100%;
+          box-sizing: border-box;
+          background: #d19f00;
+          border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+          box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.25);
+          padding: 8px 24px;
+          font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          color: #000000;
+        }
+        html[data-theme="dark"] .pre-load-topbar {
+          background: #d49a00;
+          color: #111319;
+        }
+        @keyframes pre-load-reveal {
+          from { opacity: 0; transform: translate3d(0, 6px, 0); }
+          to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes pre-eq-bar {
+          0%, 100% { transform: scaleY(0.35); }
+          50% { transform: scaleY(1); }
+        }
+        @keyframes pre-scan {
+          0%, 100% { opacity: 0.45; }
+          50% { opacity: 0.9; }
+        }
+        .pre-load-wrap {
+          display: flex;
+          justify-content: center;
+          max-width: 960px;
+          margin: 0 auto;
+          padding: 48px 16px;
+        }
+        .pre-load-card {
+          position: relative;
+          width: 100%;
+          max-width: 420px;
+          border-radius: 3px;
+          border: 1.5px solid #000;
+          background: #f8f7f4;
+          padding: 32px 24px 20px;
+          box-shadow: 5px 5px 0 #000;
+          font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+          color: #000;
+          animation: pre-load-reveal 180ms ease-out 150ms both;
+        }
+        .pre-load-tape {
+          position: absolute;
+          top: -10px;
+          left: 50%;
+          width: 96px;
+          height: 20px;
+          transform: translateX(-50%) rotate(-1.5deg);
+          border: 1px solid rgba(0, 0, 0, 0.5);
+          background: rgba(209, 159, 0, 0.9);
+          box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.14);
+        }
+        .pre-load-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+        .pre-load-eq {
+          display: flex;
+          align-items: flex-end;
+          gap: 3px;
+          height: 16px;
+        }
+        .pre-load-eq span {
+          display: inline-block;
+          width: 3px;
+          border-radius: 1px;
+          background: #000;
+          transform-origin: bottom;
+          animation: pre-eq-bar 900ms ease-in-out infinite;
+        }
+        .pre-load-eq span:nth-child(2) {
+          background: #d19f00;
+          animation-delay: 160ms;
+        }
+        .pre-load-eq span:nth-child(3) {
+          height: 12px;
+          animation-delay: 320ms;
+        }
+        .pre-load-eq span:nth-child(4) {
+          animation-delay: 120ms;
+        }
+        .pre-load-label {
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.14em;
+          color: #6b6366;
+        }
+        .pre-load-divider {
+          margin: 16px 0;
+          border-top: 1px dashed #b8b5ab;
+        }
+        .pre-load-row {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 12px;
+        }
+        .pre-load-row:last-child {
+          margin-bottom: 0;
+        }
+        .pre-load-num {
+          width: 20px;
+          font-size: 11px;
+          font-weight: 600;
+          color: rgba(107, 99, 102, 0.7);
+        }
+        .pre-load-skel {
+          height: 12px;
+          border-radius: 2px;
+          background: #e4e1d8;
+          animation: pre-scan 1.4s ease-in-out infinite;
+        }
+        .pre-load-foot {
+          margin-top: 20px;
+          padding-top: 12px;
+          border-top: 1px dashed #b8b5ab;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          color: #6b6366;
+        }
+        html[data-theme="dark"] .pre-load-card {
+          background: #1f1e1c;
+          border-color: #e6e2d8;
+          color: #f3f0e8;
+          box-shadow: none;
+        }
+        html[data-theme="dark"] .pre-load-eq span:not(:nth-child(2)) {
+          background: #f3f0e8;
+        }
+        html[data-theme="dark"] .pre-load-skel {
+          background: #33312d;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .pre-load-card { animation: none; opacity: 1; }
+          .pre-load-eq span, .pre-load-skel { animation: none; transform: none; opacity: 0.7; }
+        }
+      </style>
+      <div class="pre-load-topbar" aria-hidden="true">Official髭男dism // LIVE ARCHIVE</div>
+      <div class="pre-load-wrap" role="status" aria-live="polite" data-testid="initial-loading-slip">
+        <div class="pre-load-card">
+          <div class="pre-load-tape" aria-hidden="true"></div>
+          <div class="pre-load-head">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="pre-load-eq" aria-hidden="true">
+                <span style="height:14px;"></span>
+                <span style="height:16px;"></span>
+                <span style="height:12px;"></span>
+                <span style="height:16px;"></span>
+              </div>
+              <span class="pre-load-label">SOUNDCHECK</span>
+            </div>
+            <span class="pre-load-label" style="color:inherit;letter-spacing:0.08em;">LOADING…</span>
+          </div>
+          <div class="pre-load-divider" aria-hidden="true"></div>
+          <div aria-hidden="true">
+            <div class="pre-load-row"><span class="pre-load-num">01</span><span class="pre-load-skel" style="width:74%;"></span></div>
+            <div class="pre-load-row"><span class="pre-load-num">02</span><span class="pre-load-skel" style="width:56%;animation-delay:180ms;"></span></div>
+            <div class="pre-load-row"><span class="pre-load-num">03</span><span class="pre-load-skel" style="width:68%;animation-delay:360ms;"></span></div>
+          </div>
+          <div class="pre-load-foot" aria-hidden="true">
+            <span>|||| ||| || |||| |</span>
+            <span>LIVE ARCHIVE</span>
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

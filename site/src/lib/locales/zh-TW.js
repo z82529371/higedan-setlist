@@ -4,6 +4,9 @@ export const dictZhTw = {
   meta: {
     pageTitle: "Official髭男dism LIVE ARCHIVE｜現場演出與曲目檔案庫",
   },
+  common: {
+    loading: "載入中…",
+  },
   prefectures: geoZhTw.prefectures,
   cities: geoZhTw.cities,
   nav: {

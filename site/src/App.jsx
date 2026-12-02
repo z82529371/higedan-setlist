@@ -6,8 +6,9 @@ import { resolveRouteEraTheme } from "./lib/tour-theme.js";
 import { buildDiscographyIndex } from "./lib/discography.js";
 import { getSongCover } from "./lib/song-spotify.js";
 import discographyData from "./data/discography.json";
-import { I18nProvider, useI18n } from "./lib/i18n.jsx";
+import { I18nProvider } from "./lib/i18n.jsx";
 import LandingHero from "./components/LandingHero.jsx";
+import SoundcheckLoadingSlip from "./components/common/SoundcheckLoadingSlip.jsx";
 import UpdateNotificationToast from "./components/common/UpdateNotificationToast.jsx";
 import "./style.css";
 
@@ -28,12 +29,7 @@ const CalendarModal = import.meta.env.SSR
   : lazy(() => import("./components/CalendarModal.jsx"));
 
 function RouteChunkFallback() {
-  const { t } = useI18n();
-  return (
-    <div className="mx-auto max-w-[960px] px-4 py-12 text-center font-mono text-xs text-muted">
-      {t("common.loading", "載入中…")}
-    </div>
-  );
+  return <SoundcheckLoadingSlip />;
 }
 
 export function AppContent({ probeRoute } = {}) {

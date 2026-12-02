@@ -4,6 +4,9 @@ export const dictJa = {
   meta: {
     pageTitle: "Official髭男dism LIVE ARCHIVE｜ライブ公演・セットリストアーカイブ",
   },
+  common: {
+    loading: "読み込み中…",
+  },
   prefectures: geoJa.prefectures,
   cities: geoJa.cities,
   nav: {

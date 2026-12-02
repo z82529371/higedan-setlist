@@ -36,6 +36,7 @@ All workspace scripts live in [`site/package.json`](./site/package.json) and roo
 
 - **Inner loop**: `pnpm check:fast` (`oxlint` + `check-i18n` + `test:invariants` in <200ms).
 - **Pre-commit gate**: `pnpm check:quiet` (agent-friendly dot reporter; full `pnpm check` runs `oxlint`, `check-i18n`, and all `pipeline`/`invariants`/`ui` suites — run `pnpm sync` first when `data/` changed) + `pnpm check:staged` (see [`site/scripts/check-staged.mjs`](./site/scripts/check-staged.mjs) for `STAGED_ALLOW_EVENTS` allowlist flags).
+- **Frontend build check (no `data/` changes)**: `pnpm --filter ./site exec vite build` (runs Vite build inside the sandbox without triggering `pnpm sync`).
 - **Browser E2E**: `pnpm test:e2e` (Playwright Chromium tests in `site/tests/e2e/` against `vite preview`).
 - **SSR & Pure-Node Seams**: `site/src/lib/routes.js` must stay free of `.json` imports so pure-Node invariant tests can import it without Vite; lazy-loaded routes in `site/src/App.jsx` must branch on `import.meta.env.SSR` (synchronous `await import` in SSR, `React.lazy` in browser) because `tests/ui/` uses synchronous `renderToStaticMarkup`.
 - **Windows sandbox**: Always run `git add`, `git commit`, `git push`, `pnpm sync`, `pnpm eval`, and workspace `Remove-Item` deletions with `BypassSandbox: true` (sandbox blocks `.git/index.lock`, `site/src/data/` writes, `node_modules/.vite-temp/` writes, and file deletions with `EPERM`/`Access denied`).

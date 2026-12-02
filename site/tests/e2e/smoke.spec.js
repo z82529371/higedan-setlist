@@ -101,4 +101,34 @@ test.describe("Official髭男dism LIVE ARCHIVE — Browser E2E", () => {
       await expect(page.locator('[role="dialog"]').first()).toBeVisible();
     }
   });
+
+  test("renders pre-hydration topbar, warm paper, notebook grid, and loading slip before JS/CSS settles", async ({ page }) => {
+    let releaseAssets;
+    const assetsGate = new Promise((resolve) => {
+      releaseAssets = resolve;
+    });
+    await page.route(/\/assets\/.*\.(?:js|css)$/, async (route) => {
+      await assetsGate;
+      await route.continue();
+    });
+
+    const gotoPromise = page.goto("/", { waitUntil: "commit" });
+    await gotoPromise;
+
+    await expect(page.locator(".pre-load-topbar")).toBeVisible();
+    await expect(page.locator(".pre-load-topbar")).toContainText("Official髭男dism // LIVE ARCHIVE");
+    await expect(page.getByTestId("initial-loading-slip")).toBeVisible();
+
+    const styles = await page.evaluate(() => {
+      const bodyBg = getComputedStyle(document.body).backgroundColor;
+      const gridBg = getComputedStyle(document.querySelector(".notebook-grid")).backgroundImage;
+      return { bodyBg, gridBg };
+    });
+    expect(styles.bodyBg).toBe("rgb(240, 238, 232)");
+    expect(styles.gridBg).not.toBe("none");
+
+    releaseAssets();
+    await expect(page.getByTestId("archive-status-bar")).toBeVisible();
+    await expect(page.getByTestId("initial-loading-slip")).toBeHidden();
+  });
 });

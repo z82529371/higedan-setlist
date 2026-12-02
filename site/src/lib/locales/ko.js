@@ -4,6 +4,9 @@ export const dictKo = {
   meta: {
     pageTitle: "Official髭男dism LIVE ARCHIVE | 라이브 공연 기록",
   },
+  common: {
+    loading: "불러오는 중…",
+  },
   prefectures: geoKo.prefectures,
   cities: geoKo.cities,
   nav: {
