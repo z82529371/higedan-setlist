@@ -107,6 +107,25 @@ export default function SearchBox({
     }
   }, [autoFocus]);
 
+  useEffect(() => {
+    if (isMobileModal || typeof window === "undefined") return undefined;
+    const handleGlobalSlash = (e) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const active = document.activeElement;
+      const tag = active?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || active?.isContentEditable) {
+        return;
+      }
+      const el = inputRef.current;
+      if (!el || el.offsetParent === null) return;
+      e.preventDefault();
+      el.focus();
+      if (q.trim()) setIsOpen(true);
+    };
+    window.addEventListener("keydown", handleGlobalSlash);
+    return () => window.removeEventListener("keydown", handleGlobalSlash);
+  }, [isMobileModal, q]);
+
   const needle = q.trim().toLowerCase();
   // Normalize date needle without delimiters (e.g. "2024-09-21" -> "20240921")
   const dateRawNeedle = needle.replace(/[-/.]/g, "");
@@ -765,6 +784,14 @@ export default function SearchBox({
         <div className={`absolute top-1/2 -translate-y-1/2 flex items-center gap-1.5 ${
           size === "lg" ? "right-2 sm:right-2.5" : "right-1.5"
         }`}>
+          {!q && (
+            <kbd
+              aria-hidden="true"
+              className="hidden sm:inline-flex items-center justify-center h-5 min-w-[20px] px-1 rounded-[3px] border border-line bg-paper font-mono text-[10px] font-bold text-muted select-none pointer-events-none"
+            >
+              /
+            </kbd>
+          )}
           {q && (
             <button
               type="button"

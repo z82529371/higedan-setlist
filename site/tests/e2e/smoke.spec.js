@@ -131,4 +131,14 @@ test.describe("Official髭男dism LIVE ARCHIVE — Browser E2E", () => {
     await expect(page.getByTestId("archive-status-bar")).toBeVisible();
     await expect(page.getByTestId("initial-loading-slip")).toBeHidden();
   });
+
+  test("focuses search input when pressing '/' shortcut", async ({ page }) => {
+    await page.goto("/");
+    const searchInput = page.locator("#global-q");
+    await expect(searchInput).toBeVisible();
+    await expect(searchInput).not.toBeFocused();
+
+    await page.keyboard.press("/");
+    await expect(searchInput).toBeFocused();
+  });
 });
