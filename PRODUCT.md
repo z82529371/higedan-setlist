@@ -60,6 +60,7 @@ web
 | **個人巡演票夾**（Ticket Book Page） | 歌迷個人參戰編年史時間軸、里程碑統計、自訂筆記印章與紀念票卡匯出 | `site/src/components/ticket-book/TicketBookPage.jsx` |
 | **巡演日程就地收進票夾**（Tour Slip Quick Check-in） | 於巡演總覽日程中免開票根快速標記「收進票夾 / 取消」 | `site/src/components/slips/TourSlip.jsx` |
 | **版本更新通知條**（Update Notification Toast） | PWA 新版本待命就緒時之底部非阻斷票券風提示橫條，提供立即更新與當次稍後操作 | `site/src/components/common/UpdateNotificationToast.jsx` |
+| **Soundcheck 載入票券**（Soundcheck Loading Slip） | 首次開站（`index.html` 掛載前保留 Topbar 與 5mm 筆記本格線）與分頁切換（`RouteChunkFallback`）之 150ms 防閃爍舞台歌單骨架過場 | `site/src/components/common/SoundcheckLoadingSlip.jsx` + `site/index.html` |
 | **行動端懸浮控制項**（Mobile Floating Controls） | 手機版單手友善之雙側懸浮按鈕（首頁/置頂、票夾動態圓點、語言切換球） | `site/src/components/layout/MobileFloatingControls.jsx` |
 
 ## Brand Commitments

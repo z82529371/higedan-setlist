@@ -18,7 +18,7 @@ Engineering standards, judgement baselines, and module test seams for code revie
 
 ## 3. Ticket Aesthetic & Judgement Baselines (DESIGN.md)
 
-Mechanical token bans (`rounded-xl/2xl/3xl`, `backdrop-blur-*`, `shadow-md/lg/xl/2xl`, `active:scale-*`, `hover:scale-*`, arbitrary hex `text-[#...]`, and decorative UI emojis) are enforced automatically by `tests/invariants/design-tokens.test.js` during `pnpm check` and `pnpm check:fast`. Review and implementation focus on the judgement baselines below:
+Mechanical token bans (`rounded-xl/2xl/3xl`, `backdrop-blur-*`, `shadow-md/lg/xl/2xl`, `active:scale-*`, `hover:scale-*`, arbitrary hex `text-[#...]`, and decorative UI emojis) plus `site/index.html` pre-hydration parity (`--color-paper`, `.notebook-grid`, `.pre-load-topbar`) are enforced automatically by `tests/invariants/design-tokens.test.js` during `pnpm check` and `pnpm check:fast`. Review and implementation focus on the judgement baselines below:
 
 - **Archival Editorial Tone**: Maintain dry, authoritative stage-sheet / Japanese concert-program phrasing across all 4 locales; avoid SaaS marketing verbs and KPI-pill dashboard layouts.
 - **Visual Hierarchy**: Use `rounded-[3px]` for tickets, badges, and overlays, zero-blur hard shadows, and `font-mono` (`tabular-nums`) for numbers, dates, codes, and setlist cues (The Cue Monospace Rule).
