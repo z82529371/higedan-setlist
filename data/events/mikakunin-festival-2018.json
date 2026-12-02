@@ -11,9 +11,12 @@
       "region": "關東",
       "prefecture": "東京都",
       "title": "未確認フェスティバル2018",
+      "opensAt": "14:30",
+      "startsAt": "15:00",
       "sourceUrls": [
         "https://higedan.com/news/3/?page=53",
-        "https://www.livefans.jp/events/999155"
+        "https://www.livefans.jp/events/999155",
+        "https://www.tfm.co.jp/lock/mikakunin/2018/livestage.html"
       ],
       "setlist": [
         {

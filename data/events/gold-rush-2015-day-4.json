@@ -11,7 +11,12 @@
       "region": "關西",
       "prefecture": "京都府",
       "title": "GOLD RUSH 2015 京都編 day.4",
-      "sourceUrls": ["https://www.livefans.jp/events/471263"],
+      "opensAt": "12:00",
+      "startsAt": "13:00",
+      "sourceUrls": [
+        "https://www.livefans.jp/events/471263",
+        "https://radmini.radcreation.jp/schedule2015may.html"
+      ],
       "setlist": [
         {
           "order": 1,

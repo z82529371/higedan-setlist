@@ -1,0 +1,23 @@
+{
+  "id": "daisukematsuri-2012",
+  "title": "DAISUKEMATSURI",
+  "type": "聯合專場",
+  "shows": [
+    {
+      "id": "daisukematsuri-2012-0819",
+      "date": "2012-08-19",
+      "weekday": "日",
+      "city": "松江",
+      "venue": "松江B1",
+      "region": "中國",
+      "prefecture": "島根縣",
+      "title": "DAISUKEMATSURI",
+      "opensAt": "17:30",
+      "startsAt": "18:00",
+      "sourceUrls": [
+        "https://x.com/daisuke_higedan/status/972307822774960129"
+      ],
+      "setlist": []
+    }
+  ]
+}

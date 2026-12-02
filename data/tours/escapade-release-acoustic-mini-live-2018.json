@@ -122,25 +122,119 @@
       "title": "インストア アコースティックミニライブ&サイン会 第2部",
       "sourceUrls": [
         "https://higedan.com/news/3/?page=55",
+        "https://x.com/uka_love_like/status/970199557161107456",
         "https://ja.wikipedia.org/wiki/Official%E9%AB%AD%E7%94%B7dism#インストアイベント"
       ],
-      "setlist": []
+      "setlist": [
+        {
+          "order": 1,
+          "encore": false,
+          "songId": "yugure-zoi"
+        },
+        {
+          "order": 2,
+          "encore": false,
+          "songId": "nichiyoubi-no-love-letter"
+        },
+        {
+          "order": 3,
+          "encore": false,
+          "songId": "coffee-to-syrup"
+        },
+        {
+          "order": 4,
+          "encore": false,
+          "songId": "inu-ka-cat-ka-de-shinumade-kenka-shiyou"
+        }
+      ]
     },
     {
-      "id": "escapade-acoustic-2018-0310",
+      "id": "escapade-acoustic-2018-0310-1",
       "date": "2018-03-10",
       "weekday": "土",
       "city": "日吉津",
       "venue": "永旺夢樂城日吉津 鬱金香廣場",
       "region": "中國",
       "prefecture": "鳥取縣",
-      "title": "インストア アコースティックミニライブ&サイン会",
+      "title": "インストア アコースティックミニライブ&サイン会 第1部",
       "sourceUrls": [
         "https://higedan.com/news/3/?page=55",
+        "https://x.com/flknockon/status/972600382890262529",
         "https://ja.wikipedia.org/wiki/Official%E9%AB%AD%E7%94%B7dism#インストアイベント"
       ],
-      "setlist": [],
+      "setlist": [
+        {
+          "order": 1,
+          "encore": false,
+          "type": "interlude",
+          "note": "リハ：Tell Me Baby"
+        },
+        {
+          "order": 2,
+          "encore": false,
+          "songId": "ai-nandaga"
+        },
+        {
+          "order": 3,
+          "encore": false,
+          "songId": "itan-na-star"
+        },
+        {
+          "order": 4,
+          "encore": false,
+          "songId": "coffee-to-syrup"
+        },
+        {
+          "order": 5,
+          "encore": false,
+          "songId": "inu-ka-cat-ka-de-shinumade-kenka-shiyou"
+        }
+      ],
       "startsAt": "13:30"
+    },
+    {
+      "id": "escapade-acoustic-2018-0310-2",
+      "date": "2018-03-10",
+      "weekday": "土",
+      "startsAt": "16:00",
+      "city": "日吉津",
+      "venue": "永旺夢樂城日吉津 鬱金香廣場",
+      "region": "中國",
+      "prefecture": "鳥取縣",
+      "title": "インストア アコースティックミニライブ&サイン会 第2部",
+      "sourceUrls": [
+        "https://higedan.com/news/3/?page=55",
+        "https://x.com/flknockon/status/972601038652948480",
+        "https://ja.wikipedia.org/wiki/Official%E9%AB%AD%E7%94%B7dism#インストアイベント"
+      ],
+      "setlist": [
+        {
+          "order": 1,
+          "encore": false,
+          "type": "interlude",
+          "note": "リハ：LADY"
+        },
+        {
+          "order": 2,
+          "encore": false,
+          "songId": "yugure-zoi"
+        },
+        {
+          "order": 3,
+          "encore": false,
+          "songId": "itan-na-star"
+        },
+        {
+          "order": 4,
+          "encore": false,
+          "songId": "coffee-to-syrup"
+        },
+        {
+          "order": 5,
+          "encore": false,
+          "songId": "inu-ka-cat-ka-de-shinumade-kenka-shiyou"
+        }
+      ]
     },
     {
       "id": "escapade-acoustic-2018-0317-1",

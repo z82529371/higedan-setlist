@@ -10,9 +10,17 @@
       "startsAt": "19:57",
       "sourceUrls": [
         "https://higedan.com/news/3/?page=43",
-        "https://natalie.mu/music/news/344042"
+        "https://natalie.mu/music/news/344042",
+        "https://x.com/hige_dism/status/1166317418890686465",
+        "https://x.com/hige_dism/status/1166319988627476482"
       ],
-      "setlist": []
+      "setlist": [
+        {
+          "order": 1,
+          "encore": false,
+          "songId": "shukumei"
+        }
+      ]
     }
   ]
 }

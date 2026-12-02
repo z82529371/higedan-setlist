@@ -13,9 +13,12 @@
       "region": "中國",
       "prefecture": "鳥取縣",
       "title": "秋のBSSまつり 2015",
+      "opensAt": "09:00",
+      "startsAt": "14:30",
       "sourceUrls": [
         "https://ja.wikipedia.org/wiki/Official%E9%AB%AD%E7%94%B7dism#出演イベント",
-        "https://x.com/yu0624na/status/647605846986260480"
+        "https://x.com/yu0624na/status/647605846986260480",
+        "https://www.bss.jp/util/bss_maturi_i2015_aki.pdf"
       ],
       "setlist": [
         { "order": 1, "encore": false, "songId": "yugure-zoi" },

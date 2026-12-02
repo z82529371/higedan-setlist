@@ -11,8 +11,11 @@
       "region": "關西",
       "prefecture": "大阪府",
       "title": "FM802 MUSIC FREAKS LIVE",
+      "opensAt": "18:00",
+      "startsAt": "19:00",
       "sourceUrls": [
-        "https://www.livefans.jp/events/1214209"
+        "https://www.livefans.jp/events/1214209",
+        "https://higedan.com/news/3/?page=41"
       ],
       "setlist": [
         {

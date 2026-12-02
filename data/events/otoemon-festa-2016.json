@@ -11,8 +11,11 @@
       "region": "關西",
       "prefecture": "大阪府",
       "title": "OTOEMON FESTA 2016",
+      "opensAt": "16:00",
+      "startsAt": "16:30",
       "sourceUrls": [
-        "https://www.livefans.jp/events/592411"
+        "https://www.livefans.jp/events/592411",
+        "https://rockinon.com/news/detail/137664"
       ],
       "setlist": []
     }

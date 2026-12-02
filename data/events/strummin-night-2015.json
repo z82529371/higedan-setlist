@@ -11,8 +11,11 @@
       "region": "關東",
       "prefecture": "東京都",
       "title": "Strummin' Night",
+      "opensAt": "15:30",
+      "startsAt": "16:00",
       "sourceUrls": [
-        "https://www.livefans.jp/events/491784"
+        "https://www.livefans.jp/events/491784",
+        "https://barks.jp/news/734606/"
       ],
       "setlist": [
         {
