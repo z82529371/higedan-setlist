@@ -6,6 +6,10 @@ export const dictJa = {
   },
   common: {
     loading: "読み込み中…",
+    errorTitle: "表示が一時中断されました",
+    errorDesc: "このページの表示中に問題が発生しました。再読み込みするかトップへお戻りください。",
+    returnHome: "トップへ戻る",
+    reload: "再読み込み",
   },
   prefectures: geoJa.prefectures,
   cities: geoJa.cities,

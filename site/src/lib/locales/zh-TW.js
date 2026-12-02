@@ -6,6 +6,10 @@ export const dictZhTw = {
   },
   common: {
     loading: "載入中…",
+    errorTitle: "畫面暫時中斷",
+    errorDesc: "這個頁面剛才遇到了一點小狀況，請試著重新整理或回到首頁。",
+    returnHome: "回首頁",
+    reload: "重新整理",
   },
   prefectures: geoZhTw.prefectures,
   cities: geoZhTw.cities,

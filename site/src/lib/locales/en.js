@@ -6,6 +6,10 @@ export const dictEn = {
   },
   common: {
     loading: "Loading…",
+    errorTitle: "Display Interrupted",
+    errorDesc: "Something unexpected happened on this view. Please reload or return home.",
+    returnHome: "Home",
+    reload: "Reload",
   },
   prefectures: geoEn.prefectures,
   cities: geoEn.cities,

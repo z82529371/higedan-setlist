@@ -6,6 +6,10 @@ export const dictKo = {
   },
   common: {
     loading: "불러오는 중…",
+    errorTitle: "화면 표시가 중단되었습니다",
+    errorDesc: "이 페이지를 표시하는 중 문제가 발생했습니다. 새로고침하거나 홈으로 돌아가 주세요.",
+    returnHome: "홈으로",
+    reload: "새로고침",
   },
   prefectures: geoKo.prefectures,
   cities: geoKo.cities,

@@ -8,6 +8,7 @@ import { getSongCover } from "./lib/song-spotify.js";
 import discographyData from "./data/discography.json";
 import { I18nProvider } from "./lib/i18n.jsx";
 import LandingHero from "./components/LandingHero.jsx";
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
 import SoundcheckLoadingSlip from "./components/common/SoundcheckLoadingSlip.jsx";
 import UpdateNotificationToast from "./components/common/UpdateNotificationToast.jsx";
 import "./style.css";
@@ -142,6 +143,7 @@ export function AppContent({ probeRoute } = {}) {
           handleSelectReleases={handleSelectReleases}
         />
       )}
+      <ErrorBoundary onReturnHome={handleReturnHome} resetKey={viewMode}>
       {viewMode === "landing" ? (
         <LandingHero
           onEnterArchive={() => {
@@ -249,6 +251,7 @@ export function AppContent({ probeRoute } = {}) {
           showById={showById}
         />
       )}
+      </ErrorBoundary>
 
       {/* Mobile Floating Menu + Language Controls for Landing & Standalone Special Pages */}
       {viewMode !== "archive" && viewMode !== "journey" && (
