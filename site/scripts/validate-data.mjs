@@ -74,6 +74,13 @@ export function validateAndCleanTours() {
           console.warn(`[Validation Warning] Show ${show.id} (${show.date}) references unregistered venue: '${finalVenue}' in ${file}`);
         }
 
+        for (const srcUrl of show.sourceUrls || []) {
+          if (srcUrl.includes("vertexaisearch.cloud.google.com/grounding-api-redirect") || /^https?:\/\/t\.co\//.test(srcUrl)) {
+            console.error(`[Validation Error] Show ${show.id} (${file}) has ephemeral redirect URL in sourceUrls: '${srcUrl}'`);
+            process.exitCode = 1;
+          }
+        }
+
         if (unit.templateSetlist && show.diff && !show.locked) {
           const tpl = unit.templateSetlist;
           const encoreStartOrder = encoreStartOrderOf(tpl);
