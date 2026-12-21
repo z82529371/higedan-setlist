@@ -422,6 +422,8 @@ export const dictEn = {
     sanctuaryDesc: "Birthplace and early live stronghold",
     overseasDesc: "Key overseas world-tour stage",
     arenaDesc: "10k-class arena landmark venue",
+    domeTier: "◆ Dome Venue",
+    domeTierDesc: "40k-capacity major dome tour venue",
     festivalDesc: "Large festivals and outdoor stages",
     campusDesc: "Campus festivals and college gigs",
     hallDesc: "Nationwide tour hall stage",

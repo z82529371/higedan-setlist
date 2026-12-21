@@ -413,6 +413,8 @@ export const dictZhTw = {
     sanctuaryDesc: "樂團成軍發跡地與早期重要現場據點",
     overseasDesc: "世界巡演重要海外公演舞台",
     arenaDesc: "萬人級大型指標場館",
+    domeTier: "◆ 巨蛋場館 (Dome)",
+    domeTierDesc: "四萬人級大型巨蛋巡演指標場館",
     festivalDesc: "大型音樂祭與特設野外舞台",
     campusDesc: "學園祭與校園文化演出",
     hallDesc: "全國巡演專場公演舞台",

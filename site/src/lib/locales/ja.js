@@ -423,6 +423,8 @@ export const dictJa = {
     sanctuaryDesc: "結成の地・初期の重要拠点",
     overseasDesc: "世界ツアーの重要海外ステージ",
     arenaDesc: "万人級アリーナのランドマーク会場",
+    domeTier: "◆ ドーム会場 (Dome)",
+    domeTierDesc: "4万人規模の大型ドームツアー会場",
     festivalDesc: "大型フェス・野外特設ステージ",
     campusDesc: "学園祭・キャンパス公演",
     hallDesc: "全国ツアーのホール公演ステージ",

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
 import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
 import { getKindArray } from "../../lib/kind.js";
-import { songTitle, showDate, formatShowTime } from "../../lib/domain.js";
+import { songTitle, showDate, formatShowTime, isUpcomingShow } from "../../lib/domain.js";
 import { routeHash } from "../../lib/track.js";
 import { localeHref } from "../../lib/routes.js";
 import { songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
@@ -96,13 +96,24 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
       };
     }
 
-    // 3. Arena & Dome
+    // 3. Dome
+    if (
+      venueName.includes("巨蛋") ||
+      nameLower.includes("dome") ||
+      venueName.includes("ドーム")
+    ) {
+      return {
+        label: t("venueExtra.domeTier", "◆ 巨蛋場館 (Dome)"),
+        cls: "text-request bg-request-wash border-request/40 font-bold",
+        desc: t("venueExtra.domeTierDesc", "四萬人級大型巨蛋巡演指標場館"),
+      };
+    }
+
+    // 4. Arena
     if (
       nameLower.includes("arena") ||
       venueName.includes("アリーナ") ||
       venueName.includes("武道館") ||
-      nameLower.includes("dome") ||
-      venueName.includes("ドーム") ||
       venueName.includes("スーパーアリーナ") ||
       venueName.includes("城ホール") ||
       venueName.includes("代々木第一")
@@ -611,6 +622,8 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
                               <span className="rounded bg-paper px-2 py-0.5 font-semibold text-muted border border-line-soft">
                                 {songCount > 0
                                   ? t("navigators.songsCount", "共 {count} 首曲目", { count: songCount })
+                                  : isUpcomingShow(show)
+                                  ? t("showExtra.upcomingBadge", "尚未演出")
                                   : t("slips.noSongsRecorded", "尚無曲目")}
                               </span>
                               <span

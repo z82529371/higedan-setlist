@@ -288,8 +288,6 @@ export function buildIndex() {
   const showByIdMap = new Map();
   const unitByShow = new Map();
 
-  const today = todayJst();
-
   for (const unit of allUnits) {
     const isTour = !!(unit.templateSetlist || getUnitTypeLabel(unit) === "巡演專場" || unit.isTour);
     const tpl = unit.templateSetlist;
@@ -308,8 +306,7 @@ export function buildIndex() {
 
       const unitType = getUnitTypeLabel(unit);
       const isNonVenueCategory = unitType === "線上直播" || unitType === "電視演出";
-      const isUpcoming = isUpcomingShow(s, today, unit);
-      if (s.venue && !isNonVenueCategory && !isUpcoming) {
+      if (s.venue && !isNonVenueCategory) {
         if (!venueShowsMap.has(s.venue)) venueShowsMap.set(s.venue, []);
         venueShowsMap.get(s.venue).push({
           showId: s.id,

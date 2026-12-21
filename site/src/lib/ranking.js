@@ -150,10 +150,10 @@ export function computeRankings({
     percent: maxFestival > 0 ? (s.count / maxFestival) * 100 : 0,
   }));
 
-  // 2. Process top venues
+  // 2. Process top venues (exclude upcoming shows)
   const venueStats = [];
   for (const v of allVenues) {
-    const showCount = v.shows?.length || 0;
+    const showCount = (v.shows || []).filter((item) => !isUpcomingShow(item.show || item, today)).length;
     if (showCount === 0) continue;
     venueStats.push({
       name: v.name,

@@ -11,6 +11,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
   let computeRankings;
   let ShowSlip;
   let TourSlip;
+  let VenueSlip;
   let I18nProvider;
   let React;
   let renderToStaticMarkup;
@@ -20,6 +21,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     const ranking = await loadModule("/src/lib/ranking.js");
     const showMod = await loadModule("/src/components/slips/ShowSlip.jsx");
     const tourMod = await loadModule("/src/components/slips/TourSlip.jsx");
+    const venueMod = await loadModule("/src/components/slips/VenueSlip.jsx");
     const i18nMod = await loadModule("/src/lib/i18n.jsx");
     const rr = await getReactAndRenderer();
     React = rr.React;
@@ -33,6 +35,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     computeRankings = ranking.computeRankings;
     ShowSlip = showMod.ShowSlip;
     TourSlip = tourMod.TourSlip;
+    VenueSlip = venueMod.VenueSlip;
     I18nProvider = i18nMod.I18nProvider;
   });
 
@@ -97,7 +100,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     );
   });
 
-  it("buildIndex marks dome-tour-2027-2028 as isTour=true and excludes upcoming shows from allVenues", () => {
+  it("buildIndex marks dome-tour-2027-2028 as isTour=true and includes dome venues in allVenues", () => {
     const idx = buildIndex();
     const domeTour = idx.unitData.get("dome-tour-2027-2028");
     assert.ok(domeTour, "dome-tour-2027-2028 must exist in unitData");
@@ -105,8 +108,27 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     assert.strictEqual(domeTour.shows.length, 9);
 
     const venueNames = new Set(idx.allVenues.map((v) => v.canonical));
-    assert.strictEqual(venueNames.has("瑞穗PayPay巨蛋福岡"), false);
-    assert.strictEqual(venueNames.has("東京巨蛋"), false);
+    assert.strictEqual(venueNames.has("瑞穗PayPay巨蛋福岡"), true);
+    assert.strictEqual(venueNames.has("東京巨蛋"), true);
+    assert.strictEqual(venueNames.has("京瓷巨蛋大阪"), true);
+  });
+
+  it("VenueSlip renders dome venue page with Dome tier badge and 尚未演出 label", () => {
+    const idx = buildIndex();
+    const html = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        { initialLocale: "zh-TW" },
+        React.createElement(VenueSlip, {
+          venueName: "東京巨蛋",
+          globalVenueShows: idx.globalVenueShows,
+        })
+      )
+    );
+    assert.ok(html.includes("東京巨蛋"));
+    assert.ok(html.includes("巨蛋場館 (Dome)"));
+    assert.ok(html.includes("尚未演出"));
+    assert.ok(!html.includes("尚無曲目"));
   });
 
   it("computeRankings excludes upcoming shows from show count denominators", () => {

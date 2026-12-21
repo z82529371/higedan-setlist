@@ -409,16 +409,27 @@ export function formatMapBadgeLabel(locPref = "", isSanin = false) {
   return isSanin ? `🌱${shortText}` : shortText;
 }
 
-function getShowsCountForVenue(venueName, venueObj, globalVenueShows) {
+function countPerformedShows(list, todayJst) {
+  if (!Array.isArray(list)) return 0;
+  let count = 0;
+  for (const item of list) {
+    const show = item?.show || item;
+    const date = show?.date || "";
+    const hasSetlist = Array.isArray(show?.setlist) && show.setlist.length > 0;
+    if (!date || date <= todayJst || hasSetlist) count += 1;
+  }
+  return count;
+}
+
+function getShowsCountForVenue(venueName, venueObj, globalVenueShows, todayJst) {
   if (globalVenueShows instanceof Map && globalVenueShows.has(venueName)) {
-    const list = globalVenueShows.get(venueName);
-    return Array.isArray(list) ? list.length : 0;
+    return countPerformedShows(globalVenueShows.get(venueName), todayJst);
   }
   if (globalVenueShows && typeof globalVenueShows === "object" && !(globalVenueShows instanceof Map)) {
     const list = globalVenueShows[venueName];
-    if (Array.isArray(list)) return list.length;
+    if (Array.isArray(list)) return countPerformedShows(list, todayJst);
   }
-  if (Array.isArray(venueObj?.shows)) return venueObj.shows.length;
+  if (Array.isArray(venueObj?.shows)) return countPerformedShows(venueObj.shows, todayJst);
   if (typeof venueObj?.showCount === "number") return venueObj.showCount;
   return 0;
 }
@@ -477,13 +488,14 @@ export function buildPrefectureMapStats(allVenues = [], globalVenueShows = null)
     byPrefecture[country] = createPrefectureBucket(country, true);
   }
 
+  const todayJst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   let virtualShowCount = 0;
 
   for (const v of allVenues ?? []) {
     const venueName = v.canonical || v.name || "";
     if (!venueName) continue;
 
-    const showCount = getShowsCountForVenue(venueName, v, globalVenueShows);
+    const showCount = getShowsCountForVenue(venueName, v, globalVenueShows, todayJst);
 
     if (isVirtualEntity(v)) {
       virtualShowCount += showCount;

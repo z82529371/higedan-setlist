@@ -419,6 +419,8 @@ export const dictKo = {
     sanctuaryDesc: "결성지·초기 중요 거점",
     overseasDesc: "월드투어 핵심 해외 무대",
     arenaDesc: "만명급 아레나 랜드마크 공연장",
+    domeTier: "◆ 돔 공연장 (Dome)",
+    domeTierDesc: "4만 명 규모의 대형 돔 투어 공연장",
     festivalDesc: "대형 페스티벌·야외 특설 무대",
     campusDesc: "대학 축제·캠퍼스 공연",
     hallDesc: "전국 투어 홀 공연 무대",
