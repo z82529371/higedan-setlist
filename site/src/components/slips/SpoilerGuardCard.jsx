@@ -72,13 +72,11 @@ export function UpcomingNoticeCard({ scope = "show", t }) {
       data-testid={isTour ? "upcoming-tour-notice" : "upcoming-show-notice"}
       className="my-6 rounded-[3px] border border-dashed border-line bg-paper px-6 py-8 text-center space-y-2"
     >
-      <div className="font-mono text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-band">
-        ◆ {t("showExtra.upcomingBadge", "尚未演出")}
-      </div>
       <p className="m-0 text-[16px] font-bold text-ink">
+        <span className="text-band mr-1.5">◆</span>
         {isTour
-          ? t("showExtra.upcomingTourTitle", "尚未演出・尚無曲目清單")
-          : t("showExtra.upcomingTitle", "尚未演出・尚無曲目清單")}
+          ? t("showExtra.upcomingTourTitle", "尚未演出")
+          : t("showExtra.upcomingTitle", "尚未演出")}
       </p>
       <p className="m-0 text-[13px] text-muted">
         {isTour
