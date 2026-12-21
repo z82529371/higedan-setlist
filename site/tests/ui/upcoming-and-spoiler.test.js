@@ -15,6 +15,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
   let VenueSlip;
   let buildFeaturedTicketDeck;
   let InteractiveFoilTicket;
+  let TicketBookFootprintMap;
   let allUnits;
   let I18nProvider;
   let React;
@@ -29,6 +30,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     const venueMod = await loadModule("/src/components/slips/VenueSlip.jsx");
     const landingMod = await loadModule("/src/lib/landing.js");
     const foilMod = await loadModule("/src/components/landing/InteractiveFoilTicket.jsx");
+    const tbDashMod = await loadModule("/src/components/ticket-book/TicketBookFootprintMap.jsx");
     const i18nMod = await loadModule("/src/lib/i18n.jsx");
     const rr = await getReactAndRenderer();
     React = rr.React;
@@ -46,6 +48,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     VenueSlip = venueMod.VenueSlip;
     buildFeaturedTicketDeck = landingMod.buildFeaturedTicketDeck;
     InteractiveFoilTicket = foilMod.default;
+    TicketBookFootprintMap = tbDashMod.TicketBookFootprintMap;
     allUnits = domain.allUnits;
     I18nProvider = i18nMod.I18nProvider;
   });
@@ -343,5 +346,28 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     assert.ok(html.includes("尚未演出"));
     assert.ok(html.includes("巡演日程"));
     assert.ok(!html.includes("開啟這場歌單"));
+  });
+
+  it("TicketBookFootprintMap reports 0 / 47 conquered when upcoming shows are filtered out", () => {
+    const idx = buildIndex();
+    const milestones = computeTicketBookMilestones({
+      attendedShows: [{ showKey: "dome-tour-2027-2028-tokyo-1205", attendedAt: "2026-12-22" }],
+      unitData: idx.unitData,
+      showById: idx.showById,
+      unitIdByShowId: idx.unitIdByShowId,
+      allUsedSongs: idx.allUsedSongs,
+    });
+    const html = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        { initialLocale: "zh-TW" },
+        React.createElement(TicketBookFootprintMap, {
+          attendedShows: milestones.enrichedShows.filter((item) => !item?.isUpcoming),
+          allVenues: idx.allVenues,
+          onSelectShow: () => {},
+        })
+      )
+    );
+    assert.ok(html.includes('data-testid="footprint-empty-hint"'));
   });
 });
