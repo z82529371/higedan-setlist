@@ -338,6 +338,8 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
       )
     );
     assert.ok(html.includes("DOME TOUR 2027-2028"));
+    assert.ok(html.includes('data-testid="upcoming-tour-emblem"'));
+    assert.ok(html.includes("min-h-[116px]"));
     assert.ok(html.includes("尚未演出"));
     assert.ok(html.includes("巡演日程"));
     assert.ok(!html.includes("開啟這場歌單"));
