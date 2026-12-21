@@ -17,7 +17,7 @@
       "date": "2027-11-13",
       "weekday": "六",
       "city": "福岡",
-      "venue": "瑞穗PayPay巨蛋福岡",
+      "venue": "瑞穗PayPay福岡巨蛋",
       "opensAt": "16:00",
       "startsAt": "18:00",
       "sourceUrls": [
@@ -31,7 +31,7 @@
       "date": "2027-11-14",
       "weekday": "日",
       "city": "福岡",
-      "venue": "瑞穗PayPay巨蛋福岡",
+      "venue": "瑞穗PayPay福岡巨蛋",
       "opensAt": "16:00",
       "startsAt": "18:00",
       "sourceUrls": [
@@ -73,7 +73,7 @@
       "date": "2028-01-29",
       "weekday": "六",
       "city": "名古屋",
-      "venue": "名古屋巨蛋 (Vantelin Dome Nagoya)",
+      "venue": "名古屋巨蛋",
       "opensAt": "16:00",
       "startsAt": "18:00",
       "sourceUrls": [
@@ -87,7 +87,7 @@
       "date": "2028-01-30",
       "weekday": "日",
       "city": "名古屋",
-      "venue": "名古屋巨蛋 (Vantelin Dome Nagoya)",
+      "venue": "名古屋巨蛋",
       "opensAt": "16:00",
       "startsAt": "18:00",
       "sourceUrls": [
@@ -101,7 +101,7 @@
       "date": "2028-02-26",
       "weekday": "六",
       "city": "大阪",
-      "venue": "京瓷巨蛋大阪",
+      "venue": "大阪京瓷巨蛋",
       "opensAt": "16:00",
       "startsAt": "18:00",
       "sourceUrls": [
@@ -115,7 +115,7 @@
       "date": "2028-02-27",
       "weekday": "日",
       "city": "大阪",
-      "venue": "京瓷巨蛋大阪",
+      "venue": "大阪京瓷巨蛋",
       "opensAt": "16:00",
       "startsAt": "18:00",
       "sourceUrls": [
@@ -129,7 +129,7 @@
       "date": "2028-04-01",
       "weekday": "六",
       "city": "札幌",
-      "venue": "札幌巨蛋 (Daiwa House Premist Dome)",
+      "venue": "札幌巨蛋",
       "opensAt": "15:30",
       "startsAt": "17:30",
       "sourceUrls": [

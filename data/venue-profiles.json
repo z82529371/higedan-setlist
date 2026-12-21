@@ -5793,14 +5793,14 @@
       "address": "福岡県福岡市中央区天神2丁目"
     },
     {
-      "id": "瑞穗paypay巨蛋福岡",
-      "canonical": "瑞穗PayPay巨蛋福岡",
+      "id": "瑞穗paypay福岡巨蛋",
+      "canonical": "瑞穗PayPay福岡巨蛋",
       "native": "みずほPayPayドーム福岡",
       "region": "九州",
       "prefecture": "福岡縣",
       "city": "福岡",
       "names": {
-        "zh-TW": "瑞穗PayPay巨蛋福岡",
+        "zh-TW": "瑞穗PayPay福岡巨蛋",
         "ja": "みずほPayPayドーム福岡",
         "en": "MIZUHO PayPay DOME FUKUOKA",
         "ko": "MIZUHO PAYPAY DOME FUKUOKA"
@@ -5829,14 +5829,14 @@
       "address": "東京都文京区後楽一丁目"
     },
     {
-      "id": "名古屋巨蛋-vantelin-dome-nagoya",
-      "canonical": "名古屋巨蛋 (Vantelin Dome Nagoya)",
+      "id": "名古屋巨蛋",
+      "canonical": "名古屋巨蛋",
       "native": "バンテリンドーム ナゴヤ",
       "region": "中部",
       "prefecture": "愛知縣",
       "city": "名古屋",
       "names": {
-        "zh-TW": "名古屋巨蛋 (Vantelin Dome Nagoya)",
+        "zh-TW": "名古屋巨蛋",
         "ja": "バンテリンドーム ナゴヤ",
         "en": "VANTELIN DOME NAGOYA",
         "ko": "VANTELIN DOME NAGOYA"
@@ -5847,14 +5847,14 @@
       "address": "愛知県名古屋市東区大幸南一丁目"
     },
     {
-      "id": "京瓷巨蛋大阪",
-      "canonical": "京瓷巨蛋大阪",
+      "id": "大阪京瓷巨蛋",
+      "canonical": "大阪京瓷巨蛋",
       "native": "京セラドーム大阪",
       "region": "關西",
       "prefecture": "大阪府",
       "city": "大阪",
       "names": {
-        "zh-TW": "京瓷巨蛋大阪",
+        "zh-TW": "大阪京瓷巨蛋",
         "ja": "京セラドーム大阪",
         "en": "KYOCERA DOME OSAKA",
         "ko": "KYOCERA DOME OSAKA"
@@ -5865,14 +5865,14 @@
       "address": "大阪府大阪市西区千代崎三丁目"
     },
     {
-      "id": "札幌巨蛋-daiwa-house-premist-dome",
-      "canonical": "札幌巨蛋 (Daiwa House Premist Dome)",
+      "id": "札幌巨蛋",
+      "canonical": "札幌巨蛋",
       "native": "大和ハウス プレミストドーム",
       "region": "北海道",
       "prefecture": "北海道",
       "city": "札幌",
       "names": {
-        "zh-TW": "札幌巨蛋 (Daiwa House Premist Dome)",
+        "zh-TW": "札幌巨蛋",
         "ja": "大和ハウス プレミストドーム",
         "en": "DAIWA HOUSE PREMIST DOME",
         "ko": "DAIWA HOUSE PREMIST DOME"

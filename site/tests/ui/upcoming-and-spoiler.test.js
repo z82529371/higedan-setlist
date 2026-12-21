@@ -108,9 +108,9 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     assert.strictEqual(domeTour.shows.length, 9);
 
     const venueNames = new Set(idx.allVenues.map((v) => v.canonical));
-    assert.strictEqual(venueNames.has("瑞穗PayPay巨蛋福岡"), true);
+    assert.strictEqual(venueNames.has("瑞穗PayPay福岡巨蛋"), true);
     assert.strictEqual(venueNames.has("東京巨蛋"), true);
-    assert.strictEqual(venueNames.has("京瓷巨蛋大阪"), true);
+    assert.strictEqual(venueNames.has("大阪京瓷巨蛋"), true);
   });
 
   it("VenueSlip renders dome venue page with Dome tier badge and 尚未演出 label", () => {
