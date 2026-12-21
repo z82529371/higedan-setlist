@@ -476,9 +476,9 @@ export const dictZhTw = {
     watchDigest: "演出精華",
     watchDigestTitle: "欣賞官方演出精華影片",
     upcomingBadge: "尚未演出",
-    upcomingTitle: "尚未演出・尚無曲目清單",
+    upcomingTitle: "尚未演出",
     upcomingDesc: "本場次尚未開演，待演出結束後將收錄完整曲目清單。",
-    upcomingTourTitle: "尚未演出・尚無曲目清單",
+    upcomingTourTitle: "尚未演出",
     upcomingTourDesc: "本巡演尚未開演或尚無已公開之歌單紀錄。",
   },
   spoilerGuard: {

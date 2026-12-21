@@ -148,6 +148,9 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
       )
     );
     assert.ok(html.includes('data-testid="upcoming-show-notice"'));
+    assert.ok(html.includes("尚未演出"));
+    assert.ok(!html.includes("尚無曲目紀錄"));
+    assert.ok(!html.includes("無歌單"));
     assert.ok(!html.includes('data-testid="spoiler-guard-shield"'));
     assert.ok(!html.includes('data-testid="ticket-book-toggle-btn"'));
     assert.ok(!html.includes("樂迷情報協尋"));

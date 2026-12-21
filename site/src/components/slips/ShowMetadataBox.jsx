@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { showDate, formatShowTime, formatShowSongBreakdown, formatShowPlace } from "../../lib/domain.js";
+import { showDate, formatShowTime, formatShowSongBreakdown, formatShowPlace, isUpcomingShow } from "../../lib/domain.js";
 import { routeHash } from "../../lib/track.js";
 import { localeHref } from "../../lib/routes.js";
 import { useI18n } from "../../lib/i18n.jsx";
@@ -67,7 +67,7 @@ export function ShowMetadataBox({
       {hideVenue ? (
         <div className="mt-2 flex items-center justify-end font-mono text-[12px] font-bold text-muted tabular-nums">
           {formatShowSongBreakdown(songCount, mainCount, encCount, locale) ||
-            t("slips.noSongsRecorded", "尚無曲目紀錄")}
+            (isUpcomingShow(s) ? t("showExtra.upcomingBadge", "尚未演出") : t("slips.noSongsRecorded", "尚無曲目紀錄"))}
         </div>
       ) : (
         <>
@@ -111,7 +111,7 @@ export function ShowMetadataBox({
             </h3>
             <div className="shrink-0 font-mono text-[11px] font-bold text-muted tabular-nums">
               {formatShowSongBreakdown(songCount, mainCount, encCount, locale) ||
-                t("slips.noSongsRecorded", "尚無曲目紀錄")}
+                (isUpcomingShow(s) ? t("showExtra.upcomingBadge", "尚未演出") : t("slips.noSongsRecorded", "尚無曲目紀錄"))}
             </div>
           </div>
 
@@ -144,7 +144,7 @@ export function ShowMetadataBox({
                 )}
                 <span className="tabular-nums">
                   {formatShowSongBreakdown(songCount, mainCount, encCount, locale) ||
-                    t("slips.noSongsRecorded", "尚無曲目紀錄")}
+                    (isUpcomingShow(s) ? t("showExtra.upcomingBadge", "尚未演出") : t("slips.noSongsRecorded", "尚無曲目紀錄"))}
                 </span>
               </div>
 

@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { PaginationPills, PAGE_SIZE } from "./PaginationPills.jsx";
 import { PERFORMANCE_CATEGORIES } from "../../lib/constants.js";
-import { unitEarliest, shortUnitTitle, defaultShowId, formatShowPlace, getUnitTypeLabel } from "../../lib/domain.js";
+import { unitEarliest, shortUnitTitle, defaultShowId, formatShowPlace, getUnitTypeLabel, isUpcomingShow } from "../../lib/domain.js";
 import { useI18n } from "../../lib/i18n.jsx";
 import { useTicketBook } from "../../lib/ticket-book.js";
 import {
@@ -420,11 +420,22 @@ export function ShowNavigator({
                   </span>
                   {showCnt > 1 ? (
                     <span className="font-mono text-[11px] opacity-80 tabular-nums">
-                      ({showCnt}{t("navigators.showsUnit", "場")}{!hasSongs ? "·" + t("navigators.noSetlist", "無歌單") : ""})
+                      ({showCnt}{t("navigators.showsUnit", "場")}
+                      {!hasSongs
+                        ? "·" +
+                          (u.shows?.every((sh) => isUpcomingShow(sh, undefined, u))
+                            ? t("showExtra.upcomingBadge", "尚未演出")
+                            : t("navigators.noSetlist", "無歌單"))
+                        : ""}
+                      )
                     </span>
                   ) : !hasSongs ? (
                     <span className="font-mono text-[11px] opacity-80 tabular-nums">
-                      ({t("navigators.noSetlist", "無歌單")})
+                      (
+                      {u.shows?.every((sh) => isUpcomingShow(sh, undefined, u))
+                        ? t("showExtra.upcomingBadge", "尚未演出")
+                        : t("navigators.noSetlist", "無歌單")}
+                      )
                     </span>
                   ) : null}
                 </button>
@@ -568,7 +579,11 @@ export function ShowNavigator({
                       {formatShowPlace(s, t)}
                     </span>
                     <span className="font-mono text-[10px] opacity-75 tabular-nums">
-                      {songCnt > 0 ? `${songCnt}${t("navigators.songsUnit", "首")}` : t("navigators.noSetlist", "無歌單")}
+                      {songCnt > 0
+                        ? `${songCnt}${t("navigators.songsUnit", "首")}`
+                        : isUpcomingShow(s, undefined, dCurrentUnitData?.unit)
+                        ? t("showExtra.upcomingBadge", "尚未演出")
+                        : t("navigators.noSetlist", "無歌單")}
                     </span>
                     {attendedMap[s.id] && (
                       <span
