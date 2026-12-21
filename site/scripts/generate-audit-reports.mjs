@@ -34,7 +34,8 @@ export function generateAuditReports() {
     return (a.show.id || '').localeCompare(b.show.id || '');
   });
 
-  // 1. Missing Setlists: Stub 0 songs or 100% placeholder tracks
+  // 1. Missing Setlists: Stub 0 songs or 100% placeholder tracks (exclude upcoming future shows)
+  const todayJst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   const missingSetlists = [];
   for (const item of allShows) {
     const { show, templateSetlist, dir, file, unitTitle, unitType } = item;
@@ -43,6 +44,10 @@ export function generateAuditReports() {
       tracks = templateSetlist;
     } else if (show.setlist) {
       tracks = show.setlist;
+    }
+
+    if (tracks.length === 0 && show.date > todayJst) {
+      continue;
     }
 
     const isStub = tracks.length === 0;

@@ -1,5 +1,5 @@
 import { trackKey } from "./track.js";
-import { getSongAlbum, allUnits as domainAllUnits, getUnitTypeLabel } from "./domain.js";
+import { getSongAlbum, allUnits as domainAllUnits, getUnitTypeLabel, isUpcomingShow, todayJst } from "./domain.js";
 
 /**
  * Assigns ranks to a sorted list of items.
@@ -40,8 +40,9 @@ export function computeRankings({
   let totalOneManShows = 0;
   let totalFestivalShows = 0;
 
+  const today = todayJst();
   for (const u of (allUnits || [])) {
-    const showCount = (u.shows || []).length;
+    const showCount = (u.shows || []).filter((s) => !isUpcomingShow(s, today, u)).length;
     totalAllTimeShows += showCount;
     const uType = getUnitTypeLabel(u);
     if (uType === "巡演專場") {

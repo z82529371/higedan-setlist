@@ -10,7 +10,10 @@ import {
   showDate,
   formatShowTime,
   shortUnitTitle,
+  isUpcomingShow,
+  isOngoingTour,
 } from "../../lib/domain.js";
+import { SpoilerGuardCard, UpcomingNoticeCard } from "./SpoilerGuardCard.jsx";
 import { routeHash } from "../../lib/track.js";
 import { localeHref } from "../../lib/routes.js";
 import {
@@ -64,6 +67,7 @@ export function TourSlip({
   const [isRotatingCollapsed, setIsRotatingCollapsed] = useState(false);
   const [isSurpriseCollapsed, setIsSurpriseCollapsed] = useState(false);
   const [isInterludesCollapsed, setIsInterludesCollapsed] = useState(false);
+  const [revealedTourIds, setRevealedTourIds] = useState(() => ({}));
 
   if (!statsResult || !statsResult.tour) return null;
 
@@ -93,6 +97,16 @@ export function TourSlip({
 
   const mainTracks = consensusTracks.filter((t) => !t.encore);
   const encTracks = consensusTracks.filter((t) => t.encore);
+
+  const isOngoing = isOngoingTour(tour);
+  const hasAnySetlist =
+    consensusTracks.length > 0 ||
+    nonTemplateRotatingTracks.length > 0 ||
+    (surpriseTracks && surpriseTracks.length > 0);
+  const spoilerActive = isOngoing && hasAnySetlist;
+  const isSpoilerRevealed = Boolean(revealedTourIds[tour.id]);
+  const toggleSpoilerReveal = () =>
+    setRevealedTourIds((prev) => ({ ...prev, [tour.id]: !prev[tour.id] }));
 
   const rawTourShows =
     targetData?.shows ||
@@ -306,18 +320,39 @@ export function TourSlip({
       >
 
       {/* Consensus Template Setlist */}
-      {consensusTracks.length === 0 ? (
-        <div
-          id="consensus-template-section"
-          className="my-8 rounded-[3px] border border-dashed border-line bg-paper px-6 py-8 text-center"
-        >
-          <p className="m-0 text-[16px] font-bold text-ink">🔍 {t("tourExtra.emptyTitle", "歌單情報未明")}</p>
-          <p className="m-0 mt-2 text-[13px] text-muted">
-            {t("tourExtra.emptyDesc", "此巡演目前尚無定番歌單紀錄")}
-          </p>
-        </div>
+      {!hasAnySetlist ? (
+        isOngoing ? (
+          <UpcomingNoticeCard scope="tour" t={t} />
+        ) : (
+          <div
+            id="consensus-template-section"
+            className="my-8 rounded-[3px] border border-dashed border-line bg-paper px-6 py-8 text-center"
+          >
+            <p className="m-0 text-[16px] font-bold text-ink">◆ {t("tourExtra.emptyTitle", "歌單情報未明")}</p>
+            <p className="m-0 mt-2 text-[13px] text-muted">
+              {t("tourExtra.emptyDesc", "此巡演目前尚無定番歌單紀錄")}
+            </p>
+          </div>
+        )
+      ) : spoilerActive && !isSpoilerRevealed ? (
+        <SpoilerGuardCard
+          scope="tour"
+          revealed={false}
+          onToggle={toggleSpoilerReveal}
+          t={t}
+        />
       ) : (
-        <div id="consensus-template-section" className="space-y-5 sm:space-y-6">
+        <>
+          {spoilerActive && isSpoilerRevealed && (
+            <SpoilerGuardCard
+              scope="tour"
+              revealed={true}
+              onToggle={toggleSpoilerReveal}
+              t={t}
+            />
+          )}
+          {consensusTracks.length > 0 && (
+          <div id="consensus-template-section" className="space-y-5 sm:space-y-6">
           {/* Main Setlist */}
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted pb-2 mb-1.5 border-b border-line-soft">
@@ -356,7 +391,7 @@ export function TourSlip({
             </div>
           )}
         </div>
-      )}
+          )}
 
       {/* Rotating Tracks Section (Non-Template A/B Alternate Songs) */}
       {nonTemplateRotatingTracks && nonTemplateRotatingTracks.length > 0 && (
@@ -485,6 +520,8 @@ export function TourSlip({
           )}
         </div>
       )}
+      </>
+      )}
 
       </div>
 
@@ -607,6 +644,11 @@ export function TourSlip({
                           {t("slips.tourFinale", "千秋樂")}
                         </span>
                       )}
+                      {stop.totalSongs === 0 && isUpcomingShow(stop, undefined, tour) && (
+                        <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-mono font-bold bg-paper text-muted border border-line-soft leading-none">
+                          {t("showExtra.upcomingBadge", "尚未演出")}
+                        </span>
+                      )}
                     </div>
 
                     <div className="text-[14px] sm:text-[15px] font-medium text-ink break-words leading-snug group-hover:text-pool group-hover:underline transition-colors">
@@ -662,6 +704,7 @@ export function TourSlip({
                 </a>
 
                 <div className="shrink-0 flex items-center gap-1.5">
+                  {!(stop.totalSongs === 0 && isUpcomingShow(stop, undefined, tour)) && (
                   <button
                     type="button"
                     data-testid={`tour-stop-attend-btn-${stop.id}`}
@@ -696,6 +739,7 @@ export function TourSlip({
                         : t("ticketBook.markAttended", "我參加過")}
                     </span>
                   </button>
+                  )}
                   <a
                     href={localeHref(routeHash.show(stop.id), locale)}
                     onClick={(e) => {

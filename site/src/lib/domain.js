@@ -206,6 +206,39 @@ export function unitEarliest(unit) {
   );
 }
 
+/**
+ * Returns today's date string ("YYYY-MM-DD") in Asia/Tokyo (+09:00).
+ */
+export function todayJst(now = Date.now()) {
+  const ms = typeof now === "number" ? now : now.getTime();
+  return new Date(ms + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/**
+ * Returns true when a show has at least one resolved song or title item.
+ */
+export function hasShowSetlist(unit, show, resolvedItems) {
+  if (!show) return false;
+  const items = resolvedItems ?? (unit ? resolveShowItems(unit, show) : (show.setlist ?? []));
+  return items.some((i) => i && i.type !== "interlude" && Boolean(i.songId || i.title));
+}
+
+/**
+ * Returns true when a show is scheduled in the future (JST) and has no setlist yet.
+ */
+export function isUpcomingShow(show, today = todayJst(), unit = null) {
+  if (!show?.date || show.date <= today) return false;
+  return !hasShowSetlist(unit, show);
+}
+
+/**
+ * Returns true when a 巡演專場 unit has not yet passed its final scheduled show date (JST).
+ */
+export function isOngoingTour(unit, today = todayJst()) {
+  if (!unit || getUnitTypeLabel(unit) !== "巡演專場") return false;
+  return (unit.shows ?? []).some((s) => (s?.date || "") >= today);
+}
+
 export const allUnits = [...tourUnits, ...eventUnits].sort((a, b) =>
   unitEarliest(b) < unitEarliest(a) ? -1 : 1
 );
@@ -255,8 +288,10 @@ export function buildIndex() {
   const showByIdMap = new Map();
   const unitByShow = new Map();
 
+  const today = todayJst();
+
   for (const unit of allUnits) {
-    const isTour = !!unit.templateSetlist;
+    const isTour = !!(unit.templateSetlist || getUnitTypeLabel(unit) === "巡演專場" || unit.isTour);
     const tpl = unit.templateSetlist;
     const tplSongSet = new Set(
       (tpl ?? []).filter((i) => i.songId).map((i) => i.songId)
@@ -273,7 +308,8 @@ export function buildIndex() {
 
       const unitType = getUnitTypeLabel(unit);
       const isNonVenueCategory = unitType === "線上直播" || unitType === "電視演出";
-      if (s.venue && !isNonVenueCategory) {
+      const isUpcoming = isUpcomingShow(s, today, unit);
+      if (s.venue && !isNonVenueCategory && !isUpcoming) {
         if (!venueShowsMap.has(s.venue)) venueShowsMap.set(s.venue, []);
         venueShowsMap.get(s.venue).push({
           showId: s.id,

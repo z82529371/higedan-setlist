@@ -2,7 +2,8 @@ import { useState, useMemo, useRef } from "react";
 import { MemorialCardModal } from "../MemorialCardModal.jsx";
 import { KIND_TAB, SETLIST_ITEM, CUE_NO, TRACK_NOTE, SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
 import { getKindArray, primaryKind, kindTabs, slipClassFor, cueColorFor, songWeightFor, tabColorFor } from "../../lib/kind.js";
-import { songTitle, songUnreleased, showDate, formatShowTime, formatShowPlace, formatShowVenueCity, getUnitTypeLabel } from "../../lib/domain.js";
+import { songTitle, songUnreleased, showDate, formatShowTime, formatShowPlace, formatShowVenueCity, getUnitTypeLabel, isUpcomingShow, isOngoingTour } from "../../lib/domain.js";
+import { SpoilerGuardCard, UpcomingNoticeCard } from "./SpoilerGuardCard.jsx";
 import { trackRoute } from "../../lib/track.js";
 import { assignCues } from "../../lib/resolve.js";
 import { getSourceLabel, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
@@ -47,6 +48,7 @@ export function ShowSlip({
   const [showMemorialModal, setShowMemorialModal] = useState(false);
   const [leadQuestModal, setLeadQuestModal] = useState(null);
   const [showDigestStage, setShowDigestStage] = useState(false);
+  const [revealedShowIds, setRevealedShowIds] = useState(() => ({}));
   const slipRef = useRef(null);
 
   const digestMedia = useMemo(() => {
@@ -64,6 +66,11 @@ export function ShowSlip({
       : null;
 
   const items = ud.full.get(showId) || [];
+  const isUpcoming = isUpcomingShow(s, undefined, ud.unit);
+  const spoilerActive = isOngoingTour(ud.unit) && items.length > 0;
+  const isSpoilerRevealed = Boolean(revealedShowIds[showId]);
+  const toggleSpoilerReveal = () =>
+    setRevealedShowIds((prev) => ({ ...prev, [showId]: !prev[showId] }));
   const rawMain = [];
   const rawEnc = [];
   for (const i of items) (i.encore ? rawEnc : rawMain).push(i);
@@ -401,6 +408,7 @@ export function ShowSlip({
                 <span className="sm:hidden">{t("slips.memorialCardShort", "紀念小卡")}</span>
               </button>
 
+              {!isUpcoming && (
               <button
                 type="button"
                 data-testid="ticket-book-toggle-btn"
@@ -429,6 +437,7 @@ export function ShowSlip({
                     : t("ticketBook.markAttended", "我參加過")}
                 </span>
               </button>
+              )}
 
               <button
                 type="button"
@@ -474,13 +483,32 @@ export function ShowSlip({
     <TicketPerforationDivider />
 
       {items.length === 0 ? (
-        <SetlistQuestCard
-          show={s}
-          unitTitle={displayTitle}
-          onOpenLeadModal={(type) => setLeadQuestModal({ questType: type || "setlist" })}
+        isUpcoming ? (
+          <UpcomingNoticeCard scope="show" t={t} />
+        ) : (
+          <SetlistQuestCard
+            show={s}
+            unitTitle={displayTitle}
+            onOpenLeadModal={(type) => setLeadQuestModal({ questType: type || "setlist" })}
+          />
+        )
+      ) : spoilerActive && !isSpoilerRevealed ? (
+        <SpoilerGuardCard
+          scope="show"
+          revealed={false}
+          onToggle={toggleSpoilerReveal}
+          t={t}
         />
       ) : (
         <div className="space-y-7 sm:space-y-8">
+          {spoilerActive && isSpoilerRevealed && (
+            <SpoilerGuardCard
+              scope="show"
+              revealed={true}
+              onToggle={toggleSpoilerReveal}
+              t={t}
+            />
+          )}
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted pb-2.5 mb-2 border-b border-line-soft">
               <span className="flex items-center gap-1.5 text-ink font-extrabold">

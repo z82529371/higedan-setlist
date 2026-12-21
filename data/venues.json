@@ -2944,5 +2944,41 @@
     "city": "東京",
     "region": "關東",
     "prefecture": "東京都"
+  },
+  "みずほPayPayドーム福岡": {
+    "venue": "瑞穗PayPay巨蛋福岡",
+    "city": "福岡",
+    "region": "九州",
+    "prefecture": "福岡縣"
+  },
+  "東京ドーム": {
+    "venue": "東京巨蛋",
+    "city": "東京",
+    "region": "關東",
+    "prefecture": "東京都"
+  },
+  "バンテリンドーム ナゴヤ": {
+    "venue": "名古屋巨蛋 (Vantelin Dome Nagoya)",
+    "city": "名古屋",
+    "region": "中部",
+    "prefecture": "愛知縣"
+  },
+  "京セラドーム大阪": {
+    "venue": "京瓷巨蛋大阪",
+    "city": "大阪",
+    "region": "關西",
+    "prefecture": "大阪府"
+  },
+  "大和ハウス プレミストドーム": {
+    "venue": "札幌巨蛋 (Daiwa House Premist Dome)",
+    "city": "札幌",
+    "region": "北海道",
+    "prefecture": "北海道"
+  },
+  "大和ハウス プレミスト ドーム": {
+    "venue": "札幌巨蛋 (Daiwa House Premist Dome)",
+    "city": "札幌",
+    "region": "北海道",
+    "prefecture": "北海道"
   }
 }

@@ -1,0 +1,135 @@
+{
+  "id": "dome-tour-2027-2028",
+  "title": "OFFICIAL HIGE DANDISM DOME TOUR 2027-2028",
+  "shortTitle": "DOME TOUR 2027-2028",
+  "type": "巡演專場",
+  "officialUrl": "https://event.higedan.com/feature/dometour2027_2028",
+  "shows": [
+    {
+      "id": "dome-tour-2027-2028-fukuoka-1113",
+      "date": "2027-11-13",
+      "weekday": "六",
+      "city": "福岡",
+      "venue": "瑞穗PayPay巨蛋福岡",
+      "opensAt": "16:00",
+      "startsAt": "18:00",
+      "sourceUrls": [
+        "https://event.higedan.com/feature/dometour2027_2028"
+      ],
+      "region": "九州",
+      "prefecture": "福岡縣"
+    },
+    {
+      "id": "dome-tour-2027-2028-fukuoka-1114",
+      "date": "2027-11-14",
+      "weekday": "日",
+      "city": "福岡",
+      "venue": "瑞穗PayPay巨蛋福岡",
+      "opensAt": "16:00",
+      "startsAt": "18:00",
+      "sourceUrls": [
+        "https://event.higedan.com/feature/dometour2027_2028"
+      ],
+      "region": "九州",
+      "prefecture": "福岡縣"
+    },
+    {
+      "id": "dome-tour-2027-2028-tokyo-1205",
+      "date": "2027-12-05",
+      "weekday": "日",
+      "city": "東京",
+      "venue": "東京巨蛋",
+      "opensAt": "16:30",
+      "startsAt": "18:30",
+      "sourceUrls": [
+        "https://event.higedan.com/feature/dometour2027_2028"
+      ],
+      "region": "關東",
+      "prefecture": "東京都"
+    },
+    {
+      "id": "dome-tour-2027-2028-tokyo-1206",
+      "date": "2027-12-06",
+      "weekday": "一",
+      "city": "東京",
+      "venue": "東京巨蛋",
+      "opensAt": "16:30",
+      "startsAt": "18:30",
+      "sourceUrls": [
+        "https://event.higedan.com/feature/dometour2027_2028"
+      ],
+      "region": "關東",
+      "prefecture": "東京都"
+    },
+    {
+      "id": "dome-tour-2027-2028-nagoya-0129",
+      "date": "2028-01-29",
+      "weekday": "六",
+      "city": "名古屋",
+      "venue": "名古屋巨蛋 (Vantelin Dome Nagoya)",
+      "opensAt": "16:00",
+      "startsAt": "18:00",
+      "sourceUrls": [
+        "https://event.higedan.com/feature/dometour2027_2028"
+      ],
+      "region": "中部",
+      "prefecture": "愛知縣"
+    },
+    {
+      "id": "dome-tour-2027-2028-nagoya-0130",
+      "date": "2028-01-30",
+      "weekday": "日",
+      "city": "名古屋",
+      "venue": "名古屋巨蛋 (Vantelin Dome Nagoya)",
+      "opensAt": "16:00",
+      "startsAt": "18:00",
+      "sourceUrls": [
+        "https://event.higedan.com/feature/dometour2027_2028"
+      ],
+      "region": "中部",
+      "prefecture": "愛知縣"
+    },
+    {
+      "id": "dome-tour-2027-2028-osaka-0226",
+      "date": "2028-02-26",
+      "weekday": "六",
+      "city": "大阪",
+      "venue": "京瓷巨蛋大阪",
+      "opensAt": "16:00",
+      "startsAt": "18:00",
+      "sourceUrls": [
+        "https://event.higedan.com/feature/dometour2027_2028"
+      ],
+      "region": "關西",
+      "prefecture": "大阪府"
+    },
+    {
+      "id": "dome-tour-2027-2028-osaka-0227",
+      "date": "2028-02-27",
+      "weekday": "日",
+      "city": "大阪",
+      "venue": "京瓷巨蛋大阪",
+      "opensAt": "16:00",
+      "startsAt": "18:00",
+      "sourceUrls": [
+        "https://event.higedan.com/feature/dometour2027_2028"
+      ],
+      "region": "關西",
+      "prefecture": "大阪府"
+    },
+    {
+      "id": "dome-tour-2027-2028-sapporo-0401",
+      "date": "2028-04-01",
+      "weekday": "六",
+      "city": "札幌",
+      "venue": "札幌巨蛋 (Daiwa House Premist Dome)",
+      "opensAt": "15:30",
+      "startsAt": "17:30",
+      "sourceUrls": [
+        "https://event.higedan.com/feature/dometour2027_2028"
+      ],
+      "region": "北海道",
+      "prefecture": "北海道"
+    }
+  ]
+}

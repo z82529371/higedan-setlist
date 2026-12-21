@@ -5791,6 +5791,96 @@
       "lng": 130.398,
       "hubId": "福岡縣::福岡",
       "address": "福岡県福岡市中央区天神2丁目"
+    },
+    {
+      "id": "瑞穗paypay巨蛋福岡",
+      "canonical": "瑞穗PayPay巨蛋福岡",
+      "native": "みずほPayPayドーム福岡",
+      "region": "九州",
+      "prefecture": "福岡縣",
+      "city": "福岡",
+      "names": {
+        "zh-TW": "瑞穗PayPay巨蛋福岡",
+        "ja": "みずほPayPayドーム福岡",
+        "en": "MIZUHO PayPay DOME FUKUOKA",
+        "ko": "MIZUHO PAYPAY DOME FUKUOKA"
+      },
+      "lat": 33.5955,
+      "lng": 130.3621,
+      "hubId": "福岡縣::福岡",
+      "address": "福岡県福岡市中央区地行浜二丁目"
+    },
+    {
+      "id": "東京巨蛋",
+      "canonical": "東京巨蛋",
+      "native": "東京ドーム",
+      "region": "關東",
+      "prefecture": "東京都",
+      "city": "東京",
+      "names": {
+        "zh-TW": "東京巨蛋",
+        "ja": "東京ドーム",
+        "en": "TOKYO DOME",
+        "ko": "TOKYO DOME"
+      },
+      "lat": 35.7058,
+      "lng": 139.7519,
+      "hubId": "東京都::東京",
+      "address": "東京都文京区後楽一丁目"
+    },
+    {
+      "id": "名古屋巨蛋-vantelin-dome-nagoya",
+      "canonical": "名古屋巨蛋 (Vantelin Dome Nagoya)",
+      "native": "バンテリンドーム ナゴヤ",
+      "region": "中部",
+      "prefecture": "愛知縣",
+      "city": "名古屋",
+      "names": {
+        "zh-TW": "名古屋巨蛋 (Vantelin Dome Nagoya)",
+        "ja": "バンテリンドーム ナゴヤ",
+        "en": "VANTELIN DOME NAGOYA",
+        "ko": "VANTELIN DOME NAGOYA"
+      },
+      "lat": 35.186,
+      "lng": 136.9473,
+      "hubId": "愛知縣::名古屋",
+      "address": "愛知県名古屋市東区大幸南一丁目"
+    },
+    {
+      "id": "京瓷巨蛋大阪",
+      "canonical": "京瓷巨蛋大阪",
+      "native": "京セラドーム大阪",
+      "region": "關西",
+      "prefecture": "大阪府",
+      "city": "大阪",
+      "names": {
+        "zh-TW": "京瓷巨蛋大阪",
+        "ja": "京セラドーム大阪",
+        "en": "KYOCERA DOME OSAKA",
+        "ko": "KYOCERA DOME OSAKA"
+      },
+      "lat": 34.6693,
+      "lng": 135.4761,
+      "hubId": "大阪府::大阪",
+      "address": "大阪府大阪市西区千代崎三丁目"
+    },
+    {
+      "id": "札幌巨蛋-daiwa-house-premist-dome",
+      "canonical": "札幌巨蛋 (Daiwa House Premist Dome)",
+      "native": "大和ハウス プレミストドーム",
+      "region": "北海道",
+      "prefecture": "北海道",
+      "city": "札幌",
+      "names": {
+        "zh-TW": "札幌巨蛋 (Daiwa House Premist Dome)",
+        "ja": "大和ハウス プレミストドーム",
+        "en": "DAIWA HOUSE PREMIST DOME",
+        "ko": "DAIWA HOUSE PREMIST DOME"
+      },
+      "lat": 43.0151,
+      "lng": 141.4098,
+      "hubId": "北海道::札幌",
+      "address": "北海道札幌市豊平区羊ケ丘"
     }
   ]
 }

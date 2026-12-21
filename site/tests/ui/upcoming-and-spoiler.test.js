@@ -1,0 +1,241 @@
+import { describe, it, before } from "node:test";
+import assert from "node:assert/strict";
+import { loadModule, getReactAndRenderer } from "../helpers/vite-server.js";
+
+describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", () => {
+  let todayJst;
+  let isUpcomingShow;
+  let isOngoingTour;
+  let hasShowSetlist;
+  let buildIndex;
+  let computeRankings;
+  let ShowSlip;
+  let TourSlip;
+  let I18nProvider;
+  let React;
+  let renderToStaticMarkup;
+
+  before(async () => {
+    const domain = await loadModule("/src/lib/domain.js");
+    const ranking = await loadModule("/src/lib/ranking.js");
+    const showMod = await loadModule("/src/components/slips/ShowSlip.jsx");
+    const tourMod = await loadModule("/src/components/slips/TourSlip.jsx");
+    const i18nMod = await loadModule("/src/lib/i18n.jsx");
+    const rr = await getReactAndRenderer();
+    React = rr.React;
+    renderToStaticMarkup = rr.renderToStaticMarkup;
+
+    todayJst = domain.todayJst;
+    isUpcomingShow = domain.isUpcomingShow;
+    isOngoingTour = domain.isOngoingTour;
+    hasShowSetlist = domain.hasShowSetlist;
+    buildIndex = domain.buildIndex;
+    computeRankings = ranking.computeRankings;
+    ShowSlip = showMod.ShowSlip;
+    TourSlip = tourMod.TourSlip;
+    I18nProvider = i18nMod.I18nProvider;
+  });
+
+  it("todayJst formats YYYY-MM-DD in Asia/Tokyo (+09:00)", () => {
+    const utcMs = Date.UTC(2026, 11, 21, 16, 0, 0);
+    assert.strictEqual(todayJst(utcMs), "2026-12-22");
+  });
+
+  it("isUpcomingShow returns true for future shows without setlist and false for past stubs", () => {
+    const today = "2026-12-22";
+    const futureShow = { id: "s1", date: "2027-11-13" };
+    const pastStub = { id: "s2", date: "2015-05-01", setlist: [] };
+    const todayShow = { id: "s3", date: "2026-12-22" };
+
+    assert.strictEqual(isUpcomingShow(futureShow, today), true);
+    assert.strictEqual(isUpcomingShow(pastStub, today), false);
+    assert.strictEqual(isUpcomingShow(todayShow, today), false);
+  });
+
+  it("isOngoingTour returns true only for 巡演專場 whose last show is >= today", () => {
+    const today = "2026-12-22";
+    const ongoingTour = {
+      id: "t1",
+      type: "巡演專場",
+      shows: [
+        { id: "a", date: "2026-12-01" },
+        { id: "b", date: "2026-12-25" },
+      ],
+    };
+    const finishedTour = {
+      id: "t2",
+      type: "巡演專場",
+      shows: [
+        { id: "a", date: "2026-11-01" },
+        { id: "b", date: "2026-12-21" },
+      ],
+    };
+    const futureEvent = {
+      id: "e1",
+      type: "特別專場",
+      shows: [{ id: "a", date: "2027-01-10" }],
+    };
+
+    assert.strictEqual(isOngoingTour(ongoingTour, today), true);
+    assert.strictEqual(isOngoingTour(finishedTour, today), false);
+    assert.strictEqual(isOngoingTour(futureEvent, today), false);
+  });
+
+  it("hasShowSetlist detects whether a show has any song or title items", () => {
+    const tourWithTpl = {
+      id: "t1",
+      type: "巡演專場",
+      templateSetlist: [{ order: 1, songId: "pretender" }],
+    };
+    const tourNoTpl = { id: "t2", type: "巡演專場" };
+
+    assert.strictEqual(hasShowSetlist(tourWithTpl, { id: "s1", date: "2026-12-01" }), true);
+    assert.strictEqual(hasShowSetlist(tourNoTpl, { id: "s2", date: "2027-11-13" }), false);
+    assert.strictEqual(
+      hasShowSetlist(tourNoTpl, { id: "s3", date: "2026-12-01", setlist: [{ songId: "pretender" }] }),
+      true
+    );
+  });
+
+  it("buildIndex marks dome-tour-2027-2028 as isTour=true and excludes upcoming shows from allVenues", () => {
+    const idx = buildIndex();
+    const domeTour = idx.unitData.get("dome-tour-2027-2028");
+    assert.ok(domeTour, "dome-tour-2027-2028 must exist in unitData");
+    assert.strictEqual(domeTour.isTour, true);
+    assert.strictEqual(domeTour.shows.length, 9);
+
+    const venueNames = new Set(idx.allVenues.map((v) => v.canonical));
+    assert.strictEqual(venueNames.has("瑞穗PayPay巨蛋福岡"), false);
+    assert.strictEqual(venueNames.has("東京巨蛋"), false);
+  });
+
+  it("computeRankings excludes upcoming shows from show count denominators", () => {
+    const pastUnit = {
+      id: "u1",
+      type: "巡演專場",
+      shows: [{ id: "p1", date: "2024-01-01" }],
+    };
+    const futureUnit = {
+      id: "u2",
+      type: "巡演專場",
+      shows: [{ id: "f1", date: "2099-01-01" }],
+    };
+    const trackShows = new Map([
+      [
+        "song:pretender",
+        [{ showId: "p1", unitId: "u1", unitType: "巡演專場", item: { songId: "pretender" } }],
+      ],
+    ]);
+    const res = computeRankings({
+      allUnits: [pastUnit, futureUnit],
+      allUsedSongs: [{ id: "pretender", title: "Pretender" }],
+      allVenues: [],
+      trackShows,
+      showById: new Map([["p1", pastUnit.shows[0]]]),
+    });
+    assert.strictEqual(res.allTimeSongs[0].playRate, 100);
+    assert.strictEqual(res.oneManSongs[0].playRate, 100);
+  });
+
+  it("ShowSlip renders upcoming notice without spoiler shield or TicketBook check-in for future dome show", () => {
+    const idx = buildIndex();
+    const ud = idx.unitData.get("dome-tour-2027-2028");
+    const html = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        { initialLocale: "zh-TW" },
+        React.createElement(ShowSlip, { ud, showId: "dome-tour-2027-2028-fukuoka-1113" })
+      )
+    );
+    assert.ok(html.includes('data-testid="upcoming-show-notice"'));
+    assert.ok(!html.includes('data-testid="spoiler-guard-shield"'));
+    assert.ok(!html.includes('data-testid="ticket-book-toggle-btn"'));
+    assert.ok(!html.includes("樂迷情報協尋"));
+  });
+
+  it("ShowSlip defaults to spoiler-guard shield when an ongoing tour show has a setlist", () => {
+    const ongoingUd = {
+      unit: {
+        id: "ongoing-test-tour",
+        title: "Ongoing Test Tour",
+        type: "巡演專場",
+        templateSetlist: [{ order: 1, encore: false, songId: "pretender" }],
+        shows: [
+          { id: "s-past", date: "2026-12-01", venue: "東京巨蛋", city: "東京" },
+          { id: "s-future", date: "2099-01-01", venue: "京瓷巨蛋大阪", city: "大阪" },
+        ],
+      },
+      isTour: true,
+      tpl: [{ order: 1, encore: false, songId: "pretender" }],
+      shows: [
+        { id: "s-past", date: "2026-12-01", venue: "東京巨蛋", city: "東京" },
+        { id: "s-future", date: "2099-01-01", venue: "京瓷巨蛋大阪", city: "大阪" },
+      ],
+      full: new Map([
+        ["s-past", [{ order: 1, encore: false, songId: "pretender" }]],
+        ["s-future", []],
+      ]),
+      songShows: new Map(),
+    };
+    const html = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        { initialLocale: "zh-TW" },
+        React.createElement(ShowSlip, { ud: ongoingUd, showId: "s-past" })
+      )
+    );
+    assert.ok(html.includes('data-testid="spoiler-guard-shield"'));
+    assert.ok(!html.includes("Pretender"));
+  });
+
+  it("TourSlip renders upcoming notice (no spoiler shield) and disables check-in for DOME TOUR 2027-2028", () => {
+    const idx = buildIndex();
+    const ud = idx.unitData.get("dome-tour-2027-2028");
+    const html = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        { initialLocale: "zh-TW" },
+        React.createElement(TourSlip, { ud, initialItineraryExpanded: true })
+      )
+    );
+    assert.ok(html.includes('data-testid="upcoming-tour-notice"'));
+    assert.ok(!html.includes('data-testid="spoiler-guard-shield"'));
+    assert.ok(!html.includes("tour-stop-attend-btn-"));
+    assert.ok(html.includes("尚未演出"));
+  });
+
+  it("TourSlip defaults to spoiler-guard shield when an ongoing tour has consensus tracks", () => {
+    const ongoingUd = {
+      unit: {
+        id: "ongoing-test-tour",
+        title: "Ongoing Test Tour",
+        type: "巡演專場",
+        templateSetlist: [{ order: 1, encore: false, songId: "pretender" }],
+        shows: [
+          { id: "s-past", date: "2026-12-01", venue: "東京巨蛋", city: "東京", prefecture: "東京都" },
+          { id: "s-future", date: "2099-01-01", venue: "京瓷巨蛋大阪", city: "大阪", prefecture: "大阪府" },
+        ],
+      },
+      isTour: true,
+      tpl: [{ order: 1, encore: false, songId: "pretender" }],
+      shows: [
+        { id: "s-past", date: "2026-12-01", venue: "東京巨蛋", city: "東京", prefecture: "東京都" },
+        { id: "s-future", date: "2099-01-01", venue: "京瓷巨蛋大阪", city: "大阪", prefecture: "大阪府" },
+      ],
+      full: new Map([
+        ["s-past", [{ order: 1, encore: false, songId: "pretender" }]],
+        ["s-future", []],
+      ]),
+      songShows: new Map(),
+    };
+    const html = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        { initialLocale: "zh-TW" },
+        React.createElement(TourSlip, { ud: ongoingUd })
+      )
+    );
+    assert.ok(html.includes('data-testid="spoiler-guard-shield"'));
+    assert.ok(!html.includes("CONSENSUS TEMPLATE"));
+  });
+});

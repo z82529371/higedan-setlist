@@ -714,7 +714,7 @@ let renderToStaticMarkup;
       assert.equal(r3.viewMode, "landing");
 
       // Test 4: Single event accessed via #/tour/:unitId safely redirects to show mode
-      const singleEvent = allUnits.find((u) => !u.templateSetlist);
+      const singleEvent = allUnits.find((u) => u.type !== "巡演專場" && !u.templateSetlist);
       assert.ok(singleEvent);
       const { route: r4 } = runProbeWithRoute(`#/tour/${singleEvent.id}`);
       assert.equal(r4.viewMode, "archive");

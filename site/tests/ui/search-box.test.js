@@ -92,7 +92,10 @@ describe("15. Localized Search Invariants in SearchBox (Issue #18)", () => {
         )
       );
       assert.ok(htmlTourJa.includes("ツアー"), "Must render localized category badge 'ツアー'");
-      assert.ok(htmlTourJa.includes("Rejoice") || htmlTourJa.includes("Editorial"), "Must match headline tours");
+      assert.ok(
+        htmlTourJa.includes("DOME TOUR") || htmlTourJa.includes("one-man tour") || htmlTourJa.includes("Rejoice") || htmlTourJa.includes("Editorial"),
+        "Must match headline tours"
+      );
     });
 
     it("matches English taxonomy keywords (Festival, Joint Gig, Tour) and renders localized category badges in en", () => {
@@ -147,7 +150,10 @@ describe("15. Localized Search Invariants in SearchBox (Issue #18)", () => {
         )
       );
       assert.ok(htmlTourEn.includes("Tour"), "Must render localized category badge 'Tour' in en");
-      assert.ok(htmlTourEn.includes("Rejoice") || htmlTourEn.includes("Editorial"), "Must match tour units");
+      assert.ok(
+        htmlTourEn.includes("DOME TOUR") || htmlTourEn.includes("one-man tour") || htmlTourEn.includes("Rejoice") || htmlTourEn.includes("Editorial"),
+        "Must match tour units"
+      );
     });
 
     it("searches localized arrangement badge keywords (弾き語り, Satoshi Solo, リクエスト, Request, 新曲, New Song)", () => {

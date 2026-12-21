@@ -7,8 +7,14 @@
 ## Language
 
 **巡演**:
-多場相關場次的集合，例如 Arena Tour 2024 -Rejoice-、one-man tour 2018。跨越多個日曆年度之巡演（如 Tour 19/20、Editorial 2021-2022、SHOCKING NUTS 2022-2023）統一收錄於單一檔案，嚴禁依年份切分；其在前端次級分類之年份歸屬統一以首場演出之「開始年份（Earliest Year）」為準。標題含 Tour 者於爬蟲匯入時自動豁免 7 天拆解規則。必須存放於 `data/tours/` 目錄，具備共識模板 `templateSetlist`，場次嚴格僅記錄 `diff` 結構，嚴禁保留 `setlist` 全文。樂團歷史專場巡演規模涵蓋 Livehouse、Hall 巡迴、日本武道館、體育館（Arena Tour，如 Rejoice、Editorial）及體育場（Stadium，如日產體育場），未曾舉辦「巨蛋巡演（Dome Tour）」。
-_Avoid_: 演唱會、Tour 名混用為場次、將跨年巡演依公曆年拆為多個檔案、在巡演場次保留冗餘 setlist、巡演檔案存放於 data/events/、虛構巨蛋巡演或五大巨蛋
+多場相關場次的集合，例如 Arena Tour 2024 -Rejoice-、one-man tour 2018、DOME TOUR 2027-2028。跨越多個日曆年度之巡演（如 Tour 19/20、Editorial 2021-2022、SHOCKING NUTS 2022-2023、DOME TOUR 2027-2028）統一收錄於單一檔案，嚴禁依年份切分；其在前端次級分類之年份歸屬統一以首場演出之「開始年份（Earliest Year）」為準。標題含 Tour 者於爬蟲匯入時自動豁免 7 天拆解規則。必須存放於 `data/tours/` 目錄，具備共識模板 `templateSetlist`（尚未開演之未來巡演允許暫時省略或為空陣列），已收錄歌單之場次嚴格僅記錄 `diff` 結構，嚴禁保留 `setlist` 全文；尚未演出之未來場次允許省略 `diff` 與 `setlist`。樂團專場巡演規模涵蓋 Livehouse、Hall 巡迴、日本武道館、體育館（Arena Tour，如 Rejoice、Editorial）、體育場（Stadium，如日產體育場）及巨蛋（Dome Tour，如 DOME TOUR 2027-2028）。
+_Avoid_: 演唱會、Tour 名混用為場次、將跨年巡演依公曆年拆為多個檔案、在巡演場次保留冗餘 setlist、巡演檔案存放於 data/events/、憑空虛構未公布之巨蛋場次
+
+**尚未演出場次與巡演防爆雷模式（ADR-0151）**:
+1. **日期動態判定（JST）**：純靜態架構下，以日本時間（JST）當天日期動態比對 `show.date` 與巡演末場日期。`show.date > 今天` 且無歌單之場次視為「尚未演出場次」；巡演末場 `date >= 今天` 時視為「進行中／未結束巡演」。
+2. **與存根場次隔離**：尚未演出場次不觸發「樂迷情報協尋（`SetlistQuestCard`）」、不開放「個人巡演票夾」已參戰打卡、不計入全站統計（`RankingPage`、歌曲演唱次數、47 都道府縣已踏破進度），且不納入首頁「隨機抽一張票根」候選池；但 `TourSlip` 日程表與巡演路線圖完整呈現所有預定站點，首頁「最新巡演」亦可展示新公布之巡演。
+3. **單場獨立防爆雷模式**：進行中巡演（末場尚未結束）於 `TourSlip` 歌單區與該巡演已演出場次 `ShowSlip` 曲目清單預設開啟防爆雷遮罩；若該場次／巡演尚無歌單資料，直接顯示無歌單狀態而不套用遮罩。每一場次與巡演總覽的解鎖狀態各自獨立，僅套用於 `data/tours/` 巡演專場。
+_Avoid_: 依賴 JSON 手動維護 upcoming/ongoing 旗標、對未開演場次顯示協尋或開放參戰打卡、對無歌單場次套用防爆雷遮罩、解鎖單場即連帶解鎖同巡演其他場次
 
 **事件**:
 不屬於巡演的演出場合，例如單發特別專場、店家活動、音樂祭、學園祭、聯合專場、電視演出、線上直播；存放於 `data/events/` 目錄；自身即一份資料單元，曲目完整以 `setlist` 收錄、不設巡演模板。嚴禁在 `data/events/` 宣告 `type: "巡演專場"` 來代替實體升格移入 `data/tours/`。
