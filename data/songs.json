@@ -455,14 +455,21 @@
         "mv": {
           "youtubeId": "LU7xD_yx43c"
         },
-        "live": {
-          "youtubeId": "-HlybtZvqd4",
-          "title": "one-man tour FOUR-RE:ISM @ Zepp Nagoya (2026.01.22)",
-          "shortTitle": "2026 Zepp名古屋",
-          "showId": "four-re-ism-nagoya-0122",
-          "start": "00:58",
-          "end": "01:10"
-        }
+        "live": [
+          {
+            "youtubeId": "3u91a8G_oCs",
+            "title": "Official髭男dism - Make Me Wonder [Official Live Video]",
+            "shortTitle": "Official Live"
+          },
+          {
+            "youtubeId": "-HlybtZvqd4",
+            "title": "one-man tour FOUR-RE:ISM @ Zepp Nagoya (2026.01.22)",
+            "shortTitle": "2026 Zepp名古屋",
+            "showId": "four-re-ism-nagoya-0122",
+            "start": "00:58",
+            "end": "01:10"
+          }
+        ]
       },
       "spotify": {
         "trackId": "1sgW7loPL1qtWOPimvm7X5",
