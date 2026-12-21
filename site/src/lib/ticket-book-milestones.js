@@ -1,5 +1,5 @@
 import songsData from "../data/songs.json";
-import { songUnreleased, shortUnitTitle, getSongAlbum } from "./domain.js";
+import { songUnreleased, shortUnitTitle, getSongAlbum, isUpcomingShow } from "./domain.js";
 import { ALBUM_ORDER } from "./constants.js";
 import { compareSongsByReleaseOrder } from "./song-release.js";
 
@@ -136,6 +136,7 @@ export function computeTicketBookMilestones({
   const songPlayCounts = {};
   const validShows = [];
   const enrichedShows = [];
+  let upcomingCount = 0;
 
   for (const entry of attendedShows) {
     const key = entry?.showKey;
@@ -145,38 +146,46 @@ export function computeTicketBookMilestones({
     const unitId = unitIdByShowId?.get ? unitIdByShowId.get(key) : unitIdByShowId?.[key];
     const unitEntry = unitId && unitData?.get ? unitData.get(unitId) : unitId ? unitData?.[unitId] : null;
     const unit = unitEntry?.unit || null;
+    const upcoming = isUpcomingShow(show, undefined, unit);
 
-    // 1. Tour determination: strictly rely on canonical isTour domain flag
-    if (unitId && (unitEntry?.isTour || unit?.isTour)) {
-      tourIds.add(unitId);
+    if (upcoming) {
+      upcomingCount += 1;
+    } else {
+
+      // 1. Tour determination: strictly rely on canonical isTour domain flag
+      if (unitId && (unitEntry?.isTour || unit?.isTour)) {
+        tourIds.add(unitId);
+      }
+
+      // 2. Venue determination
+      const venueName = show?.venue;
+      if (venueName && typeof venueName === "string" && !isVirtualLivestreamPlace(venueName)) {
+        venueNames.add(venueName);
+      }
+
+      // 3. City determination
+      const city = show?.city;
+      if (city && typeof city === "string" && !isVirtualLivestreamPlace(city)) {
+        cities.add(city);
+      }
+
+      // 4. Effective date tracking
+      const effectiveDate = show?.date || entry.attendedAt;
+      if (effectiveDate && effectiveDate !== "9999-99-99") {
+        validShows.push({
+          showKey: key,
+          date: effectiveDate,
+          show,
+          unit,
+          venue: venueName || "",
+          city: city || "",
+          title: unit?.title || show?.title || key,
+          shortTitle: unit ? shortUnitTitle(unit) : show?.title || key,
+        });
+      }
     }
 
-    // 2. Venue determination
-    const venueName = show?.venue;
-    if (venueName && typeof venueName === "string" && !isVirtualLivestreamPlace(venueName)) {
-      venueNames.add(venueName);
-    }
-
-    // 3. City determination
-    const city = show?.city;
-    if (city && typeof city === "string" && !isVirtualLivestreamPlace(city)) {
-      cities.add(city);
-    }
-
-    // 4. Effective date tracking
     const effectiveDate = show?.date || entry.attendedAt;
-    if (effectiveDate && effectiveDate !== "9999-99-99") {
-      validShows.push({
-        showKey: key,
-        date: effectiveDate,
-        show,
-        unit,
-        venue: venueName || "",
-        city: city || "",
-        title: unit?.title || show?.title || key,
-        shortTitle: unit ? shortUnitTitle(unit) : show?.title || key,
-      });
-    }
 
     // 5. Track songs from show setlist
     const items =
@@ -188,6 +197,7 @@ export function computeTicketBookMilestones({
       entry,
       show,
       unit,
+      isUpcoming: upcoming,
       setlist: Array.isArray(items) ? items : [],
       date: enrichedDate,
       year: yearMatch ? yearMatch[1] : null,
@@ -255,7 +265,7 @@ export function computeTicketBookMilestones({
   const albumGroups = buildAlbumGroups(releasedCatalog, songPlayCounts);
 
   return {
-    totalShows,
+    totalShows: Math.max(0, totalShows - upcomingCount),
     totalTours: tourIds.size,
     totalVenues: venueNames.size,
     totalCities: cities.size,

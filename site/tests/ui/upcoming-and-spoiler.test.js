@@ -9,6 +9,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
   let hasShowSetlist;
   let buildIndex;
   let computeRankings;
+  let computeTicketBookMilestones;
   let ShowSlip;
   let TourSlip;
   let VenueSlip;
@@ -19,6 +20,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
   before(async () => {
     const domain = await loadModule("/src/lib/domain.js");
     const ranking = await loadModule("/src/lib/ranking.js");
+    const tbMilestones = await loadModule("/src/lib/ticket-book-milestones.js");
     const showMod = await loadModule("/src/components/slips/ShowSlip.jsx");
     const tourMod = await loadModule("/src/components/slips/TourSlip.jsx");
     const venueMod = await loadModule("/src/components/slips/VenueSlip.jsx");
@@ -33,6 +35,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     hasShowSetlist = domain.hasShowSetlist;
     buildIndex = domain.buildIndex;
     computeRankings = ranking.computeRankings;
+    computeTicketBookMilestones = tbMilestones.computeTicketBookMilestones;
     ShowSlip = showMod.ShowSlip;
     TourSlip = tourMod.TourSlip;
     VenueSlip = venueMod.VenueSlip;
@@ -274,6 +277,37 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
       )
     );
     assert.ok(html.includes('data-testid="spoiler-guard-shield"'));
-    assert.ok(!html.includes("CONSENSUS TEMPLATE"));
+    assert.ok(html.includes("CONSENSUS TEMPLATE") === false);
+  });
+
+  it("TicketBook milestones keep upcoming shows in timeline but exclude them from conquered stats", () => {
+    const idx = buildIndex();
+    const res = computeTicketBookMilestones({
+      attendedShows: [{ showKey: "dome-tour-2027-2028-tokyo-1205", attendedAt: "2026-12-22" }],
+      unitData: idx.unitData,
+      showById: idx.showById,
+      unitIdByShowId: idx.unitIdByShowId,
+      allUsedSongs: idx.allUsedSongs,
+    });
+    assert.strictEqual(res.totalVenues, 0);
+    assert.strictEqual(res.totalCities, 0);
+    assert.strictEqual(res.enrichedShows.length, 1);
+    assert.strictEqual(res.enrichedShows[0].isUpcoming, true);
+  });
+
+  it("ShowSlip and TourSlip never leak CJK 開場/開演 in en or ko locales", () => {
+    const idx = buildIndex();
+    const ud = idx.unitData.get("dome-tour-2027-2028");
+    for (const loc of ["en", "ko"]) {
+      const showHtml = renderToStaticMarkup(
+        React.createElement(
+          I18nProvider,
+          { initialLocale: loc },
+          React.createElement(ShowSlip, { ud, showId: "dome-tour-2027-2028-tokyo-1205" })
+        )
+      );
+      assert.ok(!showHtml.includes("開場"), `ShowSlip (${loc}) must not leak 開場`);
+      assert.ok(!showHtml.includes("開演"), `ShowSlip (${loc}) must not leak 開演`);
+    }
   });
 });

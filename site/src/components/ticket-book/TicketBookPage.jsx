@@ -523,6 +523,11 @@ export function TicketBookPage({
                                           · {timeLabel}
                                         </span>
                                       )}
+                                      {item.isUpcoming && (
+                                        <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-mono font-bold bg-paper text-muted border border-line-soft leading-none">
+                                          {t("showExtra.upcomingBadge", "尚未演出")}
+                                        </span>
+                                      )}
                                       {item.entry.seat && (
                                         <span className="inline-flex items-center font-mono text-[10px] text-ink bg-paper px-1.5 py-0.5 rounded-[3px] border border-line-soft leading-none">
                                           {item.entry.seat}
@@ -539,6 +544,7 @@ export function TicketBookPage({
 
                                   {/* Actions: Top-Right on Mobile, Right Column on Desktop */}
                                   <div className="col-start-2 row-start-1 sm:col-start-3 sm:row-span-2 justify-self-end flex items-center gap-1.5 shrink-0">
+                                    {!item.isUpcoming && (
                                     <button
                                       type="button"
                                       data-testid={`export-memorial-btn-${showKey}`}
@@ -549,6 +555,7 @@ export function TicketBookPage({
                                       <span aria-hidden="true">🎨</span>
                                       <span className="hidden md:inline">{t("ticketBook.exportMemorialCard", "儲存紀念票根")}</span>
                                     </button>
+                                    )}
 
                                     <button
                                       type="button"
