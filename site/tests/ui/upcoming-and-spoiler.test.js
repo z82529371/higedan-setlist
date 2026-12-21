@@ -218,26 +218,27 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     assert.ok(!html.includes("Pretender"));
   });
 
-  it("TourSlip renders upcoming notice (no spoiler shield) and allows TicketBook check-in for DOME TOUR 2027-2028", () => {
+  it("TourSlip defaults to itinerary tab for DOME TOUR 2027-2028 and allows TicketBook check-in", () => {
     const idx = buildIndex();
     const ud = idx.unitData.get("dome-tour-2027-2028");
     const html = renderToStaticMarkup(
       React.createElement(
         I18nProvider,
         { initialLocale: "zh-TW" },
-        React.createElement(TourSlip, { ud, initialItineraryExpanded: true })
+        React.createElement(TourSlip, { ud })
       )
     );
     assert.ok(html.includes('data-testid="upcoming-tour-notice"'));
     assert.ok(!html.includes('data-testid="spoiler-guard-shield"'));
     assert.ok(html.includes("tour-stop-attend-btn-"));
     assert.ok(html.includes("尚未演出"));
+    assert.ok(html.includes('data-testid="tour-panel-itinerary" class="block"'));
 
     const htmlEn = renderToStaticMarkup(
       React.createElement(
         I18nProvider,
         { initialLocale: "en" },
-        React.createElement(TourSlip, { ud, initialItineraryExpanded: true })
+        React.createElement(TourSlip, { ud })
       )
     );
     assert.ok(htmlEn.includes("Doors 16:00 / Start 18:00"));

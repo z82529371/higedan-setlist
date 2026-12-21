@@ -61,7 +61,7 @@ export function TourSlip({
   );
 
   const [itineraryView, setItineraryView] = useState(initialItineraryView);
-  const [activeSection, setActiveSection] = useState("setlist");
+  const [activeSectionByTour, setActiveSectionByTour] = useState(() => ({}));
 
   const [isEncoreCollapsed, setIsEncoreCollapsed] = useState(false);
   const [isRotatingCollapsed, setIsRotatingCollapsed] = useState(false);
@@ -103,6 +103,10 @@ export function TourSlip({
     consensusTracks.length > 0 ||
     nonTemplateRotatingTracks.length > 0 ||
     (surpriseTracks && surpriseTracks.length > 0);
+  const defaultSection = !hasAnySetlist && isOngoing && itinerary.length > 0 ? "itinerary" : "setlist";
+  const activeSection = activeSectionByTour[tour.id] ?? defaultSection;
+  const setActiveSection = (sec) =>
+    setActiveSectionByTour((prev) => ({ ...prev, [tour.id]: sec }));
   const spoilerActive = isOngoing && hasAnySetlist;
   const isSpoilerRevealed = Boolean(revealedTourIds[tour.id]);
   const toggleSpoilerReveal = () =>

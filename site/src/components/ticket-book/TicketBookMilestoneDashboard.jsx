@@ -288,7 +288,9 @@ export function TicketBookMilestoneDashboard({
 
       {/* Personal Concert Footprint & Prefecture Conquest Map (ADR-0124) */}
       <TicketBookFootprintMap
-        attendedShows={enrichedShows || milestones?.attendedShowsList || []}
+        attendedShows={(enrichedShows || milestones?.attendedShowsList || []).filter(
+          (item) => !item?.isUpcoming
+        )}
         allVenues={allVenues}
         onSelectShow={onSelectShow}
         storage={storage}
