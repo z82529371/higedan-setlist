@@ -229,6 +229,17 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     assert.ok(!html.includes('data-testid="spoiler-guard-shield"'));
     assert.ok(html.includes("tour-stop-attend-btn-"));
     assert.ok(html.includes("尚未演出"));
+
+    const htmlEn = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        { initialLocale: "en" },
+        React.createElement(TourSlip, { ud, initialItineraryExpanded: true })
+      )
+    );
+    assert.ok(htmlEn.includes("Doors 16:00 / Start 18:00"));
+    assert.ok(!htmlEn.includes("開場"));
+    assert.ok(!htmlEn.includes("開演"));
   });
 
   it("TourSlip defaults to spoiler-guard shield when an ongoing tour has consensus tracks", () => {

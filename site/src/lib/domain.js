@@ -801,6 +801,8 @@ function isSoloItem(item) {
       city: s.city,
       prefecture: s.prefecture || "",
       region: s.region || "",
+      opensAt: s.opensAt || "",
+      startsAt: s.startsAt || "",
       time: formatShowTime(s),
       sourceUrls: s.sourceUrls || [],
       isFirst: idx === 0,
