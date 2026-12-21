@@ -84,7 +84,9 @@ export default function LandingHero({
       onEnterArchive();
       return;
     }
-    if (onSelectShow) {
+    if (card.isUpcoming && onSelectUnit && card.unitId) {
+      onSelectUnit(card.unitId);
+    } else if (onSelectShow) {
       onSelectShow(card.showId);
     } else if (onSelectUnit) {
       onSelectUnit(card.unitId, card.showId);

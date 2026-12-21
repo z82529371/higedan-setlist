@@ -97,6 +97,7 @@ export function pickRandomPlayableShow(allUnits, randomFn = Math.random) {
 export function buildFeaturedTicketDeck(allUnits, songTitleMap = {}) {
   if (!Array.isArray(allUnits) || allUnits.length === 0) return [];
 
+  const todayJst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   const candidates = [];
 
   for (const unit of allUnits) {
@@ -113,19 +114,32 @@ export function buildFeaturedTicketDeck(allUnits, songTitleMap = {}) {
       playableShows.push({ show, items });
     }
 
-    if (playableShows.length === 0) continue;
+    let chosen = null;
+    let isUpcomingCard = false;
 
-    // Pick the flagship show for this tour/unit:
-    // For ASIA TOUR 2026, spotlight the Taipei Arena show first; otherwise newest playable show.
-    playableShows.sort((a, b) => ((b.show.date ?? "") > (a.show.date ?? "") ? 1 : -1));
-    const isAsia2026 = unit.id === "asia-tour-2026";
-    const taipeiPick = isAsia2026
-      ? playableShows.find(({ show }) => {
-          const v = typeof show.venue === "string" ? show.venue : show.venue?.name || show.place || "";
-          return v.includes("台北小巨蛋") || v.includes("臺北小巨蛋") || show.id?.includes("taipei");
-        })
-      : null;
-    const chosen = taipeiPick ?? playableShows[0];
+    if (playableShows.length === 0) {
+      // Allow upcoming tours (with future dates) in the featured deck as opening-night preview cards
+      if (!isTourUnit(unit)) continue;
+      const futureShows = unit.shows
+        .filter((s) => s?.id && s?.date && s.date > todayJst)
+        .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      if (futureShows.length === 0) continue;
+      chosen = { show: futureShows[0], items: [] };
+      isUpcomingCard = true;
+    } else {
+      // Pick the flagship show for this tour/unit:
+      // For ASIA TOUR 2026, spotlight the Taipei Arena show first; otherwise newest playable show.
+      playableShows.sort((a, b) => ((b.show.date ?? "") > (a.show.date ?? "") ? 1 : -1));
+      const isAsia2026 = unit.id === "asia-tour-2026";
+      const taipeiPick = isAsia2026
+        ? playableShows.find(({ show }) => {
+            const v = typeof show.venue === "string" ? show.venue : show.venue?.name || show.place || "";
+            return v.includes("台北小巨蛋") || v.includes("臺北小巨蛋") || show.id?.includes("taipei");
+          })
+        : null;
+      chosen = taipeiPick ?? playableShows[0];
+    }
+
     const { show, items } = chosen;
 
     const previewTracks = items.slice(0, 3).map((item, idx) => ({
@@ -150,17 +164,16 @@ export function buildFeaturedTicketDeck(allUnits, songTitleMap = {}) {
       city: show.city ?? "",
       theme: unit.theme ?? null,
       isTour: isTourUnit(unit),
+      isUpcoming: isUpcomingCard,
       hasTheme: Boolean(unit.theme?.light && unit.theme?.dark),
-      isPinnedLead: isAsia2026 && Boolean(taipeiPick),
       previewTracks,
       featuredSongId,
       totalTracks: items.length,
     });
   }
 
-  // Pin ASIA TOUR 2026 Taipei Arena first, then themed tours, then other tours, newest-first
+  // Sort themed tours first, then tours, then newest-first so the latest tour leads the deck
   candidates.sort((a, b) => {
-    if (a.isPinnedLead !== b.isPinnedLead) return a.isPinnedLead ? -1 : 1;
     if (a.hasTheme !== b.hasTheme) return a.hasTheme ? -1 : 1;
     if (a.isTour !== b.isTour) return a.isTour ? -1 : 1;
     return b.date > a.date ? 1 : b.date < a.date ? -1 : 0;

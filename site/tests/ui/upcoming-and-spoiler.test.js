@@ -13,6 +13,9 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
   let ShowSlip;
   let TourSlip;
   let VenueSlip;
+  let buildFeaturedTicketDeck;
+  let InteractiveFoilTicket;
+  let allUnits;
   let I18nProvider;
   let React;
   let renderToStaticMarkup;
@@ -24,6 +27,8 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     const showMod = await loadModule("/src/components/slips/ShowSlip.jsx");
     const tourMod = await loadModule("/src/components/slips/TourSlip.jsx");
     const venueMod = await loadModule("/src/components/slips/VenueSlip.jsx");
+    const landingMod = await loadModule("/src/lib/landing.js");
+    const foilMod = await loadModule("/src/components/landing/InteractiveFoilTicket.jsx");
     const i18nMod = await loadModule("/src/lib/i18n.jsx");
     const rr = await getReactAndRenderer();
     React = rr.React;
@@ -39,6 +44,9 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     ShowSlip = showMod.ShowSlip;
     TourSlip = tourMod.TourSlip;
     VenueSlip = venueMod.VenueSlip;
+    buildFeaturedTicketDeck = landingMod.buildFeaturedTicketDeck;
+    InteractiveFoilTicket = foilMod.default;
+    allUnits = domain.allUnits;
     I18nProvider = i18nMod.I18nProvider;
   });
 
@@ -310,5 +318,28 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
       assert.ok(!showHtml.includes("開場"), `ShowSlip (${loc}) must not leak 開場`);
       assert.ok(!showHtml.includes("開演"), `ShowSlip (${loc}) must not leak 開演`);
     }
+  });
+
+  it("Landing featured ticket deck puts latest DOME TOUR 2027-2028 first with upcoming badge", () => {
+    const deck = buildFeaturedTicketDeck(allUnits);
+    assert.ok(deck.length > 0);
+    assert.strictEqual(deck[0].unitId, "dome-tour-2027-2028");
+    assert.strictEqual(deck[0].isUpcoming, true);
+
+    const html = renderToStaticMarkup(
+      React.createElement(
+        I18nProvider,
+        { initialLocale: "zh-TW" },
+        React.createElement(InteractiveFoilTicket, {
+          card: deck[0],
+          cardIndex: 0,
+          deckLength: deck.length,
+        })
+      )
+    );
+    assert.ok(html.includes("DOME TOUR 2027-2028"));
+    assert.ok(html.includes("尚未演出"));
+    assert.ok(html.includes("巡演日程"));
+    assert.ok(!html.includes("開啟這場歌單"));
   });
 });

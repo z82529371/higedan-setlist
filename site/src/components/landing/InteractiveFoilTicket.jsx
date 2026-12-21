@@ -163,23 +163,34 @@ export default function InteractiveFoilTicket({
           {/* Perforation Seam */}
           <TicketPerforationDivider />
 
-          {/* Real Setlist Preview (M01–M03) */}
-          {card?.previewTracks?.length > 0 && (
-            <ol className="m-0 p-0 list-none space-y-1.5">
-              {card.previewTracks.map((track) => (
-                <li
-                  key={track.cue}
-                  className="flex items-baseline gap-2.5 text-[12px] sm:text-[13px] border-b border-line-soft/70 pb-1 last:border-b-0"
-                >
-                  <span className="font-mono text-[11px] font-bold text-ink/60 tabular-nums shrink-0">
-                    {track.cue}
-                  </span>
-                  <span className="font-semibold text-ink truncate">
-                    {track.title}
-                  </span>
-                </li>
-              ))}
-            </ol>
+          {/* Real Setlist Preview (M01–M03) or Upcoming Notice */}
+          {card?.isUpcoming ? (
+            <div className="py-2 space-y-1">
+              <div className="font-mono text-[11px] font-extrabold text-band uppercase tracking-wider">
+                ◆ {t("showExtra.upcomingBadge", "尚未演出")}
+              </div>
+              <p className="m-0 text-[12px] text-ink/75 leading-relaxed">
+                {t("showExtra.upcomingTourDesc", "本巡演尚未開演或尚無已公開之歌單紀錄。")}
+              </p>
+            </div>
+          ) : (
+            card?.previewTracks?.length > 0 && (
+              <ol className="m-0 p-0 list-none space-y-1.5">
+                {card.previewTracks.map((track) => (
+                  <li
+                    key={track.cue}
+                    className="flex items-baseline gap-2.5 text-[12px] sm:text-[13px] border-b border-line-soft/70 pb-1 last:border-b-0"
+                  >
+                    <span className="font-mono text-[11px] font-bold text-ink/60 tabular-nums shrink-0">
+                      {track.cue}
+                    </span>
+                    <span className="font-semibold text-ink truncate">
+                      {track.title}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )
           )}
 
           {card?.totalTracks > 3 && (
@@ -232,7 +243,11 @@ export default function InteractiveFoilTicket({
               color: "var(--era-accent-ink, var(--color-band-ink))",
             }}
           >
-            <span>{t("landing.ticketCard.openSetlist", "開啟這場歌單")}</span>
+            <span>
+              {card?.isUpcoming
+                ? t("slips.tour.tabItinerary", "巡演日程")
+                : t("landing.ticketCard.openSetlist", "開啟這場歌單")}
+            </span>
             <span aria-hidden="true" className="font-mono font-black">
               →
             </span>
