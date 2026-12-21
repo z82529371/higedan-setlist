@@ -4,6 +4,13 @@
   "shortTitle": "DOME TOUR 2027-2028",
   "type": "巡演專場",
   "officialUrl": "https://event.higedan.com/feature/dometour2027_2028",
+  "theme": {
+    "light": "#0b6aa3",
+    "lightInk": "#ffffff",
+    "dark": "#3cb4e5",
+    "darkInk": "#000000",
+    "source": "https://event.higedan.com/feature/dometour2027_2028"
+  },
   "shows": [
     {
       "id": "dome-tour-2027-2028-fukuoka-1113",
