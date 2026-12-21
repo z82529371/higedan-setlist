@@ -137,7 +137,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     assert.strictEqual(res.oneManSongs[0].playRate, 100);
   });
 
-  it("ShowSlip renders upcoming notice without spoiler shield or TicketBook check-in for future dome show", () => {
+  it("ShowSlip allows TicketBook check-in and hides memorial card, copy setlist, quest card, and spoiler shield for future dome show", () => {
     const idx = buildIndex();
     const ud = idx.unitData.get("dome-tour-2027-2028");
     const html = renderToStaticMarkup(
@@ -152,7 +152,9 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     assert.ok(!html.includes("尚無曲目紀錄"));
     assert.ok(!html.includes("無歌單"));
     assert.ok(!html.includes('data-testid="spoiler-guard-shield"'));
-    assert.ok(!html.includes('data-testid="ticket-book-toggle-btn"'));
+    assert.ok(!html.includes('data-testid="generate-memorial-card-btn"'));
+    assert.ok(!html.includes("複製歌單"));
+    assert.ok(html.includes('data-testid="ticket-book-toggle-btn"'));
     assert.ok(!html.includes("樂迷情報協尋"));
   });
 
@@ -191,7 +193,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     assert.ok(!html.includes("Pretender"));
   });
 
-  it("TourSlip renders upcoming notice (no spoiler shield) and disables check-in for DOME TOUR 2027-2028", () => {
+  it("TourSlip renders upcoming notice (no spoiler shield) and allows TicketBook check-in for DOME TOUR 2027-2028", () => {
     const idx = buildIndex();
     const ud = idx.unitData.get("dome-tour-2027-2028");
     const html = renderToStaticMarkup(
@@ -203,7 +205,7 @@ describe("Upcoming Show & Ongoing Tour Spoiler-Guard Domain Logic (ADR-0151)", (
     );
     assert.ok(html.includes('data-testid="upcoming-tour-notice"'));
     assert.ok(!html.includes('data-testid="spoiler-guard-shield"'));
-    assert.ok(!html.includes("tour-stop-attend-btn-"));
+    assert.ok(html.includes("tour-stop-attend-btn-"));
     assert.ok(html.includes("尚未演出"));
   });
 

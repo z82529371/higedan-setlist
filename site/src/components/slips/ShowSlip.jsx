@@ -396,6 +396,7 @@ export function ShowSlip({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             {/* Primary Action Buttons: 2-column Grid on Mobile, Flex on Desktop */}
             <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
+              {!isUpcoming && (
               <button
                 type="button"
                 data-testid="generate-memorial-card-btn"
@@ -407,8 +408,8 @@ export function ShowSlip({
                 <span className="hidden sm:inline">{t("slips.generateMemorialCard", "產生紀念小卡")}</span>
                 <span className="sm:hidden">{t("slips.memorialCardShort", "紀念小卡")}</span>
               </button>
+              )}
 
-              {!isUpcoming && (
               <button
                 type="button"
                 data-testid="ticket-book-toggle-btn"
@@ -437,8 +438,8 @@ export function ShowSlip({
                     : t("ticketBook.markAttended", "我參加過")}
                 </span>
               </button>
-              )}
 
+              {items.length > 0 && (
               <button
                 type="button"
                 onClick={handleCopySetlist}
@@ -458,6 +459,7 @@ export function ShowSlip({
                 )}
                 <span>{copied ? t("slips.copied", "已複製") : t("slips.copySetlist", "複製歌單")}</span>
               </button>
+              )}
 
               {hasDigest && (
                 <button

@@ -704,7 +704,6 @@ export function TourSlip({
                 </a>
 
                 <div className="shrink-0 flex items-center gap-1.5">
-                  {!(stop.totalSongs === 0 && isUpcomingShow(stop, undefined, tour)) && (
                   <button
                     type="button"
                     data-testid={`tour-stop-attend-btn-${stop.id}`}
@@ -739,7 +738,6 @@ export function TourSlip({
                         : t("ticketBook.markAttended", "我參加過")}
                     </span>
                   </button>
-                  )}
                   <a
                     href={localeHref(routeHash.show(stop.id), locale)}
                     onClick={(e) => {
