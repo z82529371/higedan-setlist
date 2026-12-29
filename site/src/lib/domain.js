@@ -305,8 +305,7 @@ export function buildIndex() {
       unitByShow.set(s.id, unit.id);
 
       const unitType = getUnitTypeLabel(unit);
-      const isNonVenueCategory = unitType === "線上直播" || unitType === "電視演出";
-      if (s.venue && !isNonVenueCategory) {
+      if (s.venue && !isVirtualShow(s, unit)) {
         if (!venueShowsMap.has(s.venue)) venueShowsMap.set(s.venue, []);
         venueShowsMap.get(s.venue).push({
           showId: s.id,
@@ -450,6 +449,31 @@ export function formatFrequencyStats(count, totalShows) {
   };
 }
 
+export function isVirtualShow(show, unit = null) {
+  if (show?.isVirtual === true) return true;
+  if (unit) {
+    const unitType = getUnitTypeLabel(unit);
+    if (unitType === "線上直播" || unitType === "電視演出") return true;
+  }
+  const venue = show?.venue;
+  if (typeof venue === "string" && venue.startsWith("線上直播")) return true;
+  const city = show?.city;
+  if (typeof city === "string" && city.startsWith("線上直播")) return true;
+  return false;
+}
+
+export function splitSetlistByEncore(items = []) {
+  const rawMain = [];
+  const rawEnc = [];
+  for (const item of items) {
+    (item.encore ? rawEnc : rawMain).push(item);
+  }
+  return {
+    main: assignCues(rawMain, "M"),
+    enc: assignCues(rawEnc, "EN"),
+  };
+}
+
 export function computeTourStatistics(tourUnitData) {
   if (!tourUnitData) {
     return {
@@ -493,11 +517,7 @@ export function computeTourStatistics(tourUnitData) {
 
   const resolvedShows = shows.map((s) => {
     const rawItems = full?.get?.(s.id) ?? resolveShowItems(unit, s);
-    const rawMain = [];
-    const rawEnc = [];
-    for (const i of rawItems) (i.encore ? rawEnc : rawMain).push(i);
-    const main = assignCues(rawMain, "M");
-    const enc = assignCues(rawEnc, "EN");
+    const { main, enc } = splitSetlistByEncore(rawItems);
     const cuedItems = [...main, ...enc];
     return {
       show: s,

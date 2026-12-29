@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
 import { useTicketBook } from "../../lib/ticket-book.js";
-import { showDate, formatShowTime, formatShowVenueCity } from "../../lib/domain.js";
+import { showDate, formatShowTime, formatShowVenueCity, splitSetlistByEncore } from "../../lib/domain.js";
 import { routeHash, localeHref } from "../../lib/routes.js";
 import { TicketPerforationDivider, TicketBarcodeFooter } from "../slips/TicketCommon.jsx";
 import { computeTicketBookMilestones } from "../../lib/ticket-book-milestones.js";
@@ -10,7 +10,6 @@ import { MilestoneCardModal } from "./MilestoneCardModal.jsx";
 import { TicketBookTransferModal } from "./TicketBookTransferModal.jsx";
 import { LiveSongChecklistDrawer } from "./LiveSongChecklistDrawer.jsx";
 import { MemorialCardModal } from "../MemorialCardModal.jsx";
-import { assignCues } from "../../lib/resolve.js";
 import { ArchiveFooter } from "../layout/ArchiveFooter.jsx";
 import { BrandPageHeader } from "../common/BrandPageHeader.jsx";
 import { LEDGER_ARTICLE } from "../../lib/constants.js";
@@ -144,11 +143,7 @@ export function TicketBookPage({
     const unit = ud?.unit || item?.unit || null;
 
     const items = ud?.full?.get ? (ud.full.get(memorialShowId) || []) : (ud?.full?.[memorialShowId] || []);
-    const rawMain = [];
-    const rawEnc = [];
-    for (const i of items) (i.encore ? rawEnc : rawMain).push(i);
-    const main = assignCues(rawMain, "M");
-    const enc = assignCues(rawEnc, "EN");
+    const { main, enc } = splitSetlistByEncore(items);
 
     const showList = unit?.shows || [];
     const showIndex = showList.findIndex((x) => x.id === memorialShowId);

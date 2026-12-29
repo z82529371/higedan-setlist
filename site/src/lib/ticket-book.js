@@ -258,7 +258,12 @@ export function useTicketBookAttendance(showKey, showMeta = null, options = {}) 
   useEffect(() => {
     if (!showKey) return;
 
-    const syncState = () => {
+    const syncState = (event) => {
+      const eventPayload = event?.detail?.payload;
+      if (eventPayload && typeof eventPayload === "object") {
+        setEntry(eventPayload.attendedShows?.[String(showKey)] || null);
+        return;
+      }
       const currentEntry = getAttendedShow(showKey, storage);
       setEntry(currentEntry);
     };
@@ -317,7 +322,15 @@ export function useTicketBook(options = {}) {
   const [payload, setPayload] = useState(() => loadTicketBook(storage));
 
   useEffect(() => {
-    const syncState = () => {
+    const syncState = (event) => {
+      const eventPayload = event?.detail?.payload;
+      if (eventPayload && typeof eventPayload === "object") {
+        setPayload({
+          ...eventPayload,
+          attendedShows: { ...eventPayload.attendedShows },
+        });
+        return;
+      }
       setPayload(loadTicketBook(storage));
     };
 

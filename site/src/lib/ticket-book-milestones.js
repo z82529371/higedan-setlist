@@ -1,5 +1,5 @@
 import songsData from "../data/songs.json";
-import { songUnreleased, shortUnitTitle, getSongAlbum, isUpcomingShow } from "./domain.js";
+import { songUnreleased, shortUnitTitle, getSongAlbum, isUpcomingShow, isVirtualShow } from "./domain.js";
 import { ALBUM_ORDER } from "./constants.js";
 import { compareSongsByReleaseOrder } from "./song-release.js";
 
@@ -19,10 +19,6 @@ import { compareSongsByReleaseOrder } from "./song-release.js";
  */
 
 const EXCLUDED_CHECKLIST_BUCKETS = new Set(["未發行曲目", "合作單曲"]);
-
-function isVirtualLivestreamPlace(value) {
-  return typeof value === "string" && value.startsWith("線上直播");
-}
 
 function createAlbumGroup(album, songs) {
   const sortedSongs = [...songs].sort((a, b) => compareSongsByReleaseOrder(a, b, album));
@@ -157,15 +153,16 @@ export function computeTicketBookMilestones({
         tourIds.add(unitId);
       }
 
-      // 2. Venue determination
+      // 2. Venue & City determination (strictly exclude virtual livestream/TV shows)
+      const isVirtual = isVirtualShow(show, unit);
       const venueName = show?.venue;
-      if (venueName && typeof venueName === "string" && !isVirtualLivestreamPlace(venueName)) {
+      if (!isVirtual && venueName && typeof venueName === "string") {
         venueNames.add(venueName);
       }
 
       // 3. City determination
       const city = show?.city;
-      if (city && typeof city === "string" && !isVirtualLivestreamPlace(city)) {
+      if (!isVirtual && city && typeof city === "string") {
         cities.add(city);
       }
 

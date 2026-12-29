@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
+import { isVirtualShow } from "../../lib/domain.js";
 import { buildPrefectureMapStats } from "../../lib/venue-map.js";
 import { venueProfiles } from "../../lib/locales/venues.js";
 import { JourneyRouteMap } from "../map/JourneyRouteMap.jsx";
@@ -22,15 +23,10 @@ export function TicketBookFootprintMap({
   const physicalShows = useMemo(() => {
     return (attendedShows || [])
       .filter((item) => {
-        const v = item?.venue || item?.show?.venue || "";
-        const city = item?.city || item?.show?.city || "";
-        const isVirt =
-          item?.isVirtual === true ||
-          item?.show?.isVirtual === true ||
-          v === "線上直播" ||
-          v?.startsWith?.("線上直播") ||
-          city === "線上直播";
-        return !isVirt && (item?.show || item?.venue || item?.date);
+        const showLike = item?.show || item;
+        if (isVirtualShow(showLike, item?.unit || null)) return false;
+        if (item?.isVirtual === true) return false;
+        return Boolean(item?.show || item?.venue || item?.date);
       })
       .map((item) => {
         const s = item.show || item;
