@@ -16,6 +16,7 @@ import {
   SearchIcon,
   CalendarIcon,
   MusicNoteIcon,
+  StageIcon,
   VenuePinIcon,
 } from "./common/ArchivalIcons.jsx";
 
@@ -552,7 +553,7 @@ export default function SearchBox({
         {matchedUnits.length > 0 && (
           <div>
             <div className="sticky top-0 z-[2] flex items-center justify-between border-b border-line-soft bg-paper px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.1em] text-muted uppercase">
-              <span><span aria-hidden="true">🎤</span> {t("search.groupUnits", "演出活動")}</span>
+              <span className="inline-flex items-center gap-1.5"><StageIcon className="w-3.5 h-3.5 shrink-0" /> {t("search.groupUnits", "演出活動")}</span>
               <span className="text-[11px] font-normal opacity-75">
                 {matchedUnits.length} {t("search.unitsUnit", "部")}
               </span>
@@ -592,7 +593,7 @@ export default function SearchBox({
         {matchedVenues.length > 0 && (
           <div>
             <div className="sticky top-0 z-[2] flex items-center justify-between border-b border-line-soft bg-paper px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.1em] text-muted uppercase">
-              <span><span aria-hidden="true">📍</span> {t("search.groupVenues", "場地")}</span>
+              <span className="inline-flex items-center gap-1.5"><VenuePinIcon className="w-3.5 h-3.5 shrink-0" /> {t("search.groupVenues", "場地")}</span>
               <span className="text-[11px] font-normal opacity-75">
                 {matchedVenues.length} {t("search.venuesUnit", "處")}
               </span>
@@ -766,7 +767,7 @@ export default function SearchBox({
           aria-expanded={isOpen && Boolean(needle)}
           aria-autocomplete="list"
           aria-controls="search-dropdown-list"
-          className={`w-full rounded-[6px] border-[1.5px] border-ink bg-card text-ink placeholder:text-muted placeholder:text-[13px] sm:placeholder:text-[15px] focus:border-pool focus:ring-2 focus:ring-pool/30 focus:outline-none transition-shadow ${
+          className={`w-full rounded-[3px] border-[1.5px] border-ink bg-card text-ink placeholder:text-muted placeholder:text-[13px] sm:placeholder:text-[15px] focus:border-pool focus:ring-2 focus:ring-pool/30 focus:outline-none transition-shadow ${
             size === "lg"
               ? "py-3 sm:py-3.5 pl-10 sm:pl-11 pr-24 text-[16px] sm:text-[16px] shadow-sm font-sans"
               : "py-2 pl-8 pr-16 text-[16px] sm:text-[14px]"
@@ -823,7 +824,7 @@ export default function SearchBox({
           <div
             id="search-dropdown-list"
             role="listbox"
-            className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-y-auto rounded-[3px] border-[1.5px] border-ink bg-card shadow-[4px_4px_0_rgba(23,35,59,0.16)] max-h-[48vh] sm:max-h-[380px]"
+            className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-y-auto rounded-[3px] border-[1.5px] border-ink bg-card shadow-[4px_4px_0_rgba(0,0,0,0.18)] max-h-[48vh] sm:max-h-[380px]"
           >
             {renderResultsList(false)}
           </div>

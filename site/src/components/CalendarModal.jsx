@@ -1,6 +1,8 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { getUnitTypeLabel, shortUnitTitle, WEEKDAYS } from "../lib/domain.js";
 import { useI18n } from "../lib/i18n.jsx";
+import { useDialogFocus } from "../hooks/useDialogFocus.js";
+import { VenuePinIcon } from "./common/ArchivalIcons.jsx";
 
 /**
  * CalendarModal
@@ -17,21 +19,29 @@ export default function CalendarModal({
   onSelectShow,
 }) {
   const { t, locale } = useI18n();
+  const dialogRef = useRef(null);
+  useDialogFocus(isOpen, dialogRef);
+
   // Compute date map: "YYYY-MM-DD" -> array of { show, unit }, plus ordered active months list
   const {
     dateShowsMap,
     availableYears,
     activeMonthsList,
     monthsByYear,
+    totalShowsCount,
+    latestYear,
+    latestMonth,
   } = useMemo(() => {
     const map = new Map();
     const yearsSet = new Set();
     const monthsSet = new Set();
     const yearToMonths = new Map();
+    let count = 0;
 
     for (const unit of allUnits || []) {
       for (const show of unit.shows || []) {
         if (!show.date) continue;
+        count += 1;
         const d = show.date.replace(/\./g, "-");
         if (!map.has(d)) map.set(d, []);
         map.get(d).push({
@@ -61,17 +71,25 @@ export default function CalendarModal({
       monthsByYearMap.set(y, Array.from(mSet).sort((a, b) => a - b));
     }
 
+    const latestYM = sortedMonths[sortedMonths.length - 1] || "2024-09";
+    const [latestYStr, latestMStr] = latestYM.split("-");
+    const latestY = parseInt(latestYStr, 10) || 2024;
+    const latestM = parseInt(latestMStr, 10) || 9;
+
     return {
       dateShowsMap: map,
       availableYears: sortedYears,
       activeMonthsList: sortedMonths,
       monthsByYear: monthsByYearMap,
+      totalShowsCount: count,
+      latestYear: latestY,
+      latestMonth: latestM,
     };
   }, [allUnits]);
 
-  // Current year & month in view (Default: latest active year with shows, e.g. 2024-09)
-  const [currentYear, setCurrentYear] = useState(2024);
-  const [currentMonth, setCurrentMonth] = useState(9); // 1-12
+  // Current year & month in view (Default: latest active year/month with shows)
+  const [currentYear, setCurrentYear] = useState(latestYear);
+  const [currentMonth, setCurrentMonth] = useState(latestMonth); // 1-12
   const [selectedDayShows, setSelectedDayShows] = useState(null); // for multi-show popup: { date, shows: [...] }
 
   // Current YYYY-MM key
@@ -184,6 +202,7 @@ export default function CalendarModal({
       }}
     >
       <div
+        ref={dialogRef}
         className="relative w-full max-w-[440px] rounded-[3px] border-[1.5px] border-ink bg-card p-4 sm:p-5 shadow-[6px_6px_0_rgba(0,0,0,0.22)] dark:shadow-none text-ink"
         onClick={(e) => e.stopPropagation()}
       >
@@ -213,7 +232,7 @@ export default function CalendarModal({
           <select
             value={currentYear}
             onChange={(e) => handleYearChange(parseInt(e.target.value, 10))}
-            className="rounded-[4px] border border-ink/25 bg-paper px-2 py-1 text-[13px] font-bold text-ink focus:border-pool focus:outline-none cursor-pointer"
+            className="rounded-[3px] border border-ink/25 bg-paper px-2 py-1 text-[13px] font-bold text-ink focus:border-pool focus:outline-none cursor-pointer"
           >
             {availableYears.map((y) => (
               <option key={y} value={y}>
@@ -228,7 +247,7 @@ export default function CalendarModal({
               type="button"
               onClick={prevMonth}
               disabled={!canGoPrev}
-              className="flex h-7 w-7 items-center justify-center rounded-[4px] border border-ink/20 bg-paper hover:bg-tape-tint disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-mono font-bold text-xs"
+              className="flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-[3px] border border-ink/20 bg-paper hover:bg-tape-tint disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-mono font-bold text-xs"
               title={t("calendar.prevMonthTitle", "上一個有演出的月份")}
             >
               ◀
@@ -238,7 +257,7 @@ export default function CalendarModal({
             <select
               value={currentMonth}
               onChange={(e) => handleMonthChange(parseInt(e.target.value, 10))}
-              className="rounded-[4px] border border-ink/25 bg-paper px-2 py-1 font-mono text-[13px] font-black text-center text-ink focus:border-pool focus:outline-none cursor-pointer"
+              className="rounded-[3px] border border-ink/25 bg-paper px-2 py-1 font-mono text-[13px] font-black text-center text-ink focus:border-pool focus:outline-none cursor-pointer"
             >
               {activeMonthsInYear.map((m) => (
                 <option key={m} value={m}>
@@ -251,7 +270,7 @@ export default function CalendarModal({
               type="button"
               onClick={nextMonth}
               disabled={!canGoNext}
-              className="flex h-7 w-7 items-center justify-center rounded-[4px] border border-ink/20 bg-paper hover:bg-tape-tint disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-mono font-bold text-xs"
+              className="flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-[3px] border border-ink/20 bg-paper hover:bg-tape-tint disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-mono font-bold text-xs"
               title={t("calendar.nextMonthTitle", "下一個有演出的月份")}
             >
               ▶
@@ -271,7 +290,7 @@ export default function CalendarModal({
             {weekdays.map((w, idx) => (
               <div
                 key={w}
-                className={idx === 0 ? "text-coral" : idx === 6 ? "text-pool" : ""}
+                className={idx === 0 ? "text-request" : idx === 6 ? "text-pool" : ""}
               >
                 {w}
               </div>
@@ -282,7 +301,7 @@ export default function CalendarModal({
           <div className="grid grid-cols-7 gap-1">
             {/* Empty slots before first day */}
             {Array.from({ length: firstDayWeekday }).map((_, i) => (
-              <div key={`empty-${i}`} className="h-9 sm:h-10" />
+              <div key={`empty-${i}`} className="h-11 sm:h-10" />
             ))}
 
             {/* Month days */}
@@ -299,7 +318,7 @@ export default function CalendarModal({
                     key={`day-${day}`}
                     type="button"
                     onClick={() => handleDayClick(dateStr, dayShows)}
-                    className="relative flex flex-col items-center justify-center h-9 sm:h-10 rounded-[3px] border-[1.5px] border-band-ink/60 bg-band hover:bg-band-ink hover:text-band text-band-ink font-bold cursor-pointer touch-stamp transition-colors group"
+                    className="relative flex flex-col items-center justify-center h-11 sm:h-10 rounded-[3px] border-[1.5px] border-band-ink/60 bg-band hover:bg-band-ink hover:text-band text-band-ink font-bold cursor-pointer touch-stamp transition-colors group"
                     title={t("calendar.dayTitle", "{date}（{count}場演出）點擊跳轉", { date: dateStr, count })}
                   >
                     <span className="font-mono text-[12px] sm:text-[13px] leading-none">
@@ -316,7 +335,7 @@ export default function CalendarModal({
               return (
                 <div
                   key={`day-${day}`}
-                  className="flex items-center justify-center h-9 sm:h-10 rounded-lg text-muted/35 font-mono text-[11px] sm:text-[12px] cursor-not-allowed select-none"
+                  className="flex items-center justify-center h-11 sm:h-10 rounded-[3px] text-muted/35 font-mono text-[11px] sm:text-[12px] cursor-not-allowed select-none"
                   aria-disabled="true"
                 >
                   {day}
@@ -332,7 +351,7 @@ export default function CalendarModal({
             <span className="inline-block w-2.5 h-2.5 rounded-full bg-band border border-ink/40" />
             <span>{t("calendar.legendHasShow", "黃色標記＝有演出（可點選）")}</span>
           </div>
-          <span>{t("calendar.totalArchive", "全庫 520+ 歷史場次")}</span>
+          <span>{t("calendar.totalArchive", "全庫 {count} 場歷史演出", { count: totalShowsCount })}</span>
         </div>
 
         {/* Multi-show Picker Popover overlay (when a date has >= 2 shows) */}
@@ -361,7 +380,7 @@ export default function CalendarModal({
                       onSelectShow(show.id);
                       onClose();
                     }}
-                    className="flex flex-col text-left p-2 rounded-lg border border-line-soft bg-paper hover:bg-band hover:text-band-ink transition-colors cursor-pointer"
+                    className="flex flex-col text-left p-2 rounded-[3px] border border-line-soft bg-paper hover:bg-band hover:text-band-ink transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between text-[11px] font-bold">
                       <span className="truncate">{shortUnitTitle(unit) || unit.title}</span>
@@ -372,8 +391,9 @@ export default function CalendarModal({
                     <span className="text-[12px] font-semibold text-ink mt-0.5 truncate">
                       {show.title || show.venue || t("calendar.fallbackShow", "演出場次")}
                     </span>
-                    <span className="font-mono text-[10px] text-muted truncate">
-                      📍 {show.city ? `${t("cities." + show.city, show.city)} ` : ""}{show.venue}
+                    <span className="font-mono text-[10px] text-muted truncate inline-flex items-center gap-1">
+                      <VenuePinIcon className="w-3 h-3 shrink-0" />
+                      <span>{show.city ? `${t("cities." + show.city, show.city)} ` : ""}{show.venue}</span>
                     </span>
                   </button>
                 ))}

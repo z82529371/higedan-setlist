@@ -81,7 +81,7 @@ export function VenueNavigator({
 
   return (
     <div
-      className={`relative rounded-[6px] border-[1.5px] border-ink bg-card p-4 sm:p-5 shadow-sm space-y-4 ${
+      className={`relative rounded-[3px] border-[1.5px] border-ink bg-card p-4 sm:p-5 shadow-sm space-y-4 ${
         isDrawer ? "border-0 shadow-none p-0 sm:p-0" : ""
       }`}
     >
@@ -99,8 +99,19 @@ export function VenueNavigator({
               setVenuePage(0);
             }
           }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && localQuery) {
+              e.stopPropagation();
+              setLocalQuery("");
+              if (isDrawer && draftState) {
+                setDraftState((prev) => ({ ...prev, venuePage: 0 }));
+              } else {
+                setVenuePage(0);
+              }
+            }
+          }}
           placeholder={t("venueNav.searchPlaceholder", "搜尋場館名稱、都道府縣或城市，如 武道館, 大阪...")}
-          className="w-full text-xs px-3 py-1.5 rounded-[3px] border border-line-soft bg-paper text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+          className="w-full text-xs pl-3 pr-8 py-1.5 rounded-[3px] border border-line-soft bg-paper text-ink placeholder:text-muted focus:border-ink focus:outline-none"
         />
         {localQuery && (
           <button
@@ -113,7 +124,7 @@ export function VenueNavigator({
                 setVenuePage(0);
               }
             }}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-xs font-bold cursor-pointer"
+            className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[28px] min-h-[28px] text-muted hover:text-ink text-xs font-bold cursor-pointer"
             aria-label="clear"
           >
             ✕
@@ -128,7 +139,7 @@ export function VenueNavigator({
             <VenuePinIcon className="w-3.5 h-3.5 shrink-0" />
             <span>{t("navigators.venueSortModeTitle")}</span>
           </span>
-          <span className="font-mono text-[11px] text-muted tabular-nums">
+          <span className="font-mono text-[11px] text-muted tabular-nums" aria-live="polite">
             {query
               ? t("venueNav.matchingVenuesCount", null, { count: dFilteredVenues.length })
               : t("navigators.venuesCount", null, { count: allVenues.length })}
@@ -238,8 +249,24 @@ export function VenueNavigator({
             }}
           />
           {dFilteredVenues.length === 0 ? (
-            <div className="py-8 text-center text-xs text-muted font-mono">
-              {t("venueNav.emptySearchResult", "查無符合條件的場館")}
+            <div className="py-8 text-center text-xs text-muted font-mono space-y-2">
+              <div>{t("venueNav.emptySearchResult", "查無符合條件的場館")}</div>
+              {localQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalQuery("");
+                    if (isDrawer && draftState) {
+                      setDraftState((prev) => ({ ...prev, venuePage: 0 }));
+                    } else {
+                      setVenuePage(0);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-paper px-2.5 py-1 text-[11px] font-bold text-ink hover:bg-tape-tint cursor-pointer"
+                >
+                  {t("common.clear", "清除搜尋")}
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 sm:gap-2 mt-2">
@@ -258,7 +285,7 @@ export function VenueNavigator({
                         handleSelectVenue(v.name);
                       }
                     }}
-                    className={`flex items-center justify-between gap-1.5 rounded-[4px] px-2.5 py-2 text-left font-mono text-[11px] sm:text-[12px] transition-all cursor-pointer ${
+                    className={`flex items-center justify-between gap-1.5 rounded-[3px] px-2.5 py-2 text-left font-mono text-[11px] sm:text-[12px] transition-all cursor-pointer ${
                       isSelected
                         ? "bg-band text-band-ink font-bold border border-ink/40 shadow-xs"
                         : "bg-paper text-ink border border-line-soft hover:bg-tape-tint/60"

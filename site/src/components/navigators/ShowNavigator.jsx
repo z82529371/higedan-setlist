@@ -40,6 +40,7 @@ export function ShowNavigator({
   handleSelectTourMode,
   allUnits = [],
   storage,
+  onOpenCalendar,
 }) {
     const { t } = useI18n();
     const { payload: ticketPayload } = useTicketBook({ storage });
@@ -151,28 +152,48 @@ export function ShowNavigator({
 
     return (
       <div
-        className={`relative rounded-[6px] border-[1.5px] border-ink bg-card p-4 sm:p-5 shadow-sm space-y-4 ${
+        className={`relative rounded-[3px] border-[1.5px] border-ink bg-card p-4 sm:p-5 shadow-sm space-y-4 ${
           isDrawer ? "border-0 shadow-none p-0 sm:p-0" : ""
         }`}
       >
-        {/* Step 0: 即時巡演 / 活動 / 場館智慧搜尋框 */}
-        <div className="relative">
-          <input
-            type="text"
-            data-testid="show-search-input"
-            value={localQuery}
-            onChange={(e) => setLocalQuery(e.target.value)}
-            placeholder={t("showNav.searchPlaceholder", "搜尋巡演、活動或場館，如 Rejoice, 武道館...")}
-            className="w-full text-xs px-3 py-1.5 rounded-[3px] border border-line-soft bg-paper text-ink placeholder:text-muted focus:border-ink focus:outline-none"
-          />
-          {localQuery && (
+        {/* Step 0: 即時巡演 / 活動 / 場館智慧搜尋框 + 日曆檢視入口 */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <input
+              type="text"
+              data-testid="show-search-input"
+              value={localQuery}
+              onChange={(e) => setLocalQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && localQuery) {
+                  e.stopPropagation();
+                  setLocalQuery("");
+                }
+              }}
+              placeholder={t("showNav.searchPlaceholder", "搜尋巡演、活動或場館，如 Rejoice, 武道館...")}
+              className="w-full text-xs pl-3 pr-8 py-1.5 rounded-[3px] border border-line-soft bg-paper text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+            />
+            {localQuery && (
+              <button
+                type="button"
+                onClick={() => setLocalQuery("")}
+                className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[28px] min-h-[28px] text-muted hover:text-ink text-xs font-bold cursor-pointer"
+                aria-label="clear"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          {onOpenCalendar && (
             <button
               type="button"
-              onClick={() => setLocalQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-xs font-bold cursor-pointer"
-              aria-label="clear"
+              data-testid="show-nav-calendar-btn"
+              onClick={onOpenCalendar}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-[3px] border border-ink/30 bg-paper px-2.5 py-1.5 font-mono text-[11px] font-bold text-ink hover:bg-tape-tint hover:border-ink transition-colors cursor-pointer touch-stamp"
+              title={t("calendar.openTitle", "以日曆依年份與月份瀏覽歷史演出")}
             >
-              ✕
+              <CalendarIcon className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{t("calendar.openButton", "日曆檢視")}</span>
             </button>
           )}
         </div>
@@ -181,7 +202,7 @@ export function ShowNavigator({
           /* 即時搜尋匹配結果卡片清單 */
           <div className="space-y-2 pt-1 border-t border-line-soft">
             <div className="flex items-center justify-between text-[11px] font-mono text-muted">
-              <span>
+              <span aria-live="polite">
                 {t("showNav.matchingUnitsCount", null, { count: matchingUnits.length })}
               </span>
               <button
@@ -194,8 +215,15 @@ export function ShowNavigator({
             </div>
 
             {matchingUnits.length === 0 ? (
-              <div className="py-4 text-center text-xs text-muted font-mono">
-                {t("showNav.emptySearchResult", "查無符合條件的巡演或活動")}
+              <div className="py-4 text-center text-xs text-muted font-mono space-y-2">
+                <div>{t("showNav.emptySearchResult", "查無符合條件的巡演或活動")}</div>
+                <button
+                  type="button"
+                  onClick={() => setLocalQuery("")}
+                  className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-paper px-2.5 py-1 text-[11px] font-bold text-ink hover:bg-tape-tint cursor-pointer"
+                >
+                  {t("common.clear", "清除搜尋")}
+                </button>
               </div>
             ) : (
               <div className="flex flex-wrap gap-1.5 sm:gap-2 max-h-[280px] overflow-y-auto pr-1">

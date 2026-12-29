@@ -170,21 +170,8 @@ export function MobileFloatingControls({
 
   return (
     <>
-      {/* Bottom-Right: Compact Horizontal Row (Filter + Search + Language + Back-to-Top) */}
+      {/* Bottom-Right: Compact Horizontal Row (Filter + Search + Language) */}
       <div className="fixed bottom-4 right-4 z-40 sm:hidden flex flex-row items-center gap-1.5 select-none">
-        {showBackToTop && (
-          <button
-            type="button"
-            data-testid="mobile-back-to-top-btn"
-            onClick={handleScrollToTop}
-            className={`${STAMP_BTN_SQUARE} font-mono text-base`}
-            title={t("statusBar.backToTopTitle", "點擊滾動回單據頂部")}
-            aria-label={t("statusBar.backToTopTitle", "點擊滾動回單據頂部")}
-          >
-            <span aria-hidden="true">↑</span>
-          </button>
-        )}
-
         <LanguageSwitcher fab menuPosition="up" />
 
         {tab === "journey" && onOpenDrawer && (
@@ -245,6 +232,23 @@ export function MobileFloatingControls({
               data-testid="mobile-floating-menu"
               className="absolute bottom-full mb-2 left-0 w-44 rounded-[3px] border-[1.5px] border-ink bg-card shadow-[4px_4px_0_#000] dark:shadow-none py-1 z-50 divide-y divide-line-soft/60"
             >
+              {showBackToTop && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-testid="mobile-back-to-top-btn"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    handleScrollToTop();
+                  }}
+                  className="w-full px-3 py-2 text-left text-xs font-mono flex items-center justify-between gap-2 cursor-pointer touch-stamp transition-colors text-ink hover:bg-tape-tint/50 font-bold"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <span aria-hidden="true" className="w-3.5 text-center">↑</span>
+                    <span>{t("statusBar.backToTopTitle", "回到頂部")}</span>
+                  </span>
+                </button>
+              )}
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (

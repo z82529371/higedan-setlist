@@ -41,7 +41,7 @@ export function UpdateNotificationToast({ forceShow = false, onUpdate }) {
       data-testid="pwa-update-toast"
       role="alert"
       aria-live="polite"
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex max-w-[calc(100vw-2rem)] sm:max-w-lg items-center gap-3 rounded-[3px] border-[1.5px] border-band bg-ink px-4 py-3 text-paper shadow-[5px_5px_0_rgba(0,0,0,0.28)]"
+      className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 flex max-w-[calc(100vw-2rem)] sm:max-w-lg items-center gap-3 rounded-[3px] border-[1.5px] border-band bg-ink px-4 py-3 text-paper shadow-[5px_5px_0_rgba(0,0,0,0.28)]"
     >
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <span className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-band shrink-0" aria-hidden="true">

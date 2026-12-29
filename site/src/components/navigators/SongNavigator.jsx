@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { PaginationPills } from "./PaginationPills.jsx";
 import { ALBUM_ORDER } from "../../lib/constants.js";
 import { getSongAlbum } from "../../lib/domain.js";
 import { compareSongsByReleaseOrder } from "../../lib/song-release.js";
@@ -22,6 +23,7 @@ export function SongNavigator({
 }) {
   const { t } = useI18n();
   const [localQuery, setLocalQuery] = useState("");
+  const [songPage, setSongPage] = useState(0);
 
   const curSortMode = isDrawer && draftState ? draftState.songSortMode : songSortMode;
   const curAlbum = isDrawer && draftState ? draftState.album : selAlbum;
@@ -94,7 +96,7 @@ export function SongNavigator({
 
   return (
     <div
-      className={`relative rounded-[6px] border-[1.5px] border-ink bg-card p-4 sm:p-5 shadow-sm space-y-4 ${
+      className={`relative rounded-[3px] border-[1.5px] border-ink bg-card p-4 sm:p-5 shadow-sm space-y-4 ${
         isDrawer ? "border-0 shadow-none p-0 sm:p-0" : ""
       }`}
     >
@@ -174,17 +176,31 @@ export function SongNavigator({
           <input
             type="text"
             value={localQuery}
-            onChange={(e) => setLocalQuery(e.target.value)}
+            onChange={(e) => {
+              setLocalQuery(e.target.value);
+              setSongPage(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && localQuery) {
+                e.stopPropagation();
+                setLocalQuery("");
+                setSongPage(0);
+              }
+            }}
             placeholder={t("songNav.searchPlaceholder", "搜尋歌名...")}
-            className="w-full text-xs px-2.5 py-1 rounded-[3px] border border-line-soft bg-paper text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+            className="w-full text-xs pl-2.5 pr-8 py-1 rounded-[3px] border border-line-soft bg-paper text-ink placeholder:text-muted focus:border-ink focus:outline-none"
           />
           {localQuery && (
             <button
               type="button"
-              onClick={() => setLocalQuery("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-xs font-mono"
+              onClick={() => {
+                setLocalQuery("");
+                setSongPage(0);
+              }}
+              aria-label="clear"
+              className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[28px] min-h-[28px] text-muted hover:text-ink text-xs font-bold cursor-pointer"
             >
-              ×
+              ✕
             </button>
           )}
         </div>
@@ -195,7 +211,7 @@ export function SongNavigator({
         <div className="flex items-center justify-between mb-2">
           <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
             <MusicNoteIcon className="w-3.5 h-3.5 shrink-0" />
-            <span>
+            <span aria-live="polite">
               {isSearching
                 ? t("songNav.crossAlbumSearching", "跨全專輯搜尋結果")
                 : t("navigators.selectSong", "選擇歌曲")}
@@ -206,18 +222,43 @@ export function SongNavigator({
           </span>
         </div>
 
+        <PaginationPills
+          total={displayedSongs.length}
+          pageSize={24}
+          page={songPage}
+          onPageChange={setSongPage}
+        />
+
         {displayedSongs.length === 0 ? (
-          <div className="text-center py-6 text-muted text-xs font-mono">
-            {t("songNav.noResults", "無相符歌曲")}
+          <div className="text-center py-6 text-muted text-xs font-mono space-y-2">
+            <div>{t("songNav.noResults", "無相符歌曲")}</div>
+            {localQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLocalQuery("");
+                  setSongPage(0);
+                }}
+                className="inline-flex items-center gap-1 rounded-[3px] border border-ink/30 bg-paper px-2.5 py-1 text-[11px] font-bold text-ink hover:bg-tape-tint cursor-pointer"
+              >
+                {t("common.clear", "清除搜尋")}
+              </button>
+            )}
           </div>
         ) : (
-          <div className="flex flex-wrap gap-1.5 sm:gap-2 max-h-[360px] overflow-y-auto pr-1">
-            {displayedSongs.map((s, idx) => {
+          <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-2">
+            {displayedSongs
+              .slice(
+                Math.min(songPage, Math.max(0, Math.ceil(displayedSongs.length / 24) - 1)) * 24,
+                (Math.min(songPage, Math.max(0, Math.ceil(displayedSongs.length / 24) - 1)) + 1) * 24
+              )
+              .map((s, idx) => {
               const isCur = s.id === curSongId;
               const cnt = (
                 trackShows.get(trackKey("song", s.id)) ?? []
               ).length;
-              const rankNum = idx + 1;
+              const safePage = Math.min(songPage, Math.max(0, Math.ceil(displayedSongs.length / 24) - 1));
+              const rankNum = safePage * 24 + idx + 1;
 
               return (
                 <button

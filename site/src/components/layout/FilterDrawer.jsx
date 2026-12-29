@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
+import { useDialogFocus } from "../../hooks/useDialogFocus.js";
 import { TicketIcon, MusicNoteIcon, VenuePinIcon } from "../common/ArchivalIcons.jsx";
 
 export function FilterDrawer({
@@ -17,6 +18,8 @@ export function FilterDrawer({
   const { t } = useI18n();
   const [rendered, setRendered] = useState(isOpen);
   const [visible, setVisible] = useState(isOpen);
+  const drawerRef = useRef(null);
+  useDialogFocus(isOpen, drawerRef);
 
   useEffect(() => {
     if (isOpen) {
@@ -37,6 +40,7 @@ export function FilterDrawer({
 
   return (
     <div
+      ref={drawerRef}
       className={`fixed inset-0 z-50 flex h-[100dvh] w-full flex-col bg-card sm:hidden transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
         visible
           ? "translate-y-0 opacity-100"

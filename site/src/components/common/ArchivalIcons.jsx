@@ -179,3 +179,12 @@ export function FilmIcon({ className = "w-4 h-4" }) {
     </svg>
   );
 }
+
+export function ClockIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg {...ICON_PROPS} className={className}>
+      <circle cx="10" cy="10" r="7" />
+      <path d="M10 6v4l2.5 1.5" />
+    </svg>
+  );
+}

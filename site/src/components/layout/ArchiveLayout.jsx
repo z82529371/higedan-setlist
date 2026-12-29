@@ -40,7 +40,7 @@ function CollapsibleNavigator({
         <button
           type="button"
           onClick={onToggle}
-          className="w-full group flex items-center justify-between gap-3 rounded-[6px] border-[1.5px] border-ink bg-card px-4 py-2.5 text-left shadow-xs hover:border-pool hover:shadow-sm active:bg-paper cursor-pointer transition-all motion-reduce:transition-none"
+          className="w-full group flex items-center justify-between gap-3 rounded-[3px] border-[1.5px] border-ink bg-card px-4 py-2.5 text-left shadow-xs hover:border-pool hover:shadow-sm active:bg-paper cursor-pointer transition-all motion-reduce:transition-none"
           title={expandTitle}
           aria-expanded={false}
         >
@@ -183,6 +183,7 @@ export function ArchiveLayout({
       handleSelectTourMode={handleSelectTourMode}
       allUnits={allUnits}
       storage={storage}
+      onOpenCalendar={() => setIsCalendarOpen(true)}
     />
   );
 

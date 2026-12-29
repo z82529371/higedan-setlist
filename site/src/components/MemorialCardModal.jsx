@@ -7,6 +7,7 @@ import { useI18n, DICTIONARIES, DEFAULT_LOCALE, resolveTranslation } from "../li
 import { getStampById } from "../lib/stamps.js";
 import { getAttendedShow, recordAttendance, getSafeStorage, getTicketBookHolderName, setTicketBookHolderName } from "../lib/ticket-book.js";
 import { resolveMemorialAccent } from "../lib/tour-theme.js";
+import { useDialogFocus } from "../hooks/useDialogFocus.js";
 import { TicketIcon } from "./common/ArchivalIcons.jsx";
 
 /**
@@ -163,6 +164,18 @@ export function MemorialCardModal({
     };
   }, []);
 
+  // Close modal on Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   const commitCustomization = (
     nextSeat = inputSeat,
     nextNotes = inputNotes,
@@ -178,18 +191,21 @@ export function MemorialCardModal({
     setAppliedNotes(nextNotes);
     setAppliedHolderName(nextHolder);
 
-    recordAttendance(
-      showKey,
-      {
-        date: show?.date,
-        seat: nextSeat,
-        notes: nextNotes,
-        stampId: "default",
-        includeSeat: nextIncSeat,
-        includeNotes: nextIncNotes,
-      },
-      storage
-    );
+    // Only persist attendance customization when the show is already marked attended
+    if (getAttendedShow(showKey, storage)) {
+      recordAttendance(
+        showKey,
+        {
+          date: show?.date,
+          seat: nextSeat,
+          notes: nextNotes,
+          stampId: "default",
+          includeSeat: nextIncSeat,
+          includeNotes: nextIncNotes,
+        },
+        storage
+      );
+    }
     setTicketBookHolderName(nextHolder, storage);
   };
 
@@ -264,7 +280,7 @@ export function MemorialCardModal({
         const dataUrl = await exportElementToPng(node, {
           width: 440,
           pixelRatio: 2,
-          borderRadius: "16px",
+          borderRadius: "4px",
           cardBackground: cardBgColor,
         });
 
@@ -289,6 +305,9 @@ export function MemorialCardModal({
       isMounted = false;
     };
   }, [isOpen, show, showKey, theme, locale, currentImageKey, cardBgColor, currentImageUrl]);
+
+  const dialogRef = useRef(null);
+  useDialogFocus(isOpen, dialogRef);
 
   if (!isOpen || !show) return null;
 
@@ -375,7 +394,7 @@ export function MemorialCardModal({
 
     const shapeBorder =
       currentStamp.shape === "pass"
-        ? "rounded-[6px] border-2"
+        ? "rounded-[3px] border-2"
         : currentStamp.shape === "star"
         ? "rounded-full border-2 border-dashed"
         : currentStamp.shape === "box"
@@ -393,9 +412,9 @@ export function MemorialCardModal({
             : undefined
         }
       >
-        <span className="text-[7.5px] tracking-tighter leading-tight font-extrabold">{currentStamp.headerText || "HIGEDAN"}</span>
+        <span className="text-[9px] tracking-tighter leading-tight font-extrabold">{currentStamp.headerText || "HIGEDAN"}</span>
         <span className="text-[10px] leading-tight font-black">{stampText}</span>
-        <span className="text-[6.5px] tracking-widest leading-none font-bold">{currentStamp.subText || "ARCHIVE"}</span>
+        <span className="text-[9px] tracking-widest leading-none font-bold">{currentStamp.subText || "ARCHIVE"}</span>
       </div>
     );
   };
@@ -410,6 +429,7 @@ export function MemorialCardModal({
       aria-label={t("memorial.modalTitle", "巡演歌單紀念票券預覽")}
     >
       <div
+        ref={dialogRef}
         className="relative w-full max-w-[500px] max-h-[94vh] flex flex-col rounded-[3px] bg-[#1e212b] border-[1.5px] border-ink shadow-[6px_6px_0_rgba(0,0,0,0.35)] overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
@@ -546,7 +566,7 @@ export function MemorialCardModal({
             {/* ==================== COMMEMORATIVE CARD (SINGLE COLUMN TICKET) ==================== */}
             <div
               ref={cardRef}
-              className={`rounded-2xl overflow-hidden transition-all duration-300 relative h-auto shrink-0 w-full ${
+              className={`rounded-[4px] overflow-hidden transition-all duration-300 relative h-auto shrink-0 w-full ${
                 isVintage
                   ? "bg-[#fcfaf2] text-[#1c1917] border-[2px] border-[#d6cebf] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
                   : isWhite
@@ -735,7 +755,7 @@ export function MemorialCardModal({
                   {/* Encore Section */}
                   {enc.length > 0 && (
                     <div
-                      className={`rounded-lg p-3 space-y-1 border ${
+                      className={`rounded-[3px] p-3 space-y-1 border ${
                         isVintage
                           ? "bg-[#f4eedf] border-[#ded4bf]"
                           : isWhite
@@ -788,7 +808,7 @@ export function MemorialCardModal({
                     ? `Official HIGEDAN DISM 기념 티켓 - ${unit?.title || ""} ${dateFormatted}`
                     : `Official 髭男 dism 巡演歌單紀念票券 - ${unit?.title || ""} ${dateFormatted}`
                 }
-                className="absolute inset-0 w-full h-full rounded-2xl block object-top cursor-default z-10"
+                className="absolute inset-0 w-full h-full rounded-[4px] block object-top cursor-default z-10"
                 style={{
                   WebkitTouchCallout: "default",
                   userSelect: "auto",
