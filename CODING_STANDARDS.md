@@ -26,7 +26,8 @@ Mechanical token bans (`rounded-xl/2xl/3xl`, `backdrop-blur-*`, `shadow-md/lg/xl
 - **540px Postcard & Ticket Slip Mobile Fluidity**: Components intended for standard 540px offline export must remain 100% fluid on mobile screens (`w-full max-w-[540px]`, never fixed `w-[540px]`), resilient across 360px–390px viewports.
 - **Contrast**: Small text (<14px) and badge labels must meet AAA 7:1 contrast using semantic theme ink tokens (`text-ink`, `text-ink-muted`).
 - **Mobile Drawer Confinement Rule (ADR-0140)**: Cap `FilterDrawer` mobile venue list capacity to 10 items per page (desktop 18-item 3×6 grid) to prevent vertical scrolling blowout.
-- **Leaderboard Podium & Bar Discipline (ADR-0139)**: Podium badges (#1 gold, #2 silver, #3 bronze) and horizontal percentage bars must use semantic theme tokens (`bg-paper-light`, `text-ink`, `border-ink/20`) with >= 7:1 AAA contrast in small text.
+- **UI Chrome Icons vs. Domain Symbols**: Use `ArchivalIcons.jsx` SVGs for all UI chrome (buttons, modal tabs, search group headers, calendar/location indicators); preserve intentional domain symbols (`🌱` for Shimane hometown sanctuary, `✂ ──` for vintage ticket scissor marks) and assert `data-testid` or `<svg` rather than raw emoji literals in UI tests.
+- **Leaderboard Podium & Bar Discipline (ADR-0139)**: Podium badges (#1 gold, #2 silver, #3 bronze) and horizontal percentage bars must use semantic `@theme` tokens (`bg-paper`, `bg-band`, `bg-line-soft`, `text-ink`, `border-ink/20`) with >= 7:1 AAA contrast in small text.
 
 ## 4. Multi-Lingual Parity (ADR-0107, ADR-0112)
 

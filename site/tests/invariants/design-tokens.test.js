@@ -744,7 +744,10 @@ describe("9. Design Token Invariants & Dedicated URL Routes Seam (DESIGN.md, ADR
 
     for (const rel of slipCardPages) {
       const content = fs.readFileSync(path.join(componentsDir, rel), "utf8");
-      assert.ok(content.includes("SLIP_ARTICLE"), `${rel} must use SLIP_ARTICLE card shell`);
+      assert.ok(
+        content.includes("SLIP_ARTICLE") || content.includes("LEDGER_ARTICLE"),
+        `${rel} must use SLIP_ARTICLE or LEDGER_ARTICLE card shell`
+      );
       assert.ok(content.includes("<TicketPerforationDivider"), `${rel} must render TicketPerforationDivider below header`);
     }
   });
@@ -816,5 +819,36 @@ describe("9. Design Token Invariants & Dedicated URL Routes Seam (DESIGN.md, ADR
     assert.ok(inlineCss.includes(".pre-load-topbar"), "index.html inline <style> must define .pre-load-topbar");
     assert.ok(indexHtml.includes('class="pre-load-topbar"'), "index.html must render .pre-load-topbar");
     assert.ok(indexHtml.includes('data-testid="initial-loading-slip"'), "index.html must render initial-loading-slip");
+  });
+
+  it("prohibits undefined custom @theme color tokens in component classes", () => {
+    const siteRoot = path.resolve(import.meta.dirname, "../..");
+    const styleCss = fs.readFileSync(path.join(siteRoot, "src/style.css"), "utf8");
+    const themeBlockMatch = styleCss.match(/@theme\s*\{([\s\S]*?)\}/);
+    assert.ok(themeBlockMatch, "style.css must contain @theme block");
+
+    const definedColors = new Set();
+    for (const m of themeBlockMatch[1].matchAll(/--color-([a-zA-Z0-9-]+)\s*:/g)) {
+      definedColors.add(m[1]);
+    }
+
+    const bannedUndefinedTokens = ["paper-light", "paper-dark", "request-bg", "coral", "accent"];
+    for (const token of bannedUndefinedTokens) {
+      assert.ok(!definedColors.has(token), `expected ${token} not to be in @theme`);
+    }
+
+    const componentsDir = path.join(siteRoot, "src/components");
+    const violations = [];
+    const tokenRe = new RegExp(`\\b(?:bg|text|border)-(?:${bannedUndefinedTokens.join("|")})(?=[\\s"'\\/\`])`, "g");
+    for (const entry of fs.readdirSync(componentsDir, { recursive: true })) {
+      const rel = String(entry).replace(/\\/g, "/");
+      if (!/\.(jsx|js)$/.test(rel)) continue;
+      const src = fs.readFileSync(path.join(componentsDir, entry), "utf8");
+      const matches = src.match(tokenRe);
+      if (matches) {
+        violations.push(`${rel}: ${[...new Set(matches)].join(", ")}`);
+      }
+    }
+    assert.deepEqual(violations, [], `Undefined @theme color classes found: ${violations.join("; ")}`);
   });
 });

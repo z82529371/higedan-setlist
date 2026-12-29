@@ -143,8 +143,8 @@ components:
 - **Display** (800, clamp(1.5rem, 3.5vw, 2.25rem), line-height 1.2): 頁面大標題與巡演全名，沉穩厚實。
 - **Headline** (700, 1.25rem, line-height 1.3): 場次日期、歌曲大名、次級分類區塊抬頭。
 - **Title** (600, 1rem, line-height 1.4): 曲目清單中的歌曲標題、分組導航抬頭。
-- **Body** (400, 0.875rem, line-height 1.5): 場館名稱、演出說明、來源附註，行長維持極佳易讀性。
-- **Label** (600, 0.75rem, line-height 1.2): 演出曲序（M01、EN1）、演出年份、歌曲計數標籤。
+- **Body** (400, 0.875rem, line-height 1.5): 場館名稱、演出說明、來源附註，行長維持極佳易讀性（高密度曲目清單與導航膠囊採用 `13px` / `15px` 微調階梯）。
+- **Label** (600, 0.75rem, line-height 1.2): 演出曲序（M01、EN1）、演出年份、歌曲計數標籤（高密度票根附註與參戰徽章使用 `11px`、`10px`、`9px` 整數像素階梯，禁止使用小數點字級）。
 
 ### Named Rules
 **The Cue Monospace Rule.** 曲目序號（Cue Number，如 `M01`、`EN1`、`—`）一律強制使用等寬字型（`font-mono`）並開啟表格等寬數字（`tabular-nums`），確保垂直縱列視覺基準線絕對齊平。
@@ -188,10 +188,9 @@ components:
 - **主導航標籤（Query Tabs）**: 方正無圓角、全寬網格並列。作用中為墨黑背景（#000000）配白字；非作用中為白卡片底，懸停帶 10% 金色光澤。
 - **篩選膠囊（Filter Pills）**: 1.5px 實體框線。作用中為舞台金底（#d19f00）配硬邊陰影；非作用中為灰紙底配墨黑字，懸停轉淡金色。
 
-### The Stage Setlist Slip (舞台歌單主卡片)
-- **外觀**: 純白背景、1.5px 墨黑外框、3px 微圓角、硬邊 5px 位移投影。
-- **裝飾**: 頂部正中央貼附金色紙膠帶（`SLIP_TAPE`），創造被膠帶固定在舞台音箱上的視覺張力。
-- **內部節奏**: 頂部留出 46px 空間容納膠帶，內部曲目條目帶有淺灰色細分隔線。
+### The Stage Setlist Slip & Archival Ledger (舞台歌單票根與典藏冊)
+- **單一實體票根（`SLIP_ARTICLE`：`ShowSlip`、`SongSlip`、`TourSlip`、`VenueSlip`）**: 純白背景、1.5px 墨黑外框、3px 微圓角、硬邊 5px 位移投影；頂部正中央貼附金色紙膠帶（`SLIP_TAPE`），並留出 46px 空間容納膠帶。
+- **獨立典藏冊頁面（`LEDGER_ARTICLE`：`RankingPage`、`ReleasesPage`、`TicketBookPage`）**: 維持相同 1.5px 墨黑外框、3px 微圓角與硬邊投影，但移除中央紙膠帶與頂部額外留白，與單場歌單做出結構層級區隔。
 
 ### Tilted Note Cards (特殊曲目便簽卡)
 - **外觀**: 針對點歌、新歌、自彈自唱及未發行曲，各自帶有特定的微傾角（-1.2deg 至 1.1deg）、左側 7px 粗色帶與淡色底襯，猶如手寫便簽浮貼於歌單之上。

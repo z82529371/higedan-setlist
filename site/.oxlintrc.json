@@ -6,6 +6,7 @@
   },
   "rules": {
     "no-undef": "error",
-    "no-unused-vars": "error"
+    "no-unused-vars": "error",
+    "react-hooks/rules-of-hooks": "error"
   }
 }

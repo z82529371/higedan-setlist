@@ -201,6 +201,15 @@ export default defineConfig({
     host: true,
   },
   plugins: [react(), tailwindcss(), multiLocaleOgPlugin(), pwaPrecachePlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom"],
+        },
+      },
+    },
+  },
   esbuild: {
     jsx: "automatic",
   },

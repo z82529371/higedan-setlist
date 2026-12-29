@@ -329,7 +329,26 @@ if (process.argv.includes("--self-test")) {
   process.exit(0);
 }
 
+export function findMissingLocaleKeys(relPath, content, baseKeySet) {
+  const missing = [];
+  const stripped = stripComments(content);
+  const re = /\bt\(\s*["']([a-zA-Z0-9_]+\.[a-zA-Z0-9_.]+)["']/g;
+  const lines = stripped.split("\n");
+  lines.forEach((line, idx) => {
+    let m;
+    re.lastIndex = 0;
+    while ((m = re.exec(line)) !== null) {
+      const key = m[1];
+      if (!baseKeySet.has(key)) {
+        missing.push({ line: idx + 1, key });
+      }
+    }
+  });
+  return missing;
+}
+
 const files = collectFiles();
+const baseKeySet = new Set(flattenKeys(dictZhTw));
 let total = 0;
 for (const file of files) {
   const rel = path.relative(root, file).replace(/\\/g, "/");
@@ -338,6 +357,11 @@ for (const file of files) {
   for (const v of violations) {
     total++;
     console.error(`${rel}:${v.line}: bare CJK UI string without t(): ${v.text}`);
+  }
+  const missingKeys = findMissingLocaleKeys(rel, content, baseKeySet);
+  for (const mk of missingKeys) {
+    total++;
+    console.error(`${rel}:${mk.line}: t("${mk.key}") missing from locale dictionaries`);
   }
   if (rel === "src/App.jsx") {
     const boundaryViolations = checkI18nContextBoundary(content);
