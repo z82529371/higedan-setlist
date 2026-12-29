@@ -14,7 +14,7 @@ import { toPng } from "html-to-image";
  * @param {Object} options - 匯出設定
  * @param {number} [options.width=440] - 匯出的標準寬度 (px)
  * @param {number} [options.pixelRatio=2] - 像素密度（預設 2x 高解析度）
- * @param {string} [options.borderRadius="16px"] - 卡片圓角半徑
+ * @param {string} [options.borderRadius="4px"] - 卡片圓角半徑
  * @param {number} [options.topPadding=0] - 頂部裝飾留白補償 (px)
  * @param {string} [options.cardBackground] - 卡片內部底色
  * @param {Function} [options.filter] - 節點過濾函數
@@ -24,7 +24,7 @@ export async function exportElementToPng(sourceNode, options = {}) {
   const {
     width = 440,
     pixelRatio = 2,
-    borderRadius = "16px",
+    borderRadius = "4px",
     topPadding = 0,
     cardBackground,
     filter,

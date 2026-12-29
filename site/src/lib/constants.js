@@ -52,6 +52,8 @@ export const SETLIST_SONG =
   "border-b border-transparent text-[14px] sm:text-[15px] font-medium text-ink no-underline transition-colors hover:border-pool hover:text-pool focus-visible:outline-[3px] focus-visible:outline-pool focus-visible:outline-offset-2 motion-reduce:transition-none touch-stamp rounded-sm px-1 -mx-1 py-0.5 inline-block";
 export const SLIP_ARTICLE =
   "relative rounded-[3px] border-[1.5px] border-ink bg-card px-[26px] pb-6 pt-[46px] shadow-[5px_5px_0_rgba(0,0,0,0.14)] max-sm:px-4 max-sm:pb-[18px] max-sm:pt-[42px]";
+export const LEDGER_ARTICLE =
+  "relative rounded-[3px] border-[1.5px] border-ink bg-card px-6 pb-6 pt-6 shadow-[5px_5px_0_rgba(0,0,0,0.14)] max-sm:px-4 max-sm:pb-[18px] max-sm:pt-5";
 export const SLIP_TAPE =
   "pointer-events-none absolute left-1/2 top-[-14px] z-20 h-[28px] w-[142px] -translate-x-1/2 rotate-[1.5deg] washi-tape select-none";
 export const SLIP_CARD = {
