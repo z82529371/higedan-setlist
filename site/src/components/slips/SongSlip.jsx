@@ -14,6 +14,7 @@ import { CoverLightboxModal } from "./CoverLightboxModal.jsx";
 import { getSongMedia } from "../../lib/song-media.js";
 import { getSongSpotify, buildSpotifyTrackUrl } from "../../lib/song-spotify.js";
 import { getSongReleaseProvenance, getSongReleaseId } from "../../lib/song-release.js";
+import { computeSongLiveRole, computeSongRarityTier, computeSongSpecialCounts } from "../../lib/slip-metrics.js";
 import { useTicketBook } from "../../lib/ticket-book.js";
 import { MusicNoteIcon, SearchIcon, ExternalLinkIcon, TicketIcon } from "../common/ArchivalIcons.jsx";
 
@@ -64,73 +65,44 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
 
   // Concert placement / role analysis
   const liveRole = useMemo(() => {
-    if (appearances.length === 0) return null;
-    let encoreCount = 0;
-    let orderSum = 0;
-    let orderCount = 0;
-    for (const app of appearances) {
-      if (app.item?.encore) {
-        encoreCount++;
-      }
-      if (typeof app.item?.order === "number") {
-        orderSum += app.item.order;
-        orderCount++;
-      }
-    }
-    const encoreRate = Math.round((encoreCount / appearances.length) * 100);
-    const avgOrder = orderCount > 0 ? Math.round(orderSum / orderCount) : null;
-
-    let positionText = "";
-    if (encoreRate >= 50) {
-      positionText = t("slips.song.encoreStaple", "安可核心常客");
-    } else if (avgOrder && avgOrder <= 4) {
-      positionText = t("slips.song.energeticOpener", "開場熱血衝刺 (前段)");
-    } else if (avgOrder && avgOrder >= 14) {
-      positionText = t("slips.song.climaxFinale", "本篇高潮壓軸 (後段)");
-    } else {
-      positionText = t("slips.song.midTransition", "中段沉浸銜接 (中段)");
-    }
+    const role = computeSongLiveRole(appearances);
+    if (!role) return null;
+    const roleLabels = {
+      encoreStaple: t("slips.song.encoreStaple", "安可核心常客"),
+      energeticOpener: t("slips.song.energeticOpener", "開場熱血衝刺 (前段)"),
+      climaxFinale: t("slips.song.climaxFinale", "本篇高潮壓軸 (後段)"),
+      midTransition: t("slips.song.midTransition", "中段沉浸銜接 (中段)"),
+    };
     return {
-      encoreRate,
-      avgOrder,
-      positionText,
+      encoreRate: role.encoreRate,
+      avgOrder: role.avgOrder,
+      positionText: roleLabels[role.positionKey] || roleLabels.midTransition,
     };
   }, [appearances, t]);
 
   // Rarity Tier & Dormancy
   const rarityTier = useMemo(() => {
-    const total = appearances.length;
-    if (total === 0) return null;
-    let label = t("slips.song.activeLive", "活躍演出曲"), cls = "text-ink bg-paper border-line-soft";
-    if (total >= 100) { label = t("slips.song.coreStaple", "定番曲"); cls = "text-request bg-request-wash border-request/40"; }
-    else if (total >= 40) { label = t("slips.song.mainstayTrack", "巡演主力曲"); cls = "text-ink bg-tape-tint border-ink/30"; }
-    else if (total <= 3) { label = t("slips.song.phantomSpecial", "極少演出曲"); cls = "text-unreleased bg-unreleased-wash border-unreleased/40"; }
-    else if (total <= 12) { label = t("slips.song.rareGem", "稀少選曲"); cls = "text-solo bg-paper border-line-soft"; }
-
-    const latestYear = latestShow?.date ? parseInt(latestShow.date.slice(0, 4), 10) : null;
-    const isDormant = latestYear && latestYear <= 2021 && total > 3;
-
-    return { label, cls, isDormant };
+    const tier = computeSongRarityTier(appearances, latestShow);
+    if (!tier) return null;
+    const tierLabels = {
+      coreStaple: t("slips.song.coreStaple", "定番曲"),
+      mainstayTrack: t("slips.song.mainstayTrack", "巡演主力曲"),
+      phantomSpecial: t("slips.song.phantomSpecial", "極少演出曲"),
+      rareGem: t("slips.song.rareGem", "稀少選曲"),
+      activeLive: t("slips.song.activeLive", "活躍演出曲"),
+    };
+    return {
+      label: tierLabels[tier.tierKey] || tierLabels.activeLive,
+      cls: tier.cls,
+      isDormant: tier.isDormant,
+    };
   }, [appearances, latestShow, t]);
 
   // Special version statistics (satoshi-solo, request, premiere)
-  const specialVersionCounts = useMemo(() => {
-    let solo = 0;
-    let request = 0;
-    let premiere = 0;
-    for (const app of appearances) {
-      const kind = app.item?.kind ?? "";
-      if (kind.includes("satoshi-solo")) solo++;
-      if (kind.includes("request")) request++;
-      if (kind.includes("premiere")) premiere++;
-    }
-    return {
-      solo,
-      request,
-      premiere,
-      total: solo + request + premiere,
-    };
-  }, [appearances]);
+  const specialVersionCounts = useMemo(
+    () => computeSongSpecialCounts(appearances),
+    [appearances]
+  );
 
   const hasSpecials = specialVersionCounts.total > 0;
 

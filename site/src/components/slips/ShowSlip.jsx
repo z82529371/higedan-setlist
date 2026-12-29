@@ -2,10 +2,10 @@ import { useState, useMemo, useRef } from "react";
 import { MemorialCardModal } from "../MemorialCardModal.jsx";
 import { KIND_TAB, SETLIST_ITEM, CUE_NO, TRACK_NOTE, SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
 import { getKindArray, primaryKind, kindTabs, slipClassFor, cueColorFor, songWeightFor, tabColorFor } from "../../lib/kind.js";
-import { songTitle, songUnreleased, showDate, formatShowTime, formatShowPlace, formatShowVenueCity, getUnitTypeLabel, isUpcomingShow, isOngoingTour } from "../../lib/domain.js";
+import { songTitle, songUnreleased, showDate, formatShowTime, formatShowPlace, formatShowVenueCity, getUnitTypeLabel, isUpcomingShow, isOngoingTour, splitSetlistByEncore } from "../../lib/domain.js";
 import { SpoilerGuardCard, UpcomingNoticeCard } from "./SpoilerGuardCard.jsx";
 import { trackRoute } from "../../lib/track.js";
-import { assignCues } from "../../lib/resolve.js";
+import { groupSetlistRuns, formatSetlistCopyText } from "../../lib/slip-metrics.js";
 import { getSourceLabel, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
 import { ShowMetadataBox } from "./ShowMetadataBox.jsx";
 import { SetlistQuestCard } from "./SetlistQuestCard.jsx";
@@ -72,11 +72,7 @@ export function ShowSlip({
   const isSpoilerRevealed = Boolean(revealedShowIds[showId]);
   const toggleSpoilerReveal = () =>
     setRevealedShowIds((prev) => ({ ...prev, [showId]: !prev[showId] }));
-  const rawMain = [];
-  const rawEnc = [];
-  for (const i of items) (i.encore ? rawEnc : rawMain).push(i);
-  const main = assignCues(rawMain, "M");
-  const enc = assignCues(rawEnc, "EN");
+  const { main, enc } = splitSetlistByEncore(items);
 
   const mainCount = main.filter((p) => p.cue !== null).length;
   const encCount = enc.filter((p) => p.cue !== null).length;
@@ -85,84 +81,19 @@ export function ShowSlip({
   const displayTitle = ud.unit.type === "電視演出" && s.title ? s.title : ud.unit.title;
 
   const handleCopySetlist = () => {
-    const lines = [];
-    lines.push(`Official 髭男 dism - ${displayTitle}`);
-    lines.push(
-      locale === "en"
-        ? `📅 Date: ${showDate(s, locale)}`
-        : locale === "ja"
-        ? `📅 日程：${showDate(s, locale)}`
-        : locale === "ko"
-        ? `📅 일시: ${showDate(s, locale)}`
-        : `📅 日期：${showDate(s, locale)}`
-    );
-    const venueText = formatShowVenueCity(s, t, locale);
-    lines.push(
-      locale === "en"
-        ? `📍 Venue: ${venueText}`
-        : locale === "ja"
-        ? `📍 会場：${venueText}`
-        : locale === "ko"
-        ? `📍 공연장: ${venueText}`
-        : `📍 場地：${venueText}`
-    );
-    const timeStr = formatShowTime(s, locale);
-    if (timeStr) {
-      lines.push(
-        locale === "en"
-          ? `⏰ Time: ${timeStr}`
-          : locale === "ja"
-          ? `⏰ 時間：${timeStr}`
-          : locale === "ko"
-          ? `⏰ 시간: ${timeStr}`
-          : `⏰ 時間：${timeStr}`
-      );
-    }
-    lines.push("");
-    lines.push(
-      locale === "en"
-        ? "【MAIN SET】"
-        : locale === "ja"
-        ? "【本編】"
-        : locale === "ko"
-        ? "【본편】"
-        : "【本篇】"
-    );
-    main.forEach((p) => {
-      const it = p.item;
-      const t = it.title ?? songTitle[it.songId] ?? it.note ?? "";
-      const noteStr = it.note && it.songId ? ` (${it.note})` : "";
-      lines.push(`${p.cue} ${t}${noteStr}`);
+    const text = formatSetlistCopyText({
+      displayTitle,
+      dateText: showDate(s, locale),
+      venueText: formatShowVenueCity(s, t, locale),
+      timeText: formatShowTime(s, locale),
+      main,
+      enc,
+      locale,
+      songTitleMap: songTitle,
     });
-    if (enc.length > 0) {
-      lines.push("");
-      lines.push(
-        locale === "en"
-          ? "【ENCORE】"
-          : locale === "ja"
-          ? "【アンコール】"
-          : locale === "ko"
-          ? "【앙코르】"
-          : "【安可】"
-      );
-      enc.forEach((p) => {
-        const it = p.item;
-        const t = it.title ?? songTitle[it.songId] ?? it.note ?? "";
-        const noteStr = it.note && it.songId ? ` (${it.note})` : "";
-        lines.push(`${p.cue} ${t}${noteStr}`);
-      });
-    }
-    lines.push("");
-    lines.push(
-      locale === "en"
-        ? "#OfficialHigedanDism #Higedan #Setlist #LiveArchive"
-        : locale === "ko"
-        ? "#Official히게단dism #히게단 #셋리스트"
-        : "#Official髭男dism #ヒゲダン #セットリスト"
-    );
 
     if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+      navigator.clipboard.writeText(text).then(() => {
         setCopyState("copied");
         setTimeout(() => setCopyState("idle"), 2200);
       }).catch(() => {
@@ -191,24 +122,7 @@ export function ShowSlip({
 
   const cardTabs = (i) => kindTabs(getKindArray(i.kind), unrel(i));
 
-  const runKey = (i) => {
-    if (!i.songId) return null;
-    const prim = primaryOf(i);
-    if (!prim) return null;
-    const tabs = cardTabs(i);
-    return `${prim}::${tabs.join(",")}`;
-  };
-
-  const groupRuns = (list) => {
-    const runs = [];
-    for (const p of list) {
-      const key = runKey(p.item);
-      const last = runs[runs.length - 1];
-      if (key && last && last.key === key) last.items.push(p);
-      else runs.push({ key, items: [p] });
-    }
-    return runs;
-  };
+  const groupRuns = (list) => groupSetlistRuns(list, songUnreleased);
 
   const renderRun = (g, prefix) => {
     const first = g.items[0].item;

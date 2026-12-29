@@ -8,6 +8,7 @@ import { localeHref } from "../../lib/routes.js";
 import { songFilterPillClass, TicketPerforationDivider, TicketBarcodeFooter } from "./TicketCommon.jsx";
 import { useUnitGroupedAppearances } from "../../hooks/useUnitGroupedAppearances.js";
 import { useTicketBook } from "../../lib/ticket-book.js";
+import { classifyVenueTier, computeVenueTopSongs } from "../../lib/slip-metrics.js";
 import { CalendarIcon, VenuePinIcon, SearchIcon, ExternalLinkIcon, TicketIcon } from "../common/ArchivalIcons.jsx";
 
 /**
@@ -55,109 +56,18 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
 
   // Venue Classification Tier & San'in / Arena Badge
   const venueTier = useMemo(() => {
-    if (!venueName) return null;
-    const nameLower = venueName.toLowerCase();
-    const city = venueCity;
-    const pref = venuePref;
-
-    // 1. San'in Roots Sanctuary
-    if (
-      pref.includes("島根") ||
-      pref.includes("鳥取") ||
-      city.includes("松江") ||
-      city.includes("米子") ||
-      city.includes("出雲") ||
-      nameLower.includes("canova") ||
-      nameLower.includes("laughs") ||
-      nameLower.includes("pianoman")
-    ) {
-      return {
-        label: t("slips.saninSanctuary", "🌱 山陰發跡聖地"),
-        cls: "text-ink bg-tape-tint border-ink/40 font-bold",
-        desc: t("venueExtra.sanctuaryDesc", "樂團成軍發跡地與早期重要現場據點"),
-      };
-    }
-
-    // 2. Overseas
-    if (
-      venueRegion === "海外" ||
-      city.includes("台北") ||
-      city.includes("首爾") ||
-      city.includes("曼谷") ||
-      city.includes("新加坡") ||
-      nameLower.includes("kspo") ||
-      nameLower.includes("kintex") ||
-      nameLower.includes("uob")
-    ) {
-      return {
-        label: t("slips.overseasTour", "✈️ 海外遠征巡演"),
-        cls: "text-pool bg-pool-wash border-pool/40 font-bold",
-        desc: t("venueExtra.overseasDesc", "世界巡演重要海外公演舞台"),
-      };
-    }
-
-    // 3. Dome
-    if (
-      venueName.includes("巨蛋") ||
-      nameLower.includes("dome") ||
-      venueName.includes("ドーム")
-    ) {
-      return {
-        label: t("venueExtra.domeTier", "◆ 巨蛋場館 (Dome)"),
-        cls: "text-request bg-request-wash border-request/40 font-bold",
-        desc: t("venueExtra.domeTierDesc", "四萬人級大型巨蛋巡演指標場館"),
-      };
-    }
-
-    // 4. Arena
-    if (
-      nameLower.includes("arena") ||
-      venueName.includes("アリーナ") ||
-      venueName.includes("武道館") ||
-      venueName.includes("スーパーアリーナ") ||
-      venueName.includes("城ホール") ||
-      venueName.includes("代々木第一")
-    ) {
-      return {
-        label: t("slips.arenaDome", "🏟️ 巨蛋 / 競技場 (Arena & Dome)"),
-        cls: "text-request bg-request-wash border-request/40 font-bold",
-        desc: t("venueExtra.arenaDesc", "萬人級大型指標場館"),
-      };
-    }
-
-    // 4. Festivals / Outdoor
-    const isFestival =
-      venueShows.some((s) => s.unitType === "音樂節 / 拼盤") ||
-      venueName.includes("公園") ||
-      venueName.includes("フェス") ||
-      venueName.includes("PARK");
-    if (isFestival) {
-      return {
-        label: t("slips.venue.festivalsOutdoor", "🎪 音樂節 / 戶外舞台"),
-        cls: "text-solo bg-solo-wash border-solo/40 font-bold",
-        desc: t("venueExtra.festivalDesc", "大型音樂祭與特設野外舞台"),
-      };
-    }
-
-    // 5. Campus
-    const isCampus =
-      venueShows.some((s) => s.unitType === "校園演出") ||
-      venueName.includes("大学") ||
-      venueName.includes("専修") ||
-      venueName.includes("講堂");
-    if (isCampus) {
-      return {
-        label: t("slips.venue.campusStage", "🏫 校園巡迴舞台"),
-        cls: "text-ink bg-paper border-line-soft font-bold",
-        desc: t("venueExtra.campusDesc", "學園祭與校園文化演出"),
-      };
-    }
-
-    // 6. Standard Hall / Livehouse
+    const tier = classifyVenueTier({
+      venueName,
+      venueCity,
+      venuePref,
+      venueRegion,
+      venueShows,
+    });
+    if (!tier) return null;
     return {
-      label: t("slips.venue.livehouseHall", "🏠 Livehouse / 演奏廳 (Hall)"),
-      cls: "text-ink bg-paper border-line-soft font-bold",
-      desc: t("venueExtra.hallDesc", "全國巡演專場公演舞台"),
+      label: t(tier.labelKey),
+      cls: tier.cls,
+      desc: t(tier.descKey),
     };
   }, [venueName, venueCity, venuePref, venueRegion, venueShows, t]);
 
@@ -172,29 +82,10 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
   }, [firstShow, latestShow, locale, t]);
 
   // Top Songs performed at this venue
-  const topSongs = useMemo(() => {
-    if (!unitData || venueShows.length === 0) return [];
-    const songCounts = new Map();
-    for (const app of venueShows) {
-      const ud = unitData.get(app.unitId);
-      const items = ud?.full?.get(app.showId) || [];
-      const seen = new Set();
-      for (const it of items) {
-        if (it.songId && !seen.has(it.songId)) {
-          seen.add(it.songId);
-          songCounts.set(it.songId, (songCounts.get(it.songId) || 0) + 1);
-        }
-      }
-    }
-    return Array.from(songCounts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 4)
-      .map(([id, count]) => ({
-        id,
-        title: songTitle[id] || id,
-        count,
-      }));
-  }, [venueShows, unitData]);
+  const topSongs = useMemo(
+    () => computeVenueTopSongs(venueShows, unitData, songTitle, 4),
+    [venueShows, unitData]
+  );
 
   const {
     typeCounts,
