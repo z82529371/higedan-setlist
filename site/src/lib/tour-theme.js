@@ -79,6 +79,38 @@ export function resolveReleaseEraTheme(release) {
   return isValidEraTheme(release.theme) ? release.theme : null;
 }
 
+export function resolveSongEraTheme(
+  songId,
+  discographyIndex,
+  { getSongReleaseIdFn, getSongCoverFn } = {}
+) {
+  if (!songId || !discographyIndex) return null;
+
+  const trackTheme = discographyIndex.getTrackThemeForSong?.(songId);
+  if (isValidEraTheme(trackTheme)) return trackTheme;
+
+  const coverUrl = getSongCoverFn?.(songId)?.coverUrl;
+  if (coverUrl && typeof discographyIndex.getAllReleases === "function") {
+    const matchedByCover = discographyIndex
+      .getAllReleases()
+      .find((rel) => rel?.coverUrl === coverUrl && isValidEraTheme(rel.theme));
+    if (matchedByCover) return matchedByCover.theme;
+  }
+
+  if (getSongReleaseIdFn && typeof discographyIndex.getReleaseById === "function") {
+    const releaseId = getSongReleaseIdFn(songId);
+    if (!releaseId) return null;
+    return resolveReleaseEraTheme(discographyIndex.getReleaseById(releaseId));
+  }
+
+  if (typeof discographyIndex.findReleaseForSong === "function") {
+    const release = discographyIndex.findReleaseForSong(songId);
+    return resolveReleaseEraTheme(release);
+  }
+
+  return null;
+}
+
 export function resolveRouteEraTheme(
   routeState,
   { unitData, unitIdByShowId, discographyIndex, getSongReleaseIdFn, getSongCoverFn } = {}
@@ -111,29 +143,11 @@ export function resolveRouteEraTheme(
     return resolveUnitEraTheme(ud?.unit || ud);
   }
 
-  if (effectiveRoute.tab === "song" && effectiveRoute.selSong && discographyIndex) {
-    const trackTheme = discographyIndex.getTrackThemeForSong?.(effectiveRoute.selSong);
-    if (isValidEraTheme(trackTheme)) return trackTheme;
-
-    const coverUrl = getSongCoverFn?.(effectiveRoute.selSong)?.coverUrl;
-    if (coverUrl && typeof discographyIndex.getAllReleases === "function") {
-      const matchedByCover = discographyIndex
-        .getAllReleases()
-        .find((rel) => rel?.coverUrl === coverUrl && isValidEraTheme(rel.theme));
-      if (matchedByCover) return matchedByCover.theme;
-    }
-
-    if (getSongReleaseIdFn && typeof discographyIndex.getReleaseById === "function") {
-      const releaseId = getSongReleaseIdFn(effectiveRoute.selSong);
-      if (!releaseId) return null;
-      const release = discographyIndex.getReleaseById(releaseId);
-      return resolveReleaseEraTheme(release);
-    }
-
-    if (typeof discographyIndex.findReleaseForSong === "function") {
-      const release = discographyIndex.findReleaseForSong(effectiveRoute.selSong);
-      return resolveReleaseEraTheme(release);
-    }
+  if (effectiveRoute.tab === "song") {
+    return resolveSongEraTheme(effectiveRoute.selSong, discographyIndex, {
+      getSongReleaseIdFn,
+      getSongCoverFn,
+    });
   }
 
   return null;

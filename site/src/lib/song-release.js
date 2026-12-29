@@ -60,7 +60,7 @@ export const SINGLE_EP_PROVENANCE = {
   "bukiyou-na-futari-de": { type: "collab", index: "Collab", title: "恋の最chu! / 不器用な二人で", year: "2015", album: null, releaseId: "single-koi-no-saichu" },
 };
 
-function resolveAlbumReleaseId(album) {
+export function resolveAlbumReleaseId(album) {
   if (!album) return null;
   if (album.includes("Traveler")) return "album-traveler";
   if (album.includes("Editorial")) return "album-editorial";
