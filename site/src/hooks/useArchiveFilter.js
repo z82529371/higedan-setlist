@@ -9,8 +9,6 @@ import {
   unitEarliest,
   getUnitTypeLabel,
 } from "../lib/domain.js";
-import { trackKey } from "../lib/track.js";
-import { compareSongsByReleaseOrder } from "../lib/song-release.js";
 import { PAGE_SIZE } from "../components/navigators/PaginationPills.jsx";
 
 export { PERFORMANCE_CATEGORIES };
@@ -18,14 +16,14 @@ export { PERFORMANCE_CATEGORIES };
 
 export function useArchiveFilter({
   unitData,
-  trackShows,
+  _trackShows,
   globalVenueShows,
   allUsedSongs,
   allVenues,
   initialUnitId,
   initialSongId,
   _initialVenueName,
-  currentUnit,
+  _currentUnit,
 }) {
   const initialUnit = unitData.get(initialUnitId)?.unit;
 
@@ -49,7 +47,6 @@ export function useArchiveFilter({
   });
 
   const [venueSortMode, setVenueSortMode] = useState("map"); // "map" | "count"
-  const [selRegion, setSelRegion] = useState("");
 
   // 10-item pagination states
   const [unitPage, setUnitPage] = useState(0);
@@ -139,30 +136,6 @@ export function useArchiveFilter({
     });
   }, [unitsByCategory, selCategory, selYear, allUnits]);
 
-  // Memoized sorted songs by performance count (High to Low)
-  const songsSortedByCount = useMemo(() => {
-    return [...allUsedSongs].sort((a, b) => {
-      const cntA = trackShows.get(trackKey("song", a.id))?.length || 0;
-      const cntB = trackShows.get(trackKey("song", b.id))?.length || 0;
-      return cntB - cntA;
-    });
-  }, [allUsedSongs, trackShows]);
-
-  const filteredSongs = useMemo(() => {
-    let list = allUsedSongs;
-    if (selAlbum) {
-      list = list.filter((s) => getSongAlbum(s) === selAlbum);
-    }
-    if (songSortMode === "count") {
-      return [...list].sort((a, b) => {
-        const cntA = trackShows.get(trackKey("song", a.id))?.length || 0;
-        const cntB = trackShows.get(trackKey("song", b.id))?.length || 0;
-        return cntB - cntA || String(a.title || a.id || "").localeCompare(String(b.title || b.id || ""));
-      });
-    }
-    return [...list].sort((a, b) => compareSongsByReleaseOrder(a, b, selAlbum));
-  }, [songSortMode, selAlbum, allUsedSongs, trackShows]);
-
   // Memoized sorted venues by show count (High to Low)
   const venuesSortedByCount = useMemo(() => {
     return [...allVenues].sort((a, b) => {
@@ -172,34 +145,11 @@ export function useArchiveFilter({
     });
   }, [allVenues, globalVenueShows]);
 
-  const filteredVenues = useMemo(() => {
-    return venuesSortedByCount;
-  }, [venuesSortedByCount]);
-
   const pagedUnits = useMemo(() => {
     const pageCount = Math.ceil(filteredUnits.length / PAGE_SIZE);
     const safePage = Math.min(unitPage, Math.max(0, pageCount - 1));
     return filteredUnits.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
   }, [filteredUnits, unitPage]);
-
-  const pagedShows = useMemo(() => {
-    const currentShows = currentUnit?.shows || [];
-    const pageCount = Math.ceil(currentShows.length / PAGE_SIZE);
-    const safePage = Math.min(showPage, Math.max(0, pageCount - 1));
-    return currentShows.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
-  }, [currentUnit, showPage]);
-
-  const pagedSongs = useMemo(() => {
-    const pageCount = Math.ceil(filteredSongs.length / PAGE_SIZE);
-    const safePage = Math.min(songPage, Math.max(0, pageCount - 1));
-    return filteredSongs.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
-  }, [filteredSongs, songPage]);
-
-  const pagedVenues = useMemo(() => {
-    const pageCount = Math.ceil(filteredVenues.length / PAGE_SIZE);
-    const safePage = Math.min(venuePage, Math.max(0, pageCount - 1));
-    return filteredVenues.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
-  }, [filteredVenues, venuePage]);
 
   return {
     selCategory,
@@ -212,8 +162,6 @@ export function useArchiveFilter({
     setSelAlbum,
     venueSortMode,
     setVenueSortMode,
-    selRegion,
-    setSelRegion,
     unitPage,
     setUnitPage,
     showPage,
@@ -229,13 +177,7 @@ export function useArchiveFilter({
     availableYears,
     handleCategoryClick,
     filteredUnits,
-    songsSortedByCount,
-    filteredSongs,
     venuesSortedByCount,
-    filteredVenues,
     pagedUnits,
-    pagedShows,
-    pagedSongs,
-    pagedVenues,
   };
 }

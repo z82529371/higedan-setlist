@@ -127,7 +127,6 @@ export function ArchiveLayout({
     handleSelectSong,
     handleSelectVenue,
     handleSelectMap,
-    handleSelectMapJourney,
     handleSelectUnit,
     handleSelectTourMode,
     handleReturnHome,
@@ -197,12 +196,7 @@ export function ArchiveLayout({
       selAlbum={filterState.selAlbum}
       setSelAlbum={filterState.setSelAlbum}
       selSong={selSong}
-      songPage={filterState.songPage}
-      setSongPage={filterState.setSongPage}
       allUsedSongs={songCatalog}
-      songsSortedByCount={filterState.songsSortedByCount}
-      filteredSongs={filterState.filteredSongs}
-      pagedSongs={filterState.pagedSongs}
       trackShows={trackShows}
       handleSelectSong={handleSelectSong}
     />
@@ -221,21 +215,14 @@ export function ArchiveLayout({
       setSelMapPrefecture={setSelMapPrefecture}
       selMapCity={selMapCity}
       setSelMapCity={setSelMapCity}
-      selRegion={filterState.selRegion}
-      setSelRegion={filterState.setSelRegion}
       selVenue={selVenue}
       venuePage={filterState.venuePage}
       setVenuePage={filterState.setVenuePage}
       allVenues={allVenues}
-      allUnits={allUnits}
       globalVenueShows={globalVenueShows}
       venuesSortedByCount={filterState.venuesSortedByCount}
-      filteredVenues={filterState.filteredVenues}
-      pagedVenues={filterState.pagedVenues}
       handleSelectVenue={handleSelectVenue}
-      handleSelectShow={handleSelectShow}
       handleSelectMap={handleSelectMap}
-      handleSelectMapJourney={handleSelectMapJourney}
     />
   );
 

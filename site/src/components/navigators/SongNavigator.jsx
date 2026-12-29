@@ -25,9 +25,10 @@ export function SongNavigator({
   const [localQuery, setLocalQuery] = useState("");
   const [songPage, setSongPage] = useState(0);
 
-  const curSortMode = isDrawer && draftState ? draftState.songSortMode : songSortMode;
-  const curAlbum = isDrawer && draftState ? draftState.album : selAlbum;
-  const curSongId = isDrawer && draftState ? draftState.songId : selSong;
+  const isDraft = Boolean(isDrawer && draftState && setDraftState);
+  const curSortMode = isDraft ? draftState.songSortMode : songSortMode;
+  const curAlbum = isDraft ? draftState.album : selAlbum;
+  const curSongId = isDraft ? draftState.songId : selSong;
 
   // Filter songs based on current album and search query
   // When searching by keyword, search across all albums so users never hit an unexpected empty album filter.
@@ -63,31 +64,23 @@ export function SongNavigator({
     );
   }, [allUsedSongs, curAlbum, isSearching, q, curSortMode, trackShows]);
 
+  const applyDraftPatch = (patch) => setDraftState((prev) => ({ ...prev, ...patch }));
+
   const handleAlbumChange = (alb) => {
-    if (isDrawer && setDraftState) {
-      setDraftState((prev) => ({ ...prev, album: alb }));
-    } else if (setSelAlbum) {
-      setSelAlbum(alb);
-    }
+    if (isDraft) applyDraftPatch({ album: alb });
+    else setSelAlbum?.(alb);
   };
 
   const handleSortChange = (mode) => {
-    if (isDrawer && setDraftState) {
-      setDraftState((prev) => ({ ...prev, songSortMode: mode }));
-    } else if (setSongSortMode) {
-      setSongSortMode(mode);
-    }
+    if (isDraft) applyDraftPatch({ songSortMode: mode });
+    else setSongSortMode?.(mode);
   };
 
   const handleSongClick = (song) => {
     const songId = typeof song === "string" ? song : song.id;
     const songAlb = typeof song === "object" ? getSongAlbum(song) : null;
-    if (isDrawer && setDraftState) {
-      setDraftState((prev) => ({
-        ...prev,
-        songId,
-        ...(songAlb ? { album: songAlb } : {}),
-      }));
+    if (isDraft) {
+      applyDraftPatch({ songId, ...(songAlb ? { album: songAlb } : {}) });
     } else {
       if (songAlb && setSelAlbum) setSelAlbum(songAlb);
       if (handleSelectSong) handleSelectSong(songId);

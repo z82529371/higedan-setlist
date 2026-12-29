@@ -17,33 +17,31 @@ export function VenueNavigator({
   setSelMapPrefecture,
   selMapCity = null,
   setSelMapCity,
-  _selRegion,
-  _setSelRegion,
   selVenue,
   venuePage,
   setVenuePage,
   allVenues = [],
-  _allUnits,
   globalVenueShows,
   venuesSortedByCount = [],
-  filteredVenues = [],
-  _pagedVenues = [],
+  filteredVenues,
+  pagedVenues,
   handleSelectVenue,
-  _handleSelectShow,
   handleSelectMap,
-  _handleSelectMapJourney,
 }) {
   const { t, localizeVenue } = useI18n();
   const [localQuery, setLocalQuery] = useState("");
 
-  const curSortMode = isDrawer && draftState ? draftState.venueSortMode : venueSortMode;
-  const curVenueName = isDrawer && draftState ? draftState.venueName : selVenue;
-  const curPage = (isDrawer && draftState ? draftState.venuePage : venuePage) || 0;
+  const isDraft = Boolean(isDrawer && draftState);
+  const curSortMode = isDraft ? draftState.venueSortMode : venueSortMode;
+  const curVenueName = isDraft ? draftState.venueName : selVenue;
+  const curPage = (isDraft ? draftState.venuePage : venuePage) || 0;
 
   const query = localQuery.trim().toLowerCase();
 
   const dFilteredVenues = useMemo(() => {
-    const baseList = isDrawer && draftState ? venuesSortedByCount : filteredVenues;
+    const baseList = venuesSortedByCount.length > 0
+      ? venuesSortedByCount
+      : (filteredVenues || pagedVenues || []);
     if (!query) return baseList;
     return baseList.filter((v) => {
       const name = (v.name || "").toLowerCase();
@@ -52,7 +50,7 @@ export function VenueNavigator({
       const localized = localizeVenue(v.name).toLowerCase();
       return name.includes(query) || pref.includes(query) || city.includes(query) || localized.includes(query);
     });
-  }, [isDrawer, draftState, venuesSortedByCount, filteredVenues, query, localizeVenue]);
+  }, [venuesSortedByCount, filteredVenues, pagedVenues, query, localizeVenue]);
 
   const pageSize = isDrawer ? DRAWER_VENUE_PAGE_SIZE : DESKTOP_VENUE_PAGE_SIZE;
 
