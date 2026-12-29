@@ -9,7 +9,7 @@ import {
   shortUnitTitle,
   formatShowPlace,
 } from "../lib/domain.js";
-import { parseRoute, routeHash } from "../lib/routes.js";
+import { routeHash } from "../lib/routes.js";
 import { resolveRoute } from "../lib/route-resolver.js";
 import { useI18n, DEFAULT_LOCALE } from "../lib/i18n.jsx";
 
@@ -75,6 +75,9 @@ export function useArchiveRoute({
       window.location.pathname,
       routeIndexes
     );
+    const initialCategory = resolved.unit ? getUnitTypeLabel(resolved.unit) : null;
+    const initialYear = resolved.unit ? unitEarliest(resolved.unit).split("-")[0] : null;
+    const initialAlbum = resolved.songObj ? getSongAlbum(resolved.songObj) : null;
     return {
       ...fallback,
       viewMode: resolved.viewMode,
@@ -82,6 +85,9 @@ export function useArchiveRoute({
       ...(resolved.showSubMode ? { showSubMode: resolved.showSubMode } : {}),
       ...(resolved.venueSubMode ? { venueSubMode: resolved.venueSubMode } : {}),
       ...(resolved.venueSortMode ? { venueSortMode: resolved.venueSortMode } : {}),
+      ...(initialCategory ? { selCategory: initialCategory } : {}),
+      ...(initialYear && initialYear !== "9999" ? { selYear: initialYear } : {}),
+      ...(initialAlbum ? { selAlbum: initialAlbum } : {}),
       ...(resolved.selMapPrefecture !== undefined
         ? { selMapPrefecture: resolved.selMapPrefecture }
         : {}),
@@ -94,6 +100,14 @@ export function useArchiveRoute({
 
   const [initial] = useState(initialSelection);
   const [viewMode, setViewMode] = useState(initial.viewMode);
+  const [ticketFilter, setTicketFilter] = useState({ songId: null, keyword: "" });
+
+  useEffect(() => {
+    if (initial.venueSortMode) setVenueSortMode(initial.venueSortMode);
+    if (initial.selCategory) setSelCategory(initial.selCategory);
+    if (initial.selYear) setSelYear(initial.selYear);
+    if (initial.selAlbum) setSelAlbum(initial.selAlbum);
+  }, []);
 
   const [selUnitId, setSelUnitId] = useState(initial.selUnitId);
   const [tab, setTab] = useState(initial.tab);
@@ -171,10 +185,15 @@ export function useArchiveRoute({
   };
 
   const slipRef = useRef(null);
+  const lastAppliedHashRef = useRef(null);
 
   // Hash is the single funnel: selections write hash, hashchange applies state.
   const applyResolvedRoute = (resolved, { isHashChange = false } = {}) => {
     if (!resolved) return;
+
+    if (resolved.kind !== "tickets") {
+      setTicketFilter({ songId: null, keyword: "" });
+    }
 
     if (resolved.viewMode === "landing") {
       setViewMode("landing");
@@ -271,6 +290,10 @@ export function useArchiveRoute({
 
   useEffect(() => {
     const onHash = () => {
+      if (lastAppliedHashRef.current === window.location.hash) {
+        lastAppliedHashRef.current = null;
+        return;
+      }
       const resolved = resolveRoute(
         window.location.hash,
         window.location.pathname,
@@ -281,20 +304,6 @@ export function useArchiveRoute({
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [unitData, unitIdByShowId, allUsedSongs, allVenues]);
-
-  useEffect(() => {
-    const r = parseRoute(window.location.hash);
-    if (r && r.kind === "tour") {
-      const uEntry = unitData.get(r.value);
-      if (uEntry && !uEntry.isTour) {
-        const defShow = defaultShowId(uEntry.unit);
-        const targetHash = appendLang(routeHash.show(defShow));
-        if (defShow && window.location.hash !== targetHash) {
-          window.location.hash = targetHash;
-        }
-      }
-    }
-  }, [unitData]);
 
   // Close filter drawer on Escape
   useEffect(() => {
@@ -309,6 +318,7 @@ export function useArchiveRoute({
   const go = (hash) => {
     setViewMode("archive");
     const targetHash = appendLang(hash);
+    lastAppliedHashRef.current = targetHash;
     applyResolvedRoute(resolveRoute(targetHash, "", routeIndexes));
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
@@ -429,10 +439,14 @@ export function useArchiveRoute({
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  const handleSelectTickets = () => {
+  const handleSelectTickets = (opts = {}) => {
     setQ("");
     setIsFilterDrawerOpen(false);
     setIsMobileSearchOpen(false);
+    setTicketFilter({
+      songId: opts?.songId || null,
+      keyword: opts?.keyword || "",
+    });
     go(routeHash.tickets());
   };
 
@@ -582,6 +596,7 @@ export function useArchiveRoute({
     handleSelectShowMode,
     handleToggleSubMode,
     handleReturnHome,
+    ticketFilter,
     handleSelectTickets,
     handleSelectRanking,
     handleSelectReleases,

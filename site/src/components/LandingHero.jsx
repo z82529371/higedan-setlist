@@ -96,12 +96,14 @@ export default function LandingHero({
   const taipeiShowId = useMemo(() => {
     for (const u of allUnits) {
       if (u.shows) {
-        const found = u.shows.find(
-          (s) =>
-            s.venue?.name?.includes("台北小巨蛋") ||
-            s.venue?.name?.includes("臺北小巨蛋") ||
+        const found = u.shows.find((s) => {
+          const venueText = typeof s.venue === "string" ? s.venue : s.venue?.name || "";
+          return (
+            venueText.includes("台北小巨蛋") ||
+            venueText.includes("臺北小巨蛋") ||
             s.id?.includes("taipei")
-        );
+          );
+        });
         if (found) return { unitId: u.id, showId: found.id };
       }
     }

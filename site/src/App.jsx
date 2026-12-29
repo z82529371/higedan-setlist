@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useMemo, useState } from "react";
+import { Fragment, Suspense, lazy, useMemo } from "react";
 import { allUnits, buildIndex } from "./lib/domain.js";
 import { ArchiveLayout, ArchiveStatusBar, MobileFloatingControls } from "./components/layout/index.js";
 import { useArchiveFilter, useArchiveRoute, useEraTheme } from "./hooks/index.js";
@@ -113,22 +113,14 @@ export function AppContent({ probeRoute } = {}) {
     handleSelectSong,
     handleSelectVenue,
     handleSelectUnit,
-    handleSelectTickets: navigateToTickets,
+    ticketFilter,
+    handleSelectTickets,
     handleSelectRanking,
     handleSelectJourney,
     handleSelectReleases,
     handleReturnArchive,
     handleReturnHome,
   } = routeState;
-
-  const [ticketFilter, setTicketFilter] = useState({ songId: null, keyword: "" });
-  const handleSelectTickets = (opts = {}) => {
-    setTicketFilter({
-      songId: opts?.songId || null,
-      keyword: opts?.keyword || "",
-    });
-    navigateToTickets();
-  };
 
   return (
     <Fragment>
