@@ -192,7 +192,7 @@ export function TicketBookTransferModal({
           <div className="inline-block font-mono text-[10px] font-bold tracking-[0.18em] uppercase px-2 py-0.5 rounded-[2px] bg-band text-band-ink border border-ink mb-2">
             BACKUP & TRANSFER
           </div>
-          <h2 className="m-0 font-display text-[20px] sm:text-[22px] font-black text-ink tracking-tight">
+          <h2 className="m-0 font-display text-[20px] font-black text-ink tracking-tight">
             {t("ticketBook.transferModalTitle", "票夾備份與跨裝置轉移")}
           </h2>
           <p className="mt-1.5 mb-0 text-[12px] sm:text-[13px] text-muted leading-relaxed">

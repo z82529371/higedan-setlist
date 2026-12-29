@@ -82,7 +82,7 @@ export function TicketBookFootprintMap({
           data-testid="toggle-footprint-map-btn"
           onClick={() => setIsExpanded((prev) => !prev)}
           aria-expanded={isExpanded}
-          className="flex items-center gap-2 text-left cursor-pointer select-none focus:outline-none flex-1 group"
+          className="flex items-center gap-2 text-left cursor-pointer select-none rounded-[2px] focus-visible:ring-2 focus-visible:ring-band focus:outline-none flex-1 group"
         >
           <RouteIcon className="w-4 h-4 text-ink shrink-0" />
           <div>
@@ -134,7 +134,7 @@ export function TicketBookFootprintMap({
           <span>{visitedJapanCount} / 47</span>
         </div>
         <div
-          className="w-full h-1.5 bg-paper-dark/30 rounded-full overflow-hidden"
+          className="w-full h-1.5 bg-line-soft rounded-[3px] overflow-hidden"
           role="progressbar"
           aria-valuenow={conquestPercentage}
           aria-valuemin="0"
@@ -153,7 +153,9 @@ export function TicketBookFootprintMap({
           data-testid="footprint-empty-hint"
           className="rounded-[3px] border border-dashed border-line-soft bg-paper/60 p-6 text-center text-xs text-muted space-y-1"
         >
-          <div className="text-xl select-none" aria-hidden="true">📍</div>
+          <div className="flex justify-center" aria-hidden="true">
+            <VenuePinIcon className="w-5 h-5 text-muted" />
+          </div>
           <p className="m-0 font-medium">
             {t(
               "ticketBook.footprintEmptyHint",

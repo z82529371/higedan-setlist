@@ -13,7 +13,7 @@ import {
   formatDiscographyTypeLabel,
 } from "../../lib/discography.js";
 import { routeHash, parseRoute } from "../../lib/routes.js";
-import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
+import { LEDGER_ARTICLE } from "../../lib/constants.js";
 import { TicketPerforationDivider, TicketBarcodeFooter } from "../slips/TicketCommon.jsx";
 import { CoverLightboxModal } from "../slips/CoverLightboxModal.jsx";
 import { ArchiveFooter } from "../layout/ArchiveFooter.jsx";
@@ -225,7 +225,7 @@ export function ReleasesPage({
         </div>
       )}
       {rel.editions?.some((e) => e.bonusContent) && (
-        <p className="mt-1.5 mb-0 font-mono text-[10.5px] sm:text-[11px] text-muted">
+        <p className="mt-1.5 mb-0 font-mono text-[11px] text-muted">
           <span className="font-bold text-ink/75 mr-1">+</span>
           {rel.editions.find((e) => e.bonusContent)?.bonusContent}
         </p>
@@ -235,12 +235,9 @@ export function ReleasesPage({
 
   return (
     <div className="mx-auto max-w-[960px] px-3 sm:px-6 pt-8 pb-16 sm:py-8 select-none font-sans">
-      {/* Main Ticket Receipt Card */}
-      <article className={SLIP_ARTICLE}>
-        {/* Washi Masking Tape Top Pin */}
-        <div className={SLIP_TAPE} aria-hidden="true" />
-
-        {/* Ticket Header Title Block (Compact on mobile, aligned with TicketBookPage) */}
+      {/* Main Archival Ledger Card */}
+      <article className={LEDGER_ARTICLE}>
+        {/* Header Title Block (Compact on mobile, aligned with TicketBookPage) */}
         <header className="flex flex-col items-center text-center pb-3 sm:pb-4">
           <BrandPageHeader
             align="center"
@@ -442,7 +439,7 @@ export function ReleasesPage({
 
                     {/* Title & Parent Release Info */}
                     <div className="min-w-0 flex-1">
-                      <h2 className="font-display text-[15px] sm:text-[18px] font-black leading-snug text-ink tracking-tight">
+                      <h2 className="font-display text-[15px] sm:text-[16px] font-black leading-snug text-ink tracking-tight">
                         {rel.title}
                       </h2>
                       {rel.parentRelease && (
@@ -593,7 +590,7 @@ export function ReleasesPage({
 
                     {/* Title & Desktop Editions Info */}
                     <div className="min-w-0 flex-1">
-                      <h2 className="font-display text-[16px] sm:text-[19px] font-black leading-snug text-ink tracking-tight">
+                      <h2 className="font-display text-[16px] sm:text-[20px] font-black leading-snug text-ink tracking-tight">
                         {rel.title}
                       </h2>
 

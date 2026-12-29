@@ -160,7 +160,7 @@ export function TourSlip({
       {/* Header Container */}
       <div className="relative rounded-t-[2px] bg-black/[0.025] dark:bg-white/[0.025] -mx-[26px] max-sm:-mx-4 -mt-[46px] max-sm:-mt-[42px] px-[26px] max-sm:px-4 pt-[46px] max-sm:pt-[42px] pb-3">
         {/* Monogram Stage Run Sheet Subtitle */}
-        <div className="font-mono text-[9.5px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.22em] font-extrabold uppercase text-muted/70 pb-1.5 flex flex-wrap items-center justify-between gap-1">
+        <div className="font-mono text-[10px] tracking-[0.16em] sm:tracking-[0.22em] font-extrabold uppercase text-muted/70 pb-1.5 flex flex-wrap items-center justify-between gap-1">
           <span className="truncate">{t("slips.tourConsensusMasterSheet", "OFFICIAL HIGEDAN DISM // TOUR CONSENSUS MASTER SHEET")}</span>
           <span className="text-band font-bold shrink-0">{t("slips.allAccessTourOverview", "ALL ACCESS TOUR OVERVIEW")}</span>
         </div>
@@ -191,7 +191,7 @@ export function TourSlip({
         </div>
 
         {/* Level 2: Tour Full Headline */}
-        <h2 className="mt-2 mb-2.5 font-display text-[19px] sm:text-[21px] font-black leading-tight text-ink tracking-tight text-pretty">
+        <h2 className="mt-2 mb-2.5 font-display text-[20px] font-black leading-tight text-ink tracking-tight text-pretty">
           {tour.title}
         </h2>
 

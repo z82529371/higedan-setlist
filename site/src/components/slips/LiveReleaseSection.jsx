@@ -26,7 +26,7 @@ export function LiveReleaseSection({ releases = [], showId = null }) {
         <h3 className="text-xs uppercase tracking-wider font-bold text-ink">
           {t("live_releases_title", "官方映像化與發行載體")}
         </h3>
-        <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-[3px] bg-paper-light border border-ink/20 text-ink font-semibold">
+        <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-[3px] bg-paper border border-ink/20 text-ink font-semibold">
           {releases.length}
         </span>
       </div>
@@ -39,7 +39,7 @@ export function LiveReleaseSection({ releases = [], showId = null }) {
           return (
             <div
               key={rel.id}
-              className="p-3 rounded-[3px] bg-paper-light border border-ink/15 shadow-xs dark:shadow-none text-left"
+              className="p-3 rounded-[3px] bg-paper border border-ink/15 shadow-xs dark:shadow-none text-left"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <div className="flex flex-wrap items-center gap-1.5">

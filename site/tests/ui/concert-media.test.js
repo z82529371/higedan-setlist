@@ -101,7 +101,8 @@ describe("33. Concert & Tour Media Digest Stage UI (ADR-0136)", () => {
     assert.match(htmlWithDigest, /id="song-media-stage"/, "renders media stage when digest is present");
     assert.match(htmlWithDigest, /aria-expanded="false"/, "pre-collapses TourSlip digest stage by default");
     assert.match(htmlWithDigest, /展開 ▾/, "renders expand toggle on pre-collapsed TourSlip digest stage");
-    assert.match(htmlWithDigest, /🎬 巡演精華/, "renders single emoji localized digest badge even when collapsed");
+    assert.match(htmlWithDigest, /巡演精華/, "renders localized digest badge even when collapsed");
+    assert.match(htmlWithDigest, /<svg/, "renders archival SVG icon on digest badge");
     assert.doesNotMatch(htmlWithDigest, /data-testid="song-media-play-btn"/, "hides player body when pre-collapsed");
 
     // 2. Tour without Digest (Early tour) -> Zero DOM pollution

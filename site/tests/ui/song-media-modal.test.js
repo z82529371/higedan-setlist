@@ -266,7 +266,7 @@ describe("33. Song Media Stage & SongSlip In-Place Integration (UI SSR)", () => 
     assert.ok(htmlZh.includes("MV 版本："), "Must render mv versions label");
     assert.ok(htmlZh.includes("官方 MV"), "Must render 官方 MV pill");
     assert.ok(htmlZh.includes("動畫版 MV"), "Must render 動畫版 MV pill");
-    assert.ok(htmlZh.includes("🎨"), "Must render palette icon for anime MV");
+    assert.ok(htmlZh.includes("<svg"), "Must render archival SVG icon for anime MV");
   });
 
   it("renders SongSlip with in-place media stage for populated songs and fallback search for unpopulated songs", async () => {

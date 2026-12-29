@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useI18n } from "../../lib/i18n.jsx";
 import { computeRankings } from "../../lib/ranking.js";
-import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
+import { LEDGER_ARTICLE } from "../../lib/constants.js";
 import { TicketPerforationDivider, TicketBarcodeFooter } from "../slips/TicketCommon.jsx";
 import { SongCoverThumbnail } from "../slips/AlbumJacketCard.jsx";
 import { ArchiveFooter } from "../layout/ArchiveFooter.jsx";
@@ -116,12 +116,9 @@ export function RankingPage({
 
   return (
     <div className="mx-auto max-w-[960px] px-3 sm:px-6 pt-8 pb-16 sm:py-8 select-none font-sans">
-      {/* Main Ticket Receipt Card */}
-      <article className={SLIP_ARTICLE}>
-        {/* Washi Masking Tape Top Pin */}
-        <div className={SLIP_TAPE} aria-hidden="true" />
-
-        {/* Ticket Header Title Block (Compact on mobile) */}
+      {/* Main Archival Ledger Card */}
+      <article className={LEDGER_ARTICLE}>
+        {/* Header Title Block (Compact on mobile) */}
         <header className="flex flex-col items-center text-center pb-3 sm:pb-4">
           <BrandPageHeader
             align="center"
@@ -159,7 +156,7 @@ export function RankingPage({
             role="tab"
             aria-selected={boardType === "allTime"}
             onClick={() => setBoardType("allTime")}
-            className={`rounded-[3px] px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11.5px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+            className={`rounded-[3px] px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
               boardType === "allTime"
                 ? "bg-band text-band-ink border border-ink shadow-2xs"
                 : "bg-paper text-ink border border-ink/25 hover:bg-tape-tint/50"
@@ -174,7 +171,7 @@ export function RankingPage({
             role="tab"
             aria-selected={boardType === "oneMan"}
             onClick={() => setBoardType("oneMan")}
-            className={`rounded-[3px] px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11.5px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+            className={`rounded-[3px] px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
               boardType === "oneMan"
                 ? "bg-band text-band-ink border border-ink shadow-2xs"
                 : "bg-paper text-ink border border-ink/25 hover:bg-tape-tint/50"
@@ -189,7 +186,7 @@ export function RankingPage({
             role="tab"
             aria-selected={boardType === "festival"}
             onClick={() => setBoardType("festival")}
-            className={`rounded-[3px] px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11.5px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+            className={`rounded-[3px] px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
               boardType === "festival"
                 ? "bg-band text-band-ink border border-ink shadow-2xs"
                 : "bg-paper text-ink border border-ink/25 hover:bg-tape-tint/50"
@@ -204,7 +201,7 @@ export function RankingPage({
             role="tab"
             aria-selected={boardType === "venue"}
             onClick={() => setBoardType("venue")}
-            className={`rounded-[3px] px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11.5px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+            className={`rounded-[3px] px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
               boardType === "venue"
                 ? "bg-band text-band-ink border border-ink shadow-2xs"
                 : "bg-paper text-ink border border-ink/25 hover:bg-tape-tint/50"
@@ -243,7 +240,7 @@ export function RankingPage({
                       <SongCoverThumbnail songId={top3[0].id} title={top3[0].title} size={56} />
                     )}
                     <div className="min-w-0 flex-1">
-                      <div className="font-black text-[15px] sm:text-[18px] text-ink group-hover:text-pool transition-colors line-clamp-2 leading-snug">
+                      <div className="font-black text-[15px] sm:text-[16px] text-ink group-hover:text-pool transition-colors line-clamp-2 leading-snug">
                         {isVenueBoard ? top3[0].name : top3[0].title}
                       </div>
                       {!isVenueBoard && top3[0].album && (
@@ -313,7 +310,7 @@ export function RankingPage({
                           <SongCoverThumbnail songId={item.id} title={item.title} size={36} />
                         )}
                         <div className="min-w-0">
-                          <span className="font-bold text-[13.5px] sm:text-[14.5px] text-ink group-hover:text-pool transition-colors truncate block">
+                          <span className="font-bold text-[14px] text-ink group-hover:text-pool transition-colors truncate block">
                             {label}
                           </span>
                           {subLabel && (
@@ -337,7 +334,7 @@ export function RankingPage({
                               style={{ width: `${item.percent}%` }}
                             />
                           </div>
-                          <span className="font-mono text-[9.5px] text-muted tabular-nums mt-0.5">
+                          <span className="font-mono text-[10px] text-muted tabular-nums mt-0.5">
                             {item.playRate.toFixed(1)}%
                           </span>
                         </div>

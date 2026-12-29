@@ -87,7 +87,7 @@ export function MilestoneCardModal({ isOpen, onClose, milestones, storage: propS
         const url = await exportElementToPng(cardRef.current, {
           width: 540,
           pixelRatio: 2,
-          borderRadius: "8px",
+          borderRadius: "4px",
           topPadding: 16,
           cardBackground: cardBgColor,
         });
@@ -179,7 +179,7 @@ export function MilestoneCardModal({ isOpen, onClose, milestones, storage: propS
             <p className="m-0 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ink">
               {t("ticketBook.summaryCardSubtitle", "CONCERT TICKET BOOK // CAREER MILESTONES")}
             </p>
-            <h2 className="m-0 mt-1 font-display text-[22px] sm:text-[24px] font-black text-ink leading-tight">
+            <h2 className="m-0 mt-1 font-display text-[24px] font-black text-ink leading-tight">
               Official髭男dism
             </h2>
             <p className="m-0 mt-0.5 font-display text-[15px] font-bold text-band-ink">

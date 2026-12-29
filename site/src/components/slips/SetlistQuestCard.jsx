@@ -25,7 +25,7 @@ export function SetlistQuestCard({ show, unitTitle, onOpenLeadModal }) {
       >
         📮
       </div>
-      <h3 className="m-0 text-[17px] sm:text-[18px] font-bold text-ink">
+      <h3 className="m-0 text-[16px] sm:text-[20px] font-bold text-ink">
         {t("slips.quest.calloutTitle", "🔍 歌單情報協尋中")}
       </h3>
       <p className="mx-auto mt-2 max-w-[560px] text-[13px] sm:text-[14px] leading-relaxed text-muted">

@@ -64,12 +64,12 @@ export function RegionalPrefecturePicker({
       {/* Header bar: Title & Nationwide Conquest Badge */}
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-line-soft/80 pb-2">
         <span className="font-mono text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-          <span aria-hidden="true">🏛️</span>
+          <span className="inline-block w-1.5 h-1.5 bg-band shrink-0" aria-hidden="true" />
           <span>{t("venueMap.quickPickerTitle", "分區都道府縣快速導覽")}</span>
         </span>
         {mapStats && (
           <span className="font-mono text-[11px] text-muted tabular-nums">
-            🇯🇵 {mapStats.visitedJapanPrefectureCount}/{mapStats.totalJapanPrefectures} (
+            JP {mapStats.visitedJapanPrefectureCount}/{mapStats.totalJapanPrefectures} (
             {mapStats.completionPercent}%) · {t("venueMap.overseasBadge", null, { count: mapStats.overseasCountryCount })}
           </span>
         )}

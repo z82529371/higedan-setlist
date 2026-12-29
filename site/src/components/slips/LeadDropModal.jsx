@@ -128,7 +128,7 @@ export function LeadDropModal({
         <div className="flex items-center justify-between border-b border-line-soft pb-3 mb-4">
           <h3
             id="lead-modal-title"
-            className="m-0 text-[16px] sm:text-[17px] font-bold text-ink flex items-center gap-2"
+            className="m-0 text-[16px] font-bold text-ink flex items-center gap-2"
           >
             <span>{modalTitle}</span>
           </h3>

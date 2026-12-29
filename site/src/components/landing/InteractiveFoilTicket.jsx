@@ -149,14 +149,14 @@ export default function InteractiveFoilTicket({
                     color: "var(--era-accent-ink, var(--color-band-ink))",
                   }}
                 >
-                  <span className="font-mono text-[8.5px] sm:text-[9px] font-black tracking-[0.16em] uppercase opacity-80 leading-none">
+                  <span className="font-mono text-[9px] font-black tracking-[0.16em] uppercase opacity-80 leading-none">
                     TOUR PASS
                   </span>
                   <span className="mt-1 font-display text-[13px] sm:text-[15px] font-black tracking-tight leading-none tabular-nums">
                     {card?.date ? card.date.slice(0, 4) : "LIVE"}
                   </span>
                   <span className="mt-1 w-6 border-t border-current opacity-50" aria-hidden="true" />
-                  <span className="mt-1 font-mono text-[8px] font-bold tracking-[0.12em] uppercase opacity-85 leading-none">
+                  <span className="mt-1 font-mono text-[9px] font-bold tracking-[0.12em] uppercase opacity-85 leading-none">
                     {t("showExtra.upcomingBadge", "尚未演出")}
                   </span>
                 </div>
@@ -168,7 +168,7 @@ export default function InteractiveFoilTicket({
             </div>
 
             <div className="min-w-0 flex-1">
-              <h2 className="m-0 font-display text-[15px] sm:text-[17px] font-black text-ink leading-snug line-clamp-2">
+              <h2 className="m-0 font-display text-[15px] sm:text-[16px] font-black text-ink leading-snug line-clamp-2">
                 {card?.tourLabel || "Official髭男dism"}
               </h2>
               {venueDisplay && (
@@ -187,10 +187,10 @@ export default function InteractiveFoilTicket({
           <div className="min-h-[116px] flex flex-col justify-between">
             {card?.isUpcoming ? (
               <div className="flex-1 flex flex-col justify-center rounded-[3px] border border-dashed border-line-soft bg-paper/60 px-3.5 py-3 space-y-1.5">
-                <div className="font-mono text-[10.5px] font-extrabold text-band uppercase tracking-[0.14em]">
+                <div className="font-mono text-[11px] font-extrabold text-band uppercase tracking-[0.14em]">
                   ◆ {t("showExtra.upcomingBadge", "尚未演出")}
                 </div>
-                <p className="m-0 text-[12px] sm:text-[12.5px] text-ink/80 leading-relaxed">
+                <p className="m-0 text-[12px] sm:text-[13px] text-ink/80 leading-relaxed">
                   {t("showExtra.upcomingTourDesc", "本巡演尚未開演或尚無已公開之歌單紀錄。")}
                 </p>
               </div>

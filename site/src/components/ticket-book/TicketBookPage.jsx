@@ -13,9 +13,10 @@ import { MemorialCardModal } from "../MemorialCardModal.jsx";
 import { assignCues } from "../../lib/resolve.js";
 import { ArchiveFooter } from "../layout/ArchiveFooter.jsx";
 import { BrandPageHeader } from "../common/BrandPageHeader.jsx";
-import { SLIP_ARTICLE, SLIP_TAPE } from "../../lib/constants.js";
+import { LEDGER_ARTICLE } from "../../lib/constants.js";
 import {
   CalendarIcon,
+  CameraIcon,
   MusicNoteIcon,
   SearchIcon,
   TicketIcon,
@@ -50,6 +51,7 @@ export function TicketBookPage({
   const [memorialShowId, setMemorialShowId] = useState(initialMemorialShowId);
   const [mobileTab, setMobileTab] = useState("timeline");
   const [showAllTimelineOnMobile, setShowAllTimelineOnMobile] = useState(false);
+  const [pendingRemoveKey, setPendingRemoveKey] = useState(null);
 
   const milestones = useMemo(() => {
     return computeTicketBookMilestones({
@@ -211,11 +213,8 @@ export function TicketBookPage({
 
   return (
     <div className="mx-auto max-w-[960px] px-3 sm:px-6 pt-8 pb-12 sm:py-8">
-      {/* Main Ticket Receipt Card */}
-      <article className={SLIP_ARTICLE}>
-        {/* Washi Masking Tape Top Pin */}
-        <div className={SLIP_TAPE} aria-hidden="true" />
-
+      {/* Main Archival Ledger Card */}
+      <article className={LEDGER_ARTICLE}>
         {/* Ticket Book Header Title Block */}
         <header className="flex flex-col items-center text-center pb-3 sm:pb-4">
           <BrandPageHeader
@@ -249,7 +248,7 @@ export function TicketBookPage({
                 type="button"
                 data-testid="milestone-coverage-cta"
                 onClick={() => setIsSongChecklistOpen(true)}
-                className="sm:order-1 inline-flex items-center justify-center gap-1.5 rounded-[3px] bg-paper text-ink font-mono text-[11.5px] sm:text-[12px] font-bold px-3 py-1.5 min-h-[36px] sm:min-h-0 border border-ink/30 hover:border-ink hover:bg-tape-tint/50 transition-colors cursor-pointer touch-stamp"
+                className="sm:order-1 inline-flex items-center justify-center gap-1.5 rounded-[3px] bg-paper text-ink font-mono text-[11px] sm:text-[12px] font-bold px-3 py-1.5 min-h-[36px] sm:min-h-0 border border-ink/30 hover:border-ink hover:bg-tape-tint/50 transition-colors cursor-pointer touch-stamp"
                 title={t("ticketBook.viewChecklist", "查看現場曲庫解鎖成就圖鑑")}
               >
                 <MusicNoteIcon className="w-3.5 h-3.5 shrink-0" />
@@ -259,7 +258,7 @@ export function TicketBookPage({
                 type="button"
                 data-testid="ticket-book-backup-trigger"
                 onClick={() => setIsTransferModalOpen(true)}
-                className="sm:order-3 inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-ink/30 bg-paper px-3 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11.5px] sm:text-[12px] font-bold text-ink hover:bg-tape-tint touch-stamp transition-colors cursor-pointer"
+                className="sm:order-3 inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-ink/30 bg-paper px-3 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11px] sm:text-[12px] font-bold text-ink hover:bg-tape-tint touch-stamp transition-colors cursor-pointer"
                 title={t("ticketBook.backupTriggerTitle", "備份或跨裝置轉移您的票夾紀錄")}
               >
                 <span aria-hidden="true">⇄</span>
@@ -290,12 +289,12 @@ export function TicketBookPage({
         {attendedShows.length === 0 ? (
           <div
             data-testid="ticket-book-empty-state"
-            className="my-6 sm:my-8 flex flex-col items-center text-center p-6 sm:p-10 rounded-[6px] border-[1.5px] border-dashed border-ink/30 bg-paper/60"
+            className="my-6 sm:my-8 flex flex-col items-center text-center p-6 sm:p-10 rounded-[3px] border-[1.5px] border-dashed border-ink/30 bg-paper/60"
           >
-            <div className="w-14 h-14 rounded-full bg-tape/40 border border-ink/20 flex items-center justify-center text-3xl mb-3 shadow-2xs">
-              <span aria-hidden="true">🎟️</span>
+            <div className="w-14 h-14 rounded-full bg-tape/40 border border-ink/20 flex items-center justify-center mb-3 shadow-2xs">
+              <TicketIcon className="w-7 h-7 text-ink" />
             </div>
-            <h2 className="m-0 font-display text-[17px] sm:text-[19px] font-bold text-ink">
+            <h2 className="m-0 font-display text-[16px] sm:text-[20px] font-bold text-ink">
               {t("ticketBook.emptyTitle", "尚未登錄任何參戰紀錄")}
             </h2>
             <p className="mt-2.5 mb-5 text-[13px] sm:text-[14px] text-muted max-w-[480px] leading-relaxed">
@@ -306,7 +305,7 @@ export function TicketBookPage({
                 type="button"
                 data-testid="ticket-book-explore-cta"
                 onClick={onReturnArchive || onReturnHome}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[4px] bg-band text-band-ink font-bold text-[13px] sm:text-[14px] border-[1.5px] border-ink shadow-xs hover:brightness-105 transition-colors cursor-pointer touch-stamp"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[3px] bg-band text-band-ink font-bold text-[13px] sm:text-[14px] border-[1.5px] border-ink shadow-xs hover:brightness-105 transition-colors cursor-pointer touch-stamp"
               >
                 <span>{t("ticketBook.exploreCta", "開始探索演出場次")}</span>
                 <span aria-hidden="true">→</span>
@@ -317,7 +316,7 @@ export function TicketBookPage({
           /* Case 2: Filter Toolbar & Attended Shows Timeline (Mobile: visible in Timeline tab) */
           <div className={mobileTab === "timeline" ? "block space-y-3.5 sm:space-y-5" : "hidden sm:block space-y-5"}>
             {/* Filter & Live Search Toolbar */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-paper/60 p-2.5 sm:p-3 rounded-[6px] border border-line-soft">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-paper/60 p-2.5 sm:p-3 rounded-[3px] border border-line-soft">
               {/* Year Selector & Song Filter Badge */}
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex items-center gap-2">
@@ -343,9 +342,9 @@ export function TicketBookPage({
                 {selectedSongId && (
                   <div
                     data-testid="ticket-book-active-song-filter"
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-ink/40 bg-tape px-2.5 py-1 text-[11px] sm:text-[12px] font-bold text-band-ink shadow-2xs"
+                    className="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/40 bg-tape px-2.5 py-1 text-[11px] sm:text-[12px] font-bold text-band-ink shadow-2xs"
                   >
-                    <span aria-hidden="true">🎵</span>
+                    <MusicNoteIcon className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       {t("ticketBook.filterSongPrefix", "篩選曲目：")}
                       {selectedSongTitle}
@@ -484,7 +483,7 @@ export function TicketBookPage({
                                         {monthDay}
                                       </div>
                                       {(weekdayLabel || timeLabel) && (
-                                        <div className="font-mono text-[9.5px] font-bold text-muted leading-none mt-1 truncate">
+                                        <div className="font-mono text-[10px] font-bold text-muted leading-none mt-1 truncate">
                                           {weekdayLabel || timeLabel}
                                         </div>
                                       )}
@@ -504,11 +503,11 @@ export function TicketBookPage({
                                     className="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:row-span-2 min-w-0 no-underline text-inherit cursor-pointer"
                                     title={t("ticketBook.viewShowSlip", "查看票根")}
                                   >
-                                    <h3 className="m-0 font-display text-[14px] sm:text-[14.5px] font-bold text-ink leading-snug break-words group-hover:text-pool group-hover:underline transition-colors">
+                                    <h3 className="m-0 font-display text-[14px] font-bold text-ink leading-snug break-words group-hover:text-pool group-hover:underline transition-colors">
                                       {item.title}
                                     </h3>
 
-                                    <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] sm:text-[12px] text-muted">
+                                    <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-[12px] text-muted">
                                       <span className="inline-flex items-center gap-1 min-w-0">
                                         <VenuePinIcon className="w-3 h-3 shrink-0" />
                                         <span className="font-medium text-ink/90 break-words">{placeLabel}</span>
@@ -519,7 +518,7 @@ export function TicketBookPage({
                                         </span>
                                       )}
                                       {timeLabel && weekdayLabel && (
-                                        <span className="hidden sm:inline font-mono text-[10.5px] text-muted tabular-nums">
+                                        <span className="hidden sm:inline font-mono text-[11px] text-muted tabular-nums">
                                           · {timeLabel}
                                         </span>
                                       )}
@@ -536,37 +535,60 @@ export function TicketBookPage({
                                     </div>
 
                                     {item.entry.notes && (
-                                      <div className="mt-1 border-l-2 border-band pl-2 text-[11.5px] text-ink/90 font-sans line-clamp-2">
+                                      <div className="mt-1 border-l-2 border-band pl-2 text-[11px] text-ink/90 font-sans line-clamp-2">
                                         {item.entry.notes}
                                       </div>
                                     )}
                                   </a>
 
                                   {/* Actions: Top-Right on Mobile, Right Column on Desktop */}
-                                  <div className="col-start-2 row-start-1 sm:col-start-3 sm:row-span-2 justify-self-end flex items-center gap-1.5 shrink-0">
-                                    {!item.isUpcoming && (
+                                  <div className="col-start-2 row-start-1 sm:col-start-3 sm:row-span-2 justify-self-end flex items-center gap-2 shrink-0">
+                                    {!item.isUpcoming && pendingRemoveKey !== showKey && (
                                     <button
                                       type="button"
                                       data-testid={`export-memorial-btn-${showKey}`}
                                       onClick={() => setMemorialShowId(showKey)}
-                                      className="inline-flex items-center gap-1 rounded-[3px] bg-paper/70 hover:bg-tape-tint px-2 py-1 font-mono text-[11px] font-bold text-ink border border-line-soft hover:border-ink/40 transition-colors cursor-pointer touch-stamp"
+                                      className="inline-flex items-center justify-center gap-1 min-h-[36px] rounded-[3px] bg-paper/70 hover:bg-tape-tint px-2.5 py-1 font-mono text-[11px] font-bold text-ink border border-line-soft hover:border-ink/40 transition-colors cursor-pointer touch-stamp"
                                       title={t("ticketBook.exportMemorialCardTitle", "預覽並儲存本場次的紀念票根")}
                                     >
-                                      <span aria-hidden="true">🎨</span>
+                                      <CameraIcon className="w-3.5 h-3.5 shrink-0" />
                                       <span className="hidden md:inline">{t("ticketBook.exportMemorialCard", "儲存紀念票根")}</span>
                                     </button>
                                     )}
 
-                                    <button
-                                      type="button"
-                                      data-testid={`remove-btn-${showKey}`}
-                                      onClick={() => remove(showKey)}
-                                      className="inline-flex items-center justify-center rounded-[3px] bg-paper/60 hover:bg-request/10 px-2 py-1 font-mono text-[11px] font-bold text-muted hover:text-request border border-line-soft hover:border-request/30 transition-colors cursor-pointer"
-                                      title={t("ticketBook.removeAttended", "移出票夾")}
-                                      aria-label={t("ticketBook.removeAttended", "移出票夾")}
-                                    >
-                                      <span aria-hidden="true">✕</span>
-                                    </button>
+                                    {pendingRemoveKey === showKey ? (
+                                      <div className="inline-flex items-center gap-1.5" role="group" aria-label={t("ticketBook.removeConfirmGroup", "確認移出票夾")}>
+                                        <button
+                                          type="button"
+                                          data-testid={`confirm-remove-btn-${showKey}`}
+                                          onClick={() => {
+                                            remove(showKey);
+                                            setPendingRemoveKey(null);
+                                          }}
+                                          className="inline-flex items-center justify-center min-h-[36px] rounded-[3px] bg-request text-white px-2.5 py-1 font-mono text-[11px] font-bold border border-request cursor-pointer touch-stamp"
+                                        >
+                                          {t("ticketBook.confirmRemove", "確定移除")}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setPendingRemoveKey(null)}
+                                          className="inline-flex items-center justify-center min-h-[36px] rounded-[3px] bg-paper text-ink px-2 py-1 font-mono text-[11px] font-bold border border-line-soft hover:border-ink cursor-pointer"
+                                        >
+                                          {t("common.cancel", "取消")}
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        data-testid={`remove-btn-${showKey}`}
+                                        onClick={() => setPendingRemoveKey(showKey)}
+                                        className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] rounded-[3px] bg-paper/60 hover:bg-request/10 px-2 py-1 font-mono text-[11px] font-bold text-muted hover:text-request border border-line-soft hover:border-request/30 transition-colors cursor-pointer"
+                                        title={t("ticketBook.removeAttended", "移出票夾")}
+                                        aria-label={t("ticketBook.removeAttended", "移出票夾")}
+                                      >
+                                        <span aria-hidden="true">✕</span>
+                                      </button>
+                                    )}
                                   </div>
                                 </div>
                               </div>

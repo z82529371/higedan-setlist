@@ -440,7 +440,7 @@ export default function LandingHero({
 
       {/* Minimalist Disclaimer Footer */}
       <footer className="mt-14 sm:mt-20 pt-6 border-t border-line-soft/80 w-full text-center">
-        <p className="m-0 text-[11px] sm:text-[12px] text-muted leading-relaxed font-sans">
+        <p className="m-0 mx-auto max-w-[65ch] text-[11px] sm:text-[12px] text-muted leading-relaxed font-sans text-pretty">
           {t(
             "landing.footerDisclaimer",
             "Official 髭男 dism 歌迷非官方非營利演出歷史檔案庫 · 資料源自官方公告、演出現場一手記錄與 LiveFans 查證"

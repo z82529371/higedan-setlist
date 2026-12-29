@@ -261,7 +261,7 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
 
         {/* Level 2: Venue Primary Identity (Name, Prefecture, City, Native Subtitle) */}
         <div className="mt-2 mb-1">
-          <h2 className="font-display text-[19px] sm:text-[22px] font-black leading-tight text-ink tracking-tight text-pretty m-0">
+          <h2 className="font-display text-[20px] sm:text-[24px] font-black leading-tight text-ink tracking-tight text-pretty m-0">
             {localizedTitle}{" "}
             {(venueCity || venuePref) && (
               <span className="inline-block text-[13px] sm:text-[14px] font-medium text-muted whitespace-nowrap">
@@ -326,7 +326,7 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
               href={googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11.5px] sm:text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline touch-stamp"
+              className="inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline touch-stamp"
               title={t("venueExtra.mapTitle", "在 Google 地圖查看場館位置")}
             >
               <VenuePinIcon className="w-3.5 h-3.5 shrink-0" />
@@ -373,7 +373,7 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
                       e.preventDefault();
                       onSelectShow(firstApp.showId);
                     }}
-                    className="font-bold text-[12.5px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
+                    className="font-bold text-[13px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
                     title={firstApp.unitTitle}
                   >
                     {firstApp.unitTitle}
@@ -395,7 +395,7 @@ export function VenueSlip({ venueName, globalVenueShows, unitData, onSelectShow,
                       e.preventDefault();
                       onSelectShow(latestApp.showId);
                     }}
-                    className="font-bold text-[12.5px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
+                    className="font-bold text-[13px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
                     title={latestApp.unitTitle}
                   >
                     {latestApp.unitTitle}

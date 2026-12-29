@@ -7,6 +7,8 @@ import {
   buildYouTubeWatchUrl,
 } from "../../lib/song-media.js";
 import { songTitle } from "../../lib/domain.js";
+import { useDialogFocus } from "../../hooks/useDialogFocus.js";
+import { VenuePinIcon } from "../common/ArchivalIcons.jsx";
 
 /**
  * SongMediaModal (Cinema Mode)
@@ -26,6 +28,8 @@ export function SongMediaModal({
 }) {
   const { t } = useI18n();
   const iframeRef = useRef(null);
+  const dialogRef = useRef(null);
+  useDialogFocus(isOpen, dialogRef);
   const media = mediaOverride || getSongMedia(songId);
 
   const [mounted, setMounted] = useState(false);
@@ -163,7 +167,8 @@ export function SongMediaModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[820px] flex flex-col rounded-lg bg-card shadow-xs overflow-hidden text-ink"
+        ref={dialogRef}
+        className="relative w-full max-w-[820px] flex flex-col rounded-[3px] bg-card shadow-xs overflow-hidden text-ink"
         style={{
           transform: "translateZ(0)",
           WebkitTransform: "translateZ(0)",
@@ -176,7 +181,7 @@ export function SongMediaModal({
         <div className="flex flex-wrap items-center justify-between gap-2 bg-paper px-3.5 py-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-block h-2 w-2 rounded-full border border-ink bg-tape shrink-0" aria-hidden="true" />
-            <h3 className="font-display text-[15px] sm:text-[17px] font-black text-ink truncate leading-tight">
+            <h3 className="font-display text-[15px] sm:text-[16px] font-black text-ink truncate leading-tight">
               {title}
             </h3>
             <span className="hidden sm:inline-block rounded bg-black/[0.04] dark:bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted border border-line-soft/40 shrink-0">
@@ -265,7 +270,7 @@ export function SongMediaModal({
                 className="inline-flex items-center gap-1 rounded border border-line-soft bg-tape/30 px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-band hover:text-band-ink transition-colors cursor-pointer text-left truncate"
                 title={t("songExtra.viewShowSlipTitle", "前往查看此場次的完整曲目清單與開演資訊")}
               >
-                <span>📍</span>
+                <VenuePinIcon className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">
                   {media.live.title || t("songExtra.livePerformance", "現場演出紀錄")}
                 </span>

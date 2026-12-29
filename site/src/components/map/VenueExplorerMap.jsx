@@ -356,7 +356,7 @@ export function VenueExplorerMap({
                       if (inModal) setIsFullscreen(false);
                     })
                   }
-                  className="cursor-pointer focus:outline-none"
+                  className="cursor-pointer focus-visible:outline-2 focus-visible:outline-band focus:outline-none"
                 >
                   <circle cx="0" cy="0" r={Math.max(16 * pinScale, 14)} fill="transparent" pointerEvents="all" />
                   <circle

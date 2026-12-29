@@ -6,6 +6,7 @@ import {
   buildYouTubeWatchUrl,
 } from "../../lib/song-media.js";
 import { songTitle } from "../../lib/domain.js";
+import { ClockIcon, FilmIcon, ScrollIcon, VenuePinIcon } from "../common/ArchivalIcons.jsx";
 
 /**
  * SongMediaStage
@@ -216,8 +217,9 @@ export function SongMediaStage({
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <span className="inline-block h-2 w-2 rounded-full border border-ink bg-tape shrink-0" aria-hidden="true" />
           {(isDigestOnlyTitle || (isCollapsed && currentLive?.isDigest)) && (
-            <span className="rounded bg-band/15 text-ink border border-band/30 px-1.5 py-0.5 text-[10px] font-bold shrink-0">
-              🎬 {digestLabel}
+            <span className="inline-flex items-center gap-1 rounded bg-band/15 text-ink border border-band/30 px-1.5 py-0.5 text-[10px] font-bold shrink-0">
+              <FilmIcon className="w-3 h-3 shrink-0" />
+              <span>{digestLabel}</span>
             </span>
           )}
           {!isDigestOnlyTitle && (
@@ -360,14 +362,14 @@ export function SongMediaStage({
                         setSelectedLiveIndex(idx);
                       }
                     }}
-                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold transition-colors cursor-pointer min-h-[28px] ${
+                    className={`inline-flex items-center gap-1 rounded-[3px] px-2 py-0.5 text-[11px] font-bold transition-colors cursor-pointer min-h-[36px] sm:min-h-[28px] ${
                       isActive
                         ? "bg-band text-band-ink shadow-2xs font-extrabold"
                         : "bg-paper text-muted hover:text-ink hover:bg-tape/30 border border-line-soft/80"
                     }`}
                     aria-pressed={isActive}
                   >
-                    <span>📍 {l.shortTitle || l.title}</span>
+                    <span className="inline-flex items-center gap-1"><VenuePinIcon className="w-3 h-3 shrink-0" /><span>{l.shortTitle || l.title}</span></span>
                     {l.isExcerpt && l.durationSeconds > 0 && (
                       <span className="text-[9px] opacity-80">({l.durationSeconds}s)</span>
                     )}
@@ -388,16 +390,7 @@ export function SongMediaStage({
               </span>
               {media.mvs.map((m, idx) => {
                 const isActive = idx === selectedMvIndex;
-                const badgeIcon =
-                  m.subType === "anime"
-                    ? "🎨"
-                    : m.subType === "film"
-                      ? "🎥"
-                      : m.subType === "lyric"
-                        ? "📝"
-                        : m.subType === "short"
-                          ? "🎬"
-                          : "🎬";
+                const BadgeIcon = m.subType === "lyric" ? ScrollIcon : FilmIcon;
                 return (
                   <button
                     key={m.youtubeId + idx}
@@ -407,14 +400,14 @@ export function SongMediaStage({
                         setSelectedMvIndex(idx);
                       }
                     }}
-                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold transition-colors cursor-pointer min-h-[28px] ${
+                    className={`inline-flex items-center gap-1 rounded-[3px] px-2 py-0.5 text-[11px] font-bold transition-colors cursor-pointer min-h-[36px] sm:min-h-[28px] ${
                       isActive
                         ? "bg-band text-band-ink shadow-2xs font-extrabold"
                         : "bg-paper text-muted hover:text-ink hover:bg-tape/30 border border-line-soft/80"
                     }`}
                     aria-pressed={isActive}
                   >
-                    <span>{badgeIcon}</span>
+                    <BadgeIcon className="w-3 h-3 shrink-0" />
                     <span>{m.shortTitle || m.title}</span>
                     {m.isExcerpt && m.durationSeconds > 0 && (
                       <span className="text-[9px] opacity-80">({m.durationSeconds}s)</span>
@@ -488,13 +481,14 @@ export function SongMediaStage({
                 title={t("songExtra.viewShowSlipTitle", "前往查看此場次的完整曲目清單與開演資訊")}
               >
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="shrink-0">📍</span>
+                  <VenuePinIcon className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">
                     {currentLive.title || t("songExtra.livePerformance", "現場演出紀錄")}
                   </span>
                   {currentLive.isExcerpt && currentLive.timeRangeText && (
-                    <span className="shrink-0 rounded bg-band/20 text-ink px-1.5 py-0.5 text-[10px] font-bold">
-                      ⏱️ {currentLive.timeRangeText}
+                    <span className="shrink-0 inline-flex items-center gap-1 rounded bg-band/20 text-ink px-1.5 py-0.5 text-[10px] font-bold">
+                      <ClockIcon className="w-3 h-3 shrink-0" />
+                      <span>{currentLive.timeRangeText}</span>
                     </span>
                   )}
                 </div>

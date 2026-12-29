@@ -9,14 +9,14 @@ function MilestoneProgressBar({ percentage }) {
   return (
     <div
       data-testid="milestone-coverage-bar"
-      className="w-full h-1.5 bg-paper-dark/30 rounded-full overflow-hidden"
+      className="w-full h-1.5 bg-line-soft rounded-[3px] overflow-hidden"
       role="progressbar"
       aria-valuenow={percentage}
       aria-valuemin="0"
       aria-valuemax="100"
     >
       <div
-        className="h-full bg-accent rounded-full transition-all duration-300"
+        className="h-full bg-band rounded-[3px] transition-all duration-300"
         style={{ width: `${safePercentage}%` }}
       />
     </div>
@@ -80,7 +80,7 @@ export function TicketBookMilestoneDashboard({
           <div className="self-start font-mono text-[10px] sm:text-[11px] font-bold text-muted uppercase">
             {t("ticketBook.totalShows", "總場次")}
           </div>
-          <div className="self-center py-0.5 font-mono text-[22px] sm:text-[24px] font-black text-ink leading-none tabular-nums">
+          <div className="self-center py-0.5 font-mono text-[24px] font-black text-ink leading-none tabular-nums">
             {milestones.totalShows}
           </div>
           <div className="self-end font-mono text-[10px] text-muted font-bold leading-none">
@@ -96,7 +96,7 @@ export function TicketBookMilestoneDashboard({
           <div className="self-start font-mono text-[10px] sm:text-[11px] font-bold text-muted uppercase">
             {t("ticketBook.totalTours", "巡演數")}
           </div>
-          <div className="self-center py-0.5 font-mono text-[22px] sm:text-[24px] font-black text-ink leading-none tabular-nums">
+          <div className="self-center py-0.5 font-mono text-[24px] font-black text-ink leading-none tabular-nums">
             {milestones.totalTours}
           </div>
           <div className="self-end font-mono text-[10px] text-muted font-bold leading-none">
@@ -112,7 +112,7 @@ export function TicketBookMilestoneDashboard({
           <div className="self-start font-mono text-[10px] sm:text-[11px] font-bold text-muted uppercase">
             {t("ticketBook.totalCities", "足跡城市")}
           </div>
-          <div className="self-center py-0.5 font-mono text-[22px] sm:text-[24px] font-black text-ink leading-none tabular-nums">
+          <div className="self-center py-0.5 font-mono text-[24px] font-black text-ink leading-none tabular-nums">
             {milestones.totalCities}
           </div>
           <div className="self-end font-mono text-[10px] text-muted font-bold leading-none">
@@ -133,7 +133,7 @@ export function TicketBookMilestoneDashboard({
               <span>{t("ticketBook.coverage", "歌曲解鎖率")}</span>
               <span aria-hidden="true" className="text-[9px] opacity-75 group-hover:opacity-100">↗</span>
             </div>
-            <div className="font-mono text-[20px] sm:text-[22px] font-black text-ink leading-none tabular-nums">
+            <div className="font-mono text-[20px] font-black text-ink leading-none tabular-nums">
               {milestones.coveragePercentage}%
             </div>
             <div className="w-full flex flex-col items-center gap-1">
@@ -151,7 +151,7 @@ export function TicketBookMilestoneDashboard({
             <div className="font-mono text-[10px] sm:text-[11px] font-bold text-muted uppercase">
               {t("ticketBook.coverage", "歌曲解鎖率")}
             </div>
-            <div className="font-mono text-[20px] sm:text-[22px] font-black text-ink leading-none tabular-nums">
+            <div className="font-mono text-[20px] font-black text-ink leading-none tabular-nums">
               {milestones.coveragePercentage}%
             </div>
             <div className="w-full flex flex-col items-center gap-1">
@@ -182,7 +182,7 @@ export function TicketBookMilestoneDashboard({
             data-testid="toggle-top-songs-btn"
             onClick={() => setTopSongsOpen((prev) => !prev)}
             aria-expanded={topSongsOpen}
-            className="w-full flex items-center justify-between mb-2 pb-1.5 border-b border-line-soft/60 cursor-pointer select-none text-left focus:outline-none"
+            className="w-full flex items-center justify-between mb-2 pb-1.5 border-b border-line-soft/60 cursor-pointer select-none text-left rounded-[2px] focus-visible:ring-2 focus-visible:ring-band focus:outline-none"
           >
             <span className="font-mono text-[11px] font-bold text-ink uppercase flex items-center gap-1">
               <span>{t("ticketBook.topSongs", "現場高頻曲 Top 3")}</span>
@@ -198,7 +198,7 @@ export function TicketBookMilestoneDashboard({
             ) : (
               <div className="space-y-1.5">
                 {topSongs.map((song, idx) => {
-                  const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : "🥉";
+                  const medal = `#${idx + 1}`;
                   return (
                     <div
                       key={song.songId}
@@ -229,7 +229,7 @@ export function TicketBookMilestoneDashboard({
             data-testid="toggle-timeline-btn"
             onClick={() => setTimelineOpen((prev) => !prev)}
             aria-expanded={timelineOpen}
-            className="w-full flex items-center justify-between mb-2 pb-1.5 border-b border-line-soft/60 cursor-pointer select-none text-left focus:outline-none"
+            className="w-full flex items-center justify-between mb-2 pb-1.5 border-b border-line-soft/60 cursor-pointer select-none text-left rounded-[2px] focus-visible:ring-2 focus-visible:ring-band focus:outline-none"
           >
             <span className="font-mono text-[11px] font-bold text-ink uppercase flex items-center gap-1.5">
               <CalendarIcon className="w-3.5 h-3.5 text-muted shrink-0" />

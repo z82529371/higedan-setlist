@@ -218,7 +218,7 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
 
           {/* Col 2, Row 1: Song Title Headline & Alias */}
           <div className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <h2 className="font-display text-[18px] sm:text-[21px] font-black leading-tight text-ink tracking-tight text-pretty">
+            <h2 className="font-display text-[20px] font-black leading-tight text-ink tracking-tight text-pretty">
               {songTitle[songId] || songId}
               {songUnreleased.has(songId) && (
                 <span className="ml-2 inline-block rounded border border-unreleased/40 bg-unreleased-wash px-1.5 sm:px-2 py-0.5 font-mono text-[11px] sm:text-[12px] font-semibold text-unreleased align-middle">
@@ -295,7 +295,7 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
                   href={youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11.5px] sm:text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline touch-stamp"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline touch-stamp"
                   title={t("songExtra.youtubeTitle", "在 YouTube 搜尋現場 Live 影片")}
                 >
                   <span>▶ YouTube</span>
@@ -307,7 +307,7 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
                   href={spotifyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11.5px] sm:text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline touch-stamp"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-line-soft bg-paper px-2.5 py-1.5 min-h-[36px] sm:min-h-0 font-mono text-[11px] font-bold text-ink hover:text-band-ink hover:bg-band hover:border-band transition-colors no-underline touch-stamp"
                   title={t("songExtra.spotifyTitle", "在 Spotify 聆聽官方音源")}
                 >
                   <MusicNoteIcon className="w-3.5 h-3.5 shrink-0" />
@@ -333,12 +333,12 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
                         e.preventDefault();
                         onSelectShow(firstApp.showId);
                       }}
-                      className="font-bold text-[12.5px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
+                      className="font-bold text-[13px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
                       title={firstApp.unitTitle}
                     >
                       {firstApp.unitTitle}
                     </a>
-                    <div className="text-muted text-[11.5px] mt-0.5 flex flex-wrap items-center gap-x-1.5">
+                    <div className="text-muted text-[11px] mt-0.5 flex flex-wrap items-center gap-x-1.5">
                       <span className="truncate">
                         {localizeVenue(firstShow.venue)}{firstShow.city ? `（${t("cities." + firstShow.city, firstShow.city)}）` : ""}
                       </span>
@@ -372,12 +372,12 @@ export function SongSlip({ songId, trackShows, showById, unitData, onSelectShow,
                         e.preventDefault();
                         onSelectShow(latestApp.showId);
                       }}
-                      className="font-bold text-[12.5px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
+                      className="font-bold text-[13px] text-ink no-underline hover:text-pool hover:underline break-words line-clamp-2 leading-snug"
                       title={latestApp.unitTitle}
                     >
                       {latestApp.unitTitle}
                     </a>
-                    <div className="text-muted text-[11.5px] mt-0.5 flex flex-wrap items-center gap-x-1.5">
+                    <div className="text-muted text-[11px] mt-0.5 flex flex-wrap items-center gap-x-1.5">
                       <span className="truncate">
                         {localizeVenue(latestShow.venue)}{latestShow.city ? `（${t("cities." + latestShow.city, latestShow.city)}）` : ""}
                       </span>

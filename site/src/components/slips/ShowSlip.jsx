@@ -23,6 +23,7 @@ import {
   TicketIcon,
   CopyIcon,
   CheckIcon,
+  DiscIcon,
   SearchIcon,
   ExternalLinkIcon,
   FilmIcon,
@@ -44,7 +45,7 @@ export function ShowSlip({
   if (!s) return null;
 
   const { attended, toggle: toggleAttendance } = useTicketBookAttendance(showId, s, { storage });
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState("idle"); // "idle" | "copied" | "error"
   const [showMemorialModal, setShowMemorialModal] = useState(false);
   const [leadQuestModal, setLeadQuestModal] = useState(null);
   const [showDigestStage, setShowDigestStage] = useState(false);
@@ -162,9 +163,15 @@ export function ShowSlip({
 
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(lines.join("\n")).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2200);
-      }).catch(() => {});
+        setCopyState("copied");
+        setTimeout(() => setCopyState("idle"), 2200);
+      }).catch(() => {
+        setCopyState("error");
+        setTimeout(() => setCopyState("idle"), 2600);
+      });
+    } else {
+      setCopyState("error");
+      setTimeout(() => setCopyState("idle"), 2600);
     }
   };
 
@@ -346,10 +353,10 @@ export function ShowSlip({
                   const el = document.getElementById("show-releases");
                   if (el) el.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="inline-flex items-center gap-1 rounded-[3px] border border-ink/20 bg-paper-light hover:bg-paper hover:border-ink/50 px-2 py-0.5 font-mono text-xs font-medium text-ink transition-colors cursor-pointer select-none touch-stamp"
+                className="inline-flex items-center gap-1 rounded-[3px] border border-ink/20 bg-paper hover:bg-tape-tint/50 hover:border-ink/50 px-2 py-0.5 font-mono text-xs font-medium text-ink transition-colors cursor-pointer select-none touch-stamp"
                 title={t("view_releases_title", "檢視本場官方映像化與發行載體")}
               >
-                <span aria-hidden="true">💿</span>
+                <DiscIcon className="w-3.5 h-3.5 shrink-0" />
                 <span>{t("official_release_badge", "官方映像化")}</span>
               </button>
             )}
@@ -360,7 +367,7 @@ export function ShowSlip({
         </div>
 
         {/* Level 2: Tour / Event Name Headline */}
-        <h2 className="mt-2 mb-2.5 font-display text-[19px] sm:text-[21px] font-black leading-tight text-ink tracking-tight text-pretty">
+        <h2 className="mt-2 mb-2.5 font-display text-[20px] font-black leading-tight text-ink tracking-tight text-pretty">
           {displayTitle}
         </h2>
         {/* Level 3: Specific Show Details Ticket Stub Box (Clean & Focused) */}
@@ -401,7 +408,7 @@ export function ShowSlip({
                 type="button"
                 data-testid="generate-memorial-card-btn"
                 onClick={() => setShowMemorialModal(true)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-[3px] bg-band px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11.5px] sm:text-[11px] font-mono font-bold text-band-ink border border-ink/40 shadow-xs hover:brightness-105 transition-colors cursor-pointer select-none touch-stamp"
+                className="inline-flex items-center justify-center gap-1.5 rounded-[3px] bg-band px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11px] font-mono font-bold text-band-ink border border-ink/40 shadow-xs hover:brightness-105 transition-colors cursor-pointer select-none touch-stamp"
                 title={t("showExtra.previewMemorialTitle", "預覽並自訂儲存本場巡演歌單紀念小卡")}
               >
                 <CameraIcon className="w-3.5 h-3.5 shrink-0" />
@@ -416,7 +423,7 @@ export function ShowSlip({
                 data-attended={attended ? "true" : "false"}
                 aria-pressed={attended}
                 onClick={toggleAttendance}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11.5px] sm:text-[11px] font-bold transition-colors cursor-pointer select-none border touch-stamp ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11px] font-bold transition-colors cursor-pointer select-none border touch-stamp ${
                   attended
                     ? "bg-tape text-band-ink border-ink font-extrabold shadow-xs hover:brightness-95"
                     : "bg-paper text-ink border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
@@ -440,25 +447,42 @@ export function ShowSlip({
               </button>
 
               {items.length > 0 && (
+              <>
               <button
                 type="button"
                 onClick={handleCopySetlist}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11.5px] sm:text-[11px] font-mono font-bold transition-colors cursor-pointer select-none border touch-stamp ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11px] font-mono font-bold transition-colors cursor-pointer select-none border touch-stamp ${
                   hasDigest ? "" : "col-span-2 sm:col-span-1"
                 } ${
-                  copied
+                  copyState === "copied"
                     ? "bg-band text-band-ink border-band shadow-xs"
+                    : copyState === "error"
+                    ? "bg-request-wash text-request border-request"
                     : "bg-paper text-ink border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
                 }`}
                 title={t("showExtra.copyPlainTitle", "複製標準歌單純文字")}
               >
-                {copied ? (
+                {copyState === "copied" ? (
                   <CheckIcon className="w-3.5 h-3.5 shrink-0" />
                 ) : (
                   <CopyIcon className="w-3.5 h-3.5 shrink-0" />
                 )}
-                <span>{copied ? t("slips.copied", "已複製") : t("slips.copySetlist", "複製歌單")}</span>
+                <span>
+                  {copyState === "copied"
+                    ? t("slips.copied", "已複製")
+                    : copyState === "error"
+                    ? t("slips.copyFailed", "複製失敗")
+                    : t("slips.copySetlist", "複製歌單")}
+                </span>
               </button>
+              <span className="sr-only" aria-live="polite">
+                {copyState === "copied"
+                  ? t("slips.copied", "已複製")
+                  : copyState === "error"
+                  ? t("slips.copyFailed", "複製失敗，請手動選取")
+                  : ""}
+              </span>
+              </>
               )}
 
               {hasDigest && (
@@ -466,7 +490,7 @@ export function ShowSlip({
                   type="button"
                   data-testid="show-digest-btn"
                   onClick={() => setShowDigestStage((v) => !v)}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11.5px] sm:text-[11px] font-mono font-bold transition-colors cursor-pointer select-none border touch-stamp ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 min-h-[36px] sm:min-h-0 text-[11px] font-mono font-bold transition-colors cursor-pointer select-none border touch-stamp ${
                     showDigestStage
                       ? "bg-band text-band-ink border-ink font-extrabold shadow-xs hover:brightness-105"
                       : "bg-paper text-ink border-line-soft hover:bg-tape-tint/50 hover:border-ink/60"
@@ -535,6 +559,18 @@ export function ShowSlip({
               </ol>
             </div>
           )}
+          <details className="rounded-[3px] border border-line-soft bg-paper/40 px-3 py-2 text-[11px] font-mono text-muted">
+            <summary className="cursor-pointer font-bold text-ink/80 select-none">
+              {t("slips.legendTitle", "LEGEND // 曲序與色標說明")}
+            </summary>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 leading-relaxed">
+              <span><strong>M01</strong> {t("slips.legendMain", "本篇")} · <strong>EN1</strong> {t("slips.legendEncore", "安可")}</span>
+              <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 bg-premiere" aria-hidden="true" /> {t("slips.legendPremiere", "新歌初披露")}</span>
+              <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 bg-unreleased" aria-hidden="true" /> {t("slips.legendUnreleased", "未發行")}</span>
+              <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 bg-solo" aria-hidden="true" /> {t("slips.legendSolo", "自彈自唱")}</span>
+              <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 bg-request" aria-hidden="true" /> {t("slips.legendRequest", "現場點歌")}</span>
+            </div>
+          </details>
         </div>
       )}
 

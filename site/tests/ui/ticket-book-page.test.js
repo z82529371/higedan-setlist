@@ -858,7 +858,7 @@ describe("23. Tour TicketBook Dedicated Page (#/tickets) & Timeline Management (
         htmlClosed.includes(`data-testid="export-memorial-btn-${mockShow1.id}"`),
         "Timeline card must render export-memorial-btn"
       );
-      assert.ok(htmlClosed.includes("🎨"), "Button must contain palette icon");
+      assert.ok(htmlClosed.includes("<svg"), "Button must contain archival SVG icon");
       assert.ok(htmlClosed.includes("儲存紀念票根"), "Button must display localized label");
       // Memorial card modal must NOT be rendered when closed
       assert.ok(

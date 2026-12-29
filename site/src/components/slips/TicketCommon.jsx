@@ -14,16 +14,17 @@ export function getSourceLabel(url, t) {
 import { CATEGORY_ORDER } from "../../lib/constants.js";
 import { routeHash, localeHref } from "../../lib/routes.js";
 import { useI18n } from "../../lib/i18n.jsx";
+import { ScrollIcon, TicketIcon } from "../common/ArchivalIcons.jsx";
 export { CATEGORY_ORDER };
 
 const CAPSULE_MODE_META = [
   {
     key: "tour",
-    icon: "📜",
+    Icon: ScrollIcon,
   },
   {
     key: "show",
-    icon: "🎫",
+    Icon: TicketIcon,
   },
 ];
 
@@ -82,6 +83,7 @@ export function DualModeCapsuleToggle({
               ? t("slips.modeTourTitle", "切換至巡演總覽，檢視全巡演定番歌單與出賽統計")
               : t("slips.modeShowTitle", "切換至單場即時票根，檢視特定場次實際歌單與演出細節");
 
+          const ItemIcon = item.Icon;
           return (
             <span key={item.key} className="inline-flex items-center gap-1">
               {index > 0 && (
@@ -104,7 +106,7 @@ export function DualModeCapsuleToggle({
                 }`}
                 title={itemTitle}
               >
-                <span>{item.icon}</span>
+                <ItemIcon className="w-3.5 h-3.5 shrink-0" />
                 <span>{itemLabel}</span>
               </a>
             </span>
@@ -138,7 +140,7 @@ export function TicketPerforationDivider() {
       </div>
 
       {/* Microprint Security Stripe */}
-      <div className="mt-1 px-4 flex items-center justify-between gap-2 overflow-hidden text-[8px] sm:text-[8.5px] font-mono tracking-[0.12em] sm:tracking-[0.2em] uppercase text-muted/60 whitespace-nowrap opacity-85">
+      <div className="mt-1 px-4 flex items-center justify-between gap-2 overflow-hidden text-[9px] font-mono tracking-[0.12em] sm:tracking-[0.2em] uppercase text-muted/60 whitespace-nowrap opacity-85">
         <span className="min-w-0 overflow-hidden">
           •••• OFFICIAL HIGEDAN DISM STAGE ARCHIVE ••••
         </span>

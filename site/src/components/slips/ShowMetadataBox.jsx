@@ -4,7 +4,7 @@ import { routeHash } from "../../lib/track.js";
 import { localeHref } from "../../lib/routes.js";
 import { useI18n } from "../../lib/i18n.jsx";
 import { LeadDropModal } from "./LeadDropModal.jsx";
-import { VenuePinIcon } from "../common/ArchivalIcons.jsx";
+import { CalendarIcon, ClockIcon, VenuePinIcon } from "../common/ArchivalIcons.jsx";
 
 export function ShowMetadataBox({
   s,
@@ -40,13 +40,13 @@ export function ShowMetadataBox({
       {/* Date & Time */}
       <div className="flex flex-wrap items-baseline justify-between gap-1 pb-1.5 font-mono text-[12px] text-muted border-b border-line-soft/80">
         <div className="flex items-center gap-1.5 font-bold text-ink">
-          <span className="text-[12px] text-muted" aria-hidden="true">📅</span>
+          <CalendarIcon className="w-3.5 h-3.5 shrink-0 text-muted" />
           {showDate(s, locale)}
         </div>
         {timeFormatted ? (
-          <span className="text-[12px] font-medium text-muted">
-            <span aria-hidden="true">⏰ </span>
-            {timeFormatted}
+          <span className="inline-flex items-center gap-1 text-[12px] font-medium text-muted">
+            <ClockIcon className="w-3.5 h-3.5 shrink-0" />
+            <span>{timeFormatted}</span>
           </span>
         ) : isTimeMissing ? (
           <button
@@ -56,7 +56,7 @@ export function ShowMetadataBox({
             title={t("slips.quest.reportTimeTitle", "開啟情報投遞視窗，提供本場演出的開場與開演時間線索")}
             className="inline-flex items-center gap-1 rounded border border-dashed border-ink/40 bg-card text-ink px-2 py-0.5 font-mono text-[11px] font-bold hover:bg-tape-tint hover:border-ink transition-colors cursor-pointer touch-stamp"
           >
-            <span aria-hidden="true">⏰ </span>
+            <ClockIcon className="w-3 h-3 shrink-0" />
             <span>{t("slips.quest.reportTime", "提供開演時間")}</span>
             <span aria-hidden="true">→</span>
           </button>
@@ -73,7 +73,7 @@ export function ShowMetadataBox({
         <>
           {/* Desktop: sm 以上尺寸維持單行流暢配置（若極端窄則自動折至次行行頭） */}
           <div className="hidden sm:flex sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-2 sm:gap-y-1 mt-2">
-            <h3 className="m-0 font-display text-[17px] lg:text-[19px] font-black text-ink min-w-0">
+            <h3 className="m-0 font-display text-[16px] lg:text-[20px] font-black text-ink min-w-0">
               {onSelectVenue && s.venue ? (
                 <a
                   href={localeHref(routeHash.venue(s.venue), locale)}

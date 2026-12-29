@@ -30,13 +30,13 @@ export function SpoilerGuardCard({ scope = "show", revealed = false, onToggle, t
       data-testid="spoiler-guard-shield"
       className="my-6 rounded-[3px] border border-dashed border-band/70 bg-paper px-5 py-8 text-center space-y-3"
     >
-      <div className="font-mono text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-band">
+      <div className="font-mono text-[11px] font-extrabold uppercase tracking-[0.16em] text-band">
         ◆ {t("spoilerGuard.badge", "防爆雷模式已開啟")}
       </div>
       <p className="m-0 text-[15px] sm:text-[16px] font-bold text-ink">
         {t("spoilerGuard.title", "巡演尚未結束，曲目清單預設隱藏")}
       </p>
-      <p className="m-0 mx-auto max-w-[460px] text-[12.5px] sm:text-[13px] text-muted leading-relaxed">
+      <p className="m-0 mx-auto max-w-[460px] text-[13px] text-muted leading-relaxed">
         {scope === "tour"
           ? t(
               "spoilerGuard.tourDesc",

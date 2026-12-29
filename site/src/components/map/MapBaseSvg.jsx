@@ -241,7 +241,7 @@ export function MapBaseSvg({
               onKeyDown={(e) =>
                 handleKeyActivate(e, () => onSelectPrefecture && onSelectPrefecture(OVERSEAS_TARGET_KEY))
               }
-              className="cursor-pointer focus:outline-none"
+              className="cursor-pointer focus-visible:outline-2 focus-visible:outline-band focus:outline-none"
             >
               <rect
                 x={ovBounds.x}
@@ -476,7 +476,7 @@ export function MapBaseSvg({
                     handleKeyActivate(e, () => onSelectPrefecture(geo.prefecture));
                   }
                 }}
-                className={!isClickable ? "cursor-default focus:outline-none" : "cursor-pointer focus:outline-none"}
+                className={!isClickable ? "cursor-default focus:outline-none" : "cursor-pointer focus-visible:outline-2 focus-visible:outline-band focus:outline-none"}
                 opacity={isDimmed ? 0.28 : 1}
                 data-dimmed={isDimmed ? "true" : undefined}
                 onMouseEnter={() => onHoverPref?.(geo.prefecture)}
